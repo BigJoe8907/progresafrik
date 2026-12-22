@@ -1,0 +1,136 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="tresorerie_saisie_view_list" model="ir.ui.view">
+        <field name="name">tresorerie.saisie.list</field>
+        <field name="model">tresorerie.saisie</field>
+        <field name="arch" type="xml">
+            <list string="Saisies exceptionnelles" decoration-muted="state in ('annulee', 'refusee', 'rapprochee')"
+                  decoration-info="state == 'soumise'">
+                <field name="date"/>
+                <field name="name"/>
+                <field name="nature"/>
+                <field name="sens"/>
+                <field name="rubrique_id"/>
+                <field name="priorite" optional="show"/>
+                <field name="montant" sum="Total"/>
+                <field name="auteur_id" optional="show"/>
+                <field name="valide_par_id" optional="show"/>
+                <field name="state" widget="badge" decoration-info="state == 'soumise'"
+                       decoration-success="state in ('validee', 'rapprochee')"
+                       decoration-danger="state == 'refusee'"/>
+                <field name="currency_id" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="tresorerie_saisie_view_form" model="ir.ui.view">
+        <field name="name">tresorerie.saisie.form</field>
+        <field name="model">tresorerie.saisie</field>
+        <field name="arch" type="xml">
+            <form string="Saisie exceptionnelle">
+                <header>
+                    <button name="action_soumettre" type="object" string="Soumettre a la direction" class="btn-primary"
+                            invisible="state != 'brouillon'"/>
+                    <field name="peut_valider" invisible="1"/>
+                    <field name="double_validation" invisible="1"/>
+                    <button name="action_valider" type="object" string="Valider" class="btn-primary"
+                            invisible="not peut_valider or (double_validation and premiere_validation_par_id)"/>
+                    <button name="action_valider" type="object" string="Seconde validation" class="btn-primary"
+                            invisible="not peut_valider or not double_validation or not premiere_validation_par_id"/>
+                    <button name="action_ouvrir_refus" type="object" string="Refuser"
+                            invisible="not peut_valider"/>
+                    <button name="action_brouillon" type="object" string="Remettre en brouillon"
+                            invisible="state not in ('soumise', 'refusee', 'annulee')"/>
+                    <button name="action_annuler" type="object" string="Annuler"
+                            invisible="state in ('annulee', 'rapprochee', 'refusee')"/>
+                    <field name="state" widget="statusbar" statusbar_visible="brouillon,soumise,validee,rapprochee"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name" placeholder="ex. Formation equipe production" readonly="state != 'brouillon'"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="nature" readonly="state != 'brouillon'"/>
+                            <field name="sens" readonly="state != 'brouillon'"/>
+                            <field name="montant" readonly="state != 'brouillon'"/>
+                            <field name="date" readonly="state != 'brouillon'"/>
+                            <field name="rubrique_id" readonly="state != 'brouillon'"/>
+                            <field name="priorite" readonly="state != 'brouillon'" required="sens == 'sortie'"/>
+                        </group>
+                        <group>
+                            <field name="partner_id" readonly="state != 'brouillon'"/>
+                            <field name="compte_id" readonly="state != 'brouillon'"/>
+                            <field name="auteur_id"/>
+                            <field name="premiere_validation_par_id" invisible="not premiere_validation_par_id"/>
+                            <field name="premiere_validation_le" invisible="not premiere_validation_le"/>
+                            <field name="valide_par_id" invisible="not valide_par_id"/>
+                            <field name="valide_le" invisible="not valide_le"/>
+                            <field name="piece_id" invisible="state not in ('validee', 'rapprochee')"/>
+                            <field name="commande_id" invisible="state not in ('validee', 'rapprochee')"/>
+                            <field name="company_id" groups="base.group_multi_company" readonly="state != 'brouillon'"/>
+                            <field name="currency_id" invisible="1"/>
+                        </group>
+                    </group>
+                    <group string="Justificatifs">
+                        <field name="justificatif_ids" widget="many2many_binary" nolabel="1" colspan="2"
+                               readonly="state != 'brouillon'"/>
+                    </group>
+                    <group string="Refus" invisible="not motif_refus">
+                        <field name="motif_refus" nolabel="1" colspan="2"/>
+                    </group>
+                    <field name="note" placeholder="Commentaire..."/>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="tresorerie_saisie_view_search" model="ir.ui.view">
+        <field name="name">tresorerie.saisie.search</field>
+        <field name="model">tresorerie.saisie</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="partner_id"/>
+                <field name="auteur_id"/>
+                <filter name="a_valider" string="A valider" domain="[('state', '=', 'soumise')]"/>
+                <filter name="validees" string="Validees" domain="[('state', '=', 'validee')]"/>
+                <filter name="mes_saisies" string="Mes saisies" domain="[('auteur_id', '=', uid)]"/>
+                <group>
+                    <filter name="groupby_state" string="Etat" context="{'group_by': 'state'}"/>
+                    <filter name="groupby_nature" string="Nature" context="{'group_by': 'nature'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="tresorerie_saisie_refus_view_form" model="ir.ui.view">
+        <field name="name">tresorerie.saisie.refus.form</field>
+        <field name="model">tresorerie.saisie.refus</field>
+        <field name="arch" type="xml">
+            <form string="Refuser la saisie">
+                <group>
+                    <field name="saisie_id" readonly="1"/>
+                    <field name="motif"/>
+                </group>
+                <footer>
+                    <button name="action_confirmer" type="object" string="Refuser" class="btn-primary"/>
+                    <button special="cancel" string="Abandonner"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_tresorerie_saisie" model="ir.actions.act_window">
+        <field name="name">Saisies exceptionnelles</field>
+        <field name="res_model">tresorerie.saisie</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Aucune saisie</p>
+            <p>Formation, voyage, investissement, financement verse : saisir le flux avec son justificatif. Il entre dans le plan apres validation par la direction (jamais par son auteur).</p>
+        </field>
+    </record>
+
+</odoo>

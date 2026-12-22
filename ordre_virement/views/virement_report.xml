@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_report_virement_ordre" model="ir.actions.report">
+        <field name="name">Ordre de Virement</field>
+        <field name="model">hr.virement.ordre</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">ordre_virement.report_virement_ordre_template</field>
+        <field name="report_file">ordre_virement.report_virement_ordre_template</field>
+        <field name="print_report_name">'Ordre_Virement_%s_%s' % (object.origine or object.name, object.target_bank_id.name)</field>
+        <field name="binding_model_id" ref="model_hr_virement_ordre"/>
+        <field name="binding_type">report</field>
+    </record>
+</odoo>

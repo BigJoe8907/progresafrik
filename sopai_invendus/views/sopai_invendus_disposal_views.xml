@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="sopai_invendus_disposal_view_form" model="ir.ui.view">
+        <field name="name">sopai.invendus.disposal.form</field>
+        <field name="model">sopai.invendus.disposal</field>
+        <field name="arch" type="xml">
+            <form string="Destruction / Don d'invendus">
+                <header>
+                    <button name="action_validate" type="object"
+                            string="Valider (effectif)" class="btn-primary"
+                            invisible="state != 'draft'"/>
+                    <button name="action_generate_account_move" type="object"
+                            string="Générer écritures comptables" class="btn-primary"
+                            invisible="state != 'done' or account_move_id"/>
+                    <button name="action_cancel" type="object" string="Annuler"
+                            invisible="state in ('done', 'cancel')"/>
+                    <field name="state" widget="statusbar"
+                           statusbar_visible="draft,done"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_move" type="object"
+                                class="oe_stat_button" icon="fa-book"
+                                invisible="not account_move_id">
+                            <div class="o_stat_info">
+                                <span class="o_stat_text">Écriture</span>
+                                <span class="o_stat_text">comptable</span>
+                            </div>
+                        </button>
+                    </div>
+                    <widget name="web_ribbon" title="Effectué" bg_color="text-bg-success"
+                            invisible="state != 'done'"/>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name" readonly="1"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="disposal_type" readonly="1"/>
+                            <field name="warehouse_id" readonly="1"/>
+                        </group>
+                        <group>
+                            <field name="date" readonly="1"/>
+                            <field name="return_id" readonly="1"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page name="lines" string="Produits">
+                            <field name="line_ids" readonly="1">
+                                <list>
+                                    <field name="product_id"/>
+                                    <field name="quantity"/>
+                                    <field name="product_uom_id"/>
+                                    <field name="cause"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="sopai_invendus_disposal_view_list" model="ir.ui.view">
+        <field name="name">sopai.invendus.disposal.list</field>
+        <field name="model">sopai.invendus.disposal</field>
+        <field name="arch" type="xml">
+            <list string="Destructions / Dons"
+                  decoration-muted="state == 'cancel'"
+                  decoration-warning="state == 'draft'"
+                  decoration-success="state == 'done'">
+                <field name="name"/>
+                <field name="date"/>
+                <field name="warehouse_id"/>
+                <field name="disposal_type"/>
+                <field name="state" widget="badge"
+                       decoration-warning="state == 'draft'"
+                       decoration-success="state == 'done'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="sopai_invendus_disposal_view_search" model="ir.ui.view">
+        <field name="name">sopai.invendus.disposal.search</field>
+        <field name="model">sopai.invendus.disposal</field>
+        <field name="arch" type="xml">
+            <search string="Destructions / Dons">
+                <field name="name"/>
+                <field name="warehouse_id"/>
+                <filter name="state_draft" string="À valider"
+                        domain="[('state', '=', 'draft')]"/>
+                <filter name="state_done" string="Effectués"
+                        domain="[('state', '=', 'done')]"/>
+                <group name="group_by">
+                    <filter name="group_wh" string="Atelier"
+                            context="{'group_by': 'warehouse_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_sopai_invendus_destroy" model="ir.actions.act_window">
+        <field name="name">Destruction</field>
+        <field name="res_model">sopai.invendus.disposal</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('disposal_type', '=', 'destroy')]</field>
+        <field name="context">{'search_default_state_draft': 1, 'create': False}</field>
+        <field name="search_view_id" ref="sopai_invendus_disposal_view_search"/>
+    </record>
+
+    <record id="action_sopai_invendus_donation" model="ir.actions.act_window">
+        <field name="name">Don</field>
+        <field name="res_model">sopai.invendus.disposal</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('disposal_type', '=', 'donation')]</field>
+        <field name="context">{'search_default_state_draft': 1, 'create': False}</field>
+        <field name="search_view_id" ref="sopai_invendus_disposal_view_search"/>
+    </record>
+
+    <menuitem id="menu_sopai_invendus_destroy" name="Destruction"
+              parent="menu_sopai_invendus_root"
+              action="action_sopai_invendus_destroy" sequence="40"/>
+    <menuitem id="menu_sopai_invendus_donation" name="Don"
+              parent="menu_sopai_invendus_root"
+              action="action_sopai_invendus_donation" sequence="50"/>
+
+</odoo>

@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="nc_audit_log_view_list" model="ir.ui.view">
+        <field name="name">nc.audit.log.list</field>
+        <field name="model">nc.audit.log</field>
+        <field name="arch" type="xml">
+            <list string="Audit Log" create="false" edit="false">
+                <field name="create_date" string="When"/>
+                <field name="user_id"/>
+                <field name="operation"/>
+                <field name="model_name"/>
+                <field name="res_id"/>
+                <field name="record_name"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="nc_audit_log_view_form" model="ir.ui.view">
+        <field name="name">nc.audit.log.form</field>
+        <field name="model">nc.audit.log</field>
+        <field name="arch" type="xml">
+            <form string="Audit Entry" create="false" edit="false">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="create_date" string="When"/>
+                            <field name="user_id"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                        <group>
+                            <field name="operation"/>
+                            <field name="model_id"/>
+                            <field name="model_name"/>
+                            <field name="res_id"/>
+                            <field name="record_name"/>
+                        </group>
+                    </group>
+                    <group string="Changes">
+                        <field name="changes" nolabel="1" widget="text"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="nc_audit_log_view_search" model="ir.ui.view">
+        <field name="name">nc.audit.log.search</field>
+        <field name="model">nc.audit.log</field>
+        <field name="arch" type="xml">
+            <search string="Search">
+                <field name="user_id"/>
+                <field name="model_name"/>
+                <field name="record_name"/>
+                <field name="operation"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="nc_audit_log_action" model="ir.actions.act_window">
+        <field name="name">Audit Log</field>
+        <field name="res_model">nc.audit.log</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="nc_audit_log_view_search"/>
+    </record>
+
+    <!-- V19 NOTE: the "Audited Models" inline action used to inherit
+         base.view_model_tree and add a ``nc_audit_enabled`` toggle on
+         ir.model.  We had to drop the ir.model extension to avoid a V19
+         security-pipeline conflict; the audited-models list is now stored
+         as an ir.config_parameter (see nc.audit.log._get_audited_models /
+         _set_audited_models) and exposed through the Settings page. -->
+
+</odoo>

@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_cheque_annulation_wizard_form" model="ir.ui.view">
+        <field name="name">cheque.annulation.wizard.form</field>
+        <field name="model">cheque.annulation.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Annuler ou rejeter un cheque">
+                <field name="paiement_comptabilise" invisible="1"/>
+                <field name="peut_remplacer" invisible="1"/>
+                <field name="journal_id" invisible="1"/>
+                <div class="alert alert-warning" role="alert"
+                     invisible="not avertissement">
+                    <field name="avertissement" nolabel="1"/>
+                </div>
+                <group>
+                    <group>
+                        <field name="cheque_id"/>
+                        <field name="payment_id" invisible="not payment_id"/>
+                        <field name="operation" widget="radio"/>
+                    </group>
+                    <group>
+                        <field name="motif"/>
+                        <field name="pv_fichier" filename="pv_nom_fichier"/>
+                        <field name="pv_nom_fichier" invisible="1"/>
+                    </group>
+                </group>
+                <group string="Remplacement" invisible="not peut_remplacer">
+                    <group>
+                        <field name="remplacer"/>
+                        <field name="nouveau_cheque_id"
+                               invisible="not remplacer"
+                               required="remplacer and peut_remplacer"
+                               options="{'no_create': True}"/>
+                    </group>
+                    <group>
+                        <field name="date_remise"
+                               invisible="not remplacer or not paiement_comptabilise"/>
+                    </group>
+                </group>
+                <field name="note" placeholder="Precisions (circonstances, reference du PV...)"/>
+                <footer>
+                    <button name="action_valider" type="object" string="Valider"
+                            class="btn-primary" data-hotkey="q"/>
+                    <button string="Fermer" class="btn-secondary" special="cancel"
+                            data-hotkey="x"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+</odoo>

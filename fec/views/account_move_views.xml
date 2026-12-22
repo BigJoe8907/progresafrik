@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_account_move_form_fec" model="ir.ui.view">
+        <field name="name">account.move.form.fec</field>
+        <field name="model">account.move</field>
+        <field name="inherit_id" ref="account.view_move_form"/>
+        <field name="arch" type="xml">
+            <!-- On cible le 1er notebook ; si la structure change en O19,
+                 on retombe sur l'ajout d'un champ dans le formulaire. -->
+            <xpath expr="//notebook" position="inside">
+                <page string="Traçabilité FEC" name="fec_tracking"
+                      invisible="not fec_import_id and not fec_ecriture_num">
+                    <group>
+                        <group>
+                            <field name="fec_ecriture_num"/>
+                            <field name="fec_piece_ref"/>
+                        </group>
+                        <group>
+                            <field name="fec_import_id" readonly="1"/>
+                        </group>
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

@@ -1,0 +1,17 @@
+/* NC Access Dashboard tiles */
+.o_nc_dashboard {
+    .o_nc_tile {
+        cursor: pointer;
+        transition: transform 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
+
+        &:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+        }
+
+        .card-title {
+            font-weight: 700;
+            font-size: 2rem;
+        }
+    }
+}

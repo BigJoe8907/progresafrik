@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="sopai_pos.BilletagePopup">
+        <Dialog title="props.title or 'Billetage'" size="'md'">
+            <div class="sopai-billetage">
+                <table class="table table-sm text-center align-middle">
+                    <thead>
+                        <tr>
+                            <th>Coupure (CFA)</th>
+                            <th>Nombre</th>
+                            <th>Montant</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr t-foreach="denoms" t-as="d" t-key="d">
+                            <td><t t-esc="d"/></td>
+                            <td>
+                                <input type="number" min="0" class="form-control text-end"
+                                       t-att-value="state.counts[d] or 0"
+                                       t-on-input="(ev) => this.setCount(d, ev.target.value)"/>
+                            </td>
+                            <td><t t-esc="lineAmount(d)"/></td>
+                        </tr>
+                    </tbody>
+                    <tfoot>
+                        <tr class="fw-bold">
+                            <th class="text-start">Total reçu</th>
+                            <th/>
+                            <th><t t-esc="total"/></th>
+                        </tr>
+                        <tr>
+                            <th class="text-start">Montant à saisir</th>
+                            <th/>
+                            <th><t t-esc="props.required"/></th>
+                        </tr>
+                    </tfoot>
+                </table>
+                <p t-if="!isValid" class="text-danger mb-0">
+                    Le total des coupures doit égaler le montant reçu
+                    (<t t-esc="props.required"/> CFA).
+                </p>
+            </div>
+            <t t-set-slot="footer">
+                <button class="btn btn-primary" t-att-disabled="!isValid"
+                        t-on-click="confirm">
+                    Valider le billetage
+                </button>
+            </t>
+        </Dialog>
+    </t>
+
+</templates>

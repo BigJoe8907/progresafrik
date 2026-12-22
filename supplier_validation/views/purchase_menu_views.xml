@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="action_supplier_to_validate" model="ir.actions.act_window">
+        <field name="name">Fournisseurs a valider</field>
+        <field name="res_model">res.partner</field>
+        <field name="view_mode">list,kanban,form</field>
+        <field name="domain">[('supplier_validation_state', '=', 'to_validate')]</field>
+        <field name="context">{'res_partner_search_mode': 'supplier', 'default_supplier_rank': 1, 'default_is_company': True}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Aucun fournisseur en attente de validation</p>
+        </field>
+    </record>
+
+    <menuitem id="menu_supplier_to_validate"
+              name="Fournisseurs a valider"
+              parent="purchase.menu_purchase_root"
+              action="action_supplier_to_validate"
+              sequence="15"
+              groups="supplier_validation.group_supplier_validator_director"/>
+
+</odoo>

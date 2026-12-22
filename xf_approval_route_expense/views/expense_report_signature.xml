@@ -1,0 +1,43 @@
+<odoo>
+    <template id="report_expense_signature" inherit_id="hr_expense.report_expense">
+        <xpath expr="//div[hasclass('page')]" position="inside">
+            
+            <t t-if="o.get_actual_approvers()">
+                <div style="margin-top:40px; page-break-inside:avoid;">
+                    
+
+                    <div style="width:100%; text-align:center;">
+                        <t t-foreach="o.get_display_approvers()" t-as="approver">
+                            <div style="display:inline-block; width:30%; min-width:200px; margin:0 1% 30px; vertical-align:top; text-align:center;">
+                                <t t-if="approver.signature">
+                                    <img t-att-src="'/web/image/hr.employee/%s/signature' % approver.id"
+                                        style="margin-top:8px; max-height:100px; max-width:300px;"/>
+                                </t>
+                                <t t-else="">
+                                    <div style="height:80px; border-bottom:1px solid #ccc; margin-bottom:8px;"></div>
+                                </t>
+
+                                <div>
+                                    <strong style="font-size:1.1em;"><t t-esc="approver.name"/></strong><br/>
+                                    <t t-if="approver.job_id and approver.job_id.name">
+                                        <small><t t-esc="approver.job_id.name"/></small><br/>
+                                    </t>
+                                    <t t-if="o.get_approval_datetime(approver)">
+                                        <small style="color:#666;"><t t-esc="o.get_approval_datetime(approver)"/></small>
+                                    </t>
+                                </div>
+                            </div>
+                        </t>
+                    </div>
+                </div>
+            </t>
+
+            <!-- Message optionnel si en attente -->
+            <t t-if="not o.get_actual_approvers() and o.approval_route_stage_ids">
+                <div style="margin-top:40px; text-align:center; color:#999;">
+                    <em>En attente d'approbation</em>
+                </div>
+            </t>
+        </xpath>
+    </template>
+</odoo>

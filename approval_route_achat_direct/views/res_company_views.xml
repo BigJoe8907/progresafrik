@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_company_form_approval_avance" model="ir.ui.view">
+        <field name="name">res.company.form.approval.route.avance</field>
+        <field name="model">res.company</field>
+        <field name="inherit_id" ref="avance_achat.view_company_form_avance"/>
+        <field name="arch" type="xml">
+            <field name="avance_receipt_segregation" position="after">
+                <field name="use_approval_route_avance" widget="radio"/>
+            </field>
+        </field>
+    </record>
+
+</odoo>

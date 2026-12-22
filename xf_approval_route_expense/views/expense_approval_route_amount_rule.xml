@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+
+    <record id="expense_approval_route_amount_rule_view_list" model="ir.ui.view">
+        <field name="name">expense.approval.route.amount.rule.list</field>
+        <field name="model">expense.approval.route.amount.rule</field>
+        <field name="arch" type="xml">
+            <list string="Circuits par montant" editable="bottom">
+                <field name="sequence" widget="handle"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+                <field name="amount_min"/>
+                <field name="amount_max"/>
+                <field name="approval_route_id"
+                       domain="[('model', '=', 'hr.expense'), ('company_id', '=', company_id)]"
+                       options="{'no_create': True}"/>
+                <field name="active" widget="boolean_toggle"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="expense_approval_route_amount_rule_view_form" model="ir.ui.view">
+        <field name="name">expense.approval.route.amount.rule.form</field>
+        <field name="model">expense.approval.route.amount.rule</field>
+        <field name="arch" type="xml">
+            <form string="Circuit d'approbation par montant">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                            <field name="amount_min"/>
+                            <field name="amount_max"/>
+                        </group>
+                        <group>
+                            <field name="approval_route_id"
+                                   domain="[('model', '=', 'hr.expense'), ('company_id', '=', company_id)]"
+                                   options="{'no_create': True}"/>
+                            <field name="sequence"/>
+                            <field name="active"/>
+                        </group>
+                    </group>
+                    <div class="text-muted">
+                        Astuce : laissez « Montant maximum » à 0 pour signifier « sans plafond ».
+                        En cas de chevauchement, la règle de plus petite séquence l'emporte.
+                    </div>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="expense_approval_route_amount_rule_act_window" model="ir.actions.act_window">
+        <field name="name">Circuits par montant (dépenses)</field>
+        <field name="res_model">expense.approval.route.amount.rule</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Définissez quel circuit d'approbation appliquer selon le montant de la dépense.
+            </p>
+            <p>
+                Exemple : de 1 à 10000 → Circuit A ; de 10000 à 50000 → Circuit B ; etc.
+            </p>
+        </field>
+    </record>
+
+    <menuitem
+        id="expense_approval_route_amount_rule_menu"
+        name="Circuits dépenses par montant"
+        action="expense_approval_route_amount_rule_act_window"
+        parent="xf_approval_route_base.approval_route_technical_root_menu"
+        sequence="20"
+    />
+
+</odoo>

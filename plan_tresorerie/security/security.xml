@@ -1,0 +1,256 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Trois niveaux sous un meme privilege : la fiche utilisateur propose
+         un choix unique (aucun / lecture / RAF / direction). Personne n'y
+         est ajoute d'office : les acces se donnent nominativement, selon la
+         matrice des habilitations. -->
+    <record id="privilege_plan_tresorerie" model="res.groups.privilege">
+        <field name="name">Plan de tresorerie</field>
+        <field name="category_id" ref="base.module_category_accounting_accounting"/>
+        <field name="description">Plan de tresorerie previsionnel : consultation, preparation (RAF), arbitrage et validation (direction).</field>
+        <field name="sequence">40</field>
+    </record>
+
+    <record id="group_tresorerie_lecture" model="res.groups">
+        <field name="name">Lecture seule (commissaire aux comptes)</field>
+        <field name="sequence">10</field>
+        <field name="privilege_id" ref="privilege_plan_tresorerie"/>
+        <field name="comment">Consulte le plan, les soldes, les flux, les versions figees et les alertes. Ne saisit, ne recalcule et ne valide rien.</field>
+    </record>
+
+    <record id="group_tresorerie_raf" model="res.groups">
+        <field name="name">Responsable administratif et financier</field>
+        <field name="sequence">20</field>
+        <field name="privilege_id" ref="privilege_plan_tresorerie"/>
+        <field name="implied_ids" eval="[Command.link(ref('group_tresorerie_lecture'))]"/>
+        <field name="comment">Recalcule le plan, tient les comptes de tresorerie, prepare les depenses recurrentes et les saisies exceptionnelles, propose les dates de reglement et les litiges motives. Ne valide pas ses propres saisies, ne regle pas les seuils et ne confirme pas les lignes de credit.</field>
+    </record>
+
+    <record id="group_tresorerie_direction" model="res.groups">
+        <field name="name">Direction</field>
+        <field name="sequence">30</field>
+        <field name="privilege_id" ref="privilege_plan_tresorerie"/>
+        <field name="implied_ids" eval="[Command.link(ref('group_tresorerie_raf'))]"/>
+        <field name="comment">Tout ce que fait le RAF, plus : valider ou refuser les saisies (jamais les siennes), valider les reports et les priorites, regler les seuils, le calendrier et les coefficients, confirmer les lignes de credit, figer une version du plan.</field>
+    </record>
+
+    <!-- Multi-societe : chaque societe a ses parametres, ses comptes et ses
+         plans. Les rubriques sans societe sont communes. Les roles par
+         societe (tresorerie.habilitation) limitent en plus la lecture, puis
+         l'ecriture au niveau RAF ou direction de chaque societe. -->
+    <record id="rule_tresorerie_config_societe" model="ir.rule">
+        <field name="name">Parametres tresorerie : societes autorisees</field>
+        <field name="model_id" ref="model_tresorerie_config"/>
+        <field name="domain_force">[('company_id', 'in', company_ids), ('company_id', 'in', user.tresorerie_lecture_company_ids.ids)]</field>
+    </record>
+    <record id="rule_tresorerie_rubrique_societe" model="ir.rule">
+        <field name="name">Rubriques tresorerie : societes autorisees</field>
+        <field name="model_id" ref="model_tresorerie_rubrique"/>
+        <field name="domain_force">['|', ('company_id', '=', False), '&amp;', ('company_id', 'in', company_ids), ('company_id', 'in', user.tresorerie_lecture_company_ids.ids)]</field>
+    </record>
+    <record id="rule_tresorerie_compte_societe" model="ir.rule">
+        <field name="name">Comptes tresorerie : societes autorisees</field>
+        <field name="model_id" ref="model_tresorerie_compte"/>
+        <field name="domain_force">[('company_id', 'in', company_ids), ('company_id', 'in', user.tresorerie_lecture_company_ids.ids)]</field>
+    </record>
+    <record id="rule_tresorerie_ligne_credit_societe" model="ir.rule">
+        <field name="name">Lignes de credit : societes autorisees</field>
+        <field name="model_id" ref="model_tresorerie_ligne_credit"/>
+        <field name="domain_force">[('company_id', 'in', company_ids), ('company_id', 'in', user.tresorerie_lecture_company_ids.ids)]</field>
+    </record>
+    <record id="rule_tresorerie_jour_special_societe" model="ir.rule">
+        <field name="name">Jours speciaux : societes autorisees</field>
+        <field name="model_id" ref="model_tresorerie_jour_special"/>
+        <field name="domain_force">[('company_id', 'in', company_ids), ('company_id', 'in', user.tresorerie_lecture_company_ids.ids)]</field>
+    </record>
+    <record id="rule_tresorerie_coef_societe" model="ir.rule">
+        <field name="name">Coefficients saisonniers : societes autorisees</field>
+        <field name="model_id" ref="model_tresorerie_coef_saisonnier"/>
+        <field name="domain_force">[('company_id', 'in', company_ids), ('company_id', 'in', user.tresorerie_lecture_company_ids.ids)]</field>
+    </record>
+    <record id="rule_tresorerie_recurrent_societe" model="ir.rule">
+        <field name="name">Depenses recurrentes : societes autorisees</field>
+        <field name="model_id" ref="model_tresorerie_recurrent"/>
+        <field name="domain_force">[('company_id', 'in', company_ids), ('company_id', 'in', user.tresorerie_lecture_company_ids.ids)]</field>
+    </record>
+    <record id="rule_tresorerie_saisie_societe" model="ir.rule">
+        <field name="name">Saisies tresorerie : societes autorisees</field>
+        <field name="model_id" ref="model_tresorerie_saisie"/>
+        <field name="domain_force">[('company_id', 'in', company_ids), ('company_id', 'in', user.tresorerie_lecture_company_ids.ids)]</field>
+    </record>
+    <record id="rule_tresorerie_plan_societe" model="ir.rule">
+        <field name="name">Plans de tresorerie : societes autorisees</field>
+        <field name="model_id" ref="model_tresorerie_plan"/>
+        <field name="domain_force">[('company_id', 'in', company_ids), ('company_id', 'in', user.tresorerie_lecture_company_ids.ids)]</field>
+    </record>
+    <record id="rule_tresorerie_flux_societe" model="ir.rule">
+        <field name="name">Flux de tresorerie : societes autorisees</field>
+        <field name="model_id" ref="model_tresorerie_flux"/>
+        <field name="domain_force">[('company_id', 'in', company_ids), ('company_id', 'in', user.tresorerie_lecture_company_ids.ids)]</field>
+    </record>
+    <record id="rule_tresorerie_periode_societe" model="ir.rule">
+        <field name="name">Periodes du plan : societes autorisees</field>
+        <field name="model_id" ref="model_tresorerie_plan_periode"/>
+        <field name="domain_force">[('company_id', 'in', company_ids), ('company_id', 'in', user.tresorerie_lecture_company_ids.ids)]</field>
+    </record>
+    <record id="rule_tresorerie_plan_compte_societe" model="ir.rule">
+        <field name="name">Soldes du plan : societes autorisees</field>
+        <field name="model_id" ref="model_tresorerie_plan_compte"/>
+        <field name="domain_force">[('company_id', 'in', company_ids), ('company_id', 'in', user.tresorerie_lecture_company_ids.ids)]</field>
+    </record>
+    <record id="rule_tresorerie_seuil_periode_societe" model="ir.rule">
+        <field name="name">Seuils par periode : societes autorisees</field>
+        <field name="model_id" ref="model_tresorerie_seuil_periode"/>
+        <field name="domain_force">[('company_id', 'in', company_ids), ('company_id', 'in', user.tresorerie_lecture_company_ids.ids)]</field>
+    </record>
+    <record id="rule_tresorerie_regle_priorite_societe" model="ir.rule">
+        <field name="name">Regles de priorite : societes autorisees</field>
+        <field name="model_id" ref="model_tresorerie_regle_priorite"/>
+        <field name="domain_force">[('company_id', 'in', company_ids), ('company_id', 'in', user.tresorerie_lecture_company_ids.ids)]</field>
+    </record>
+    <record id="rule_tresorerie_delegation_societe" model="ir.rule">
+        <field name="name">Delegations : societes autorisees</field>
+        <field name="model_id" ref="model_tresorerie_delegation"/>
+        <field name="domain_force">[('company_id', 'in', company_ids), ('company_id', 'in', user.tresorerie_lecture_company_ids.ids)]</field>
+    </record>
+    <record id="rule_tresorerie_ecart_societe" model="ir.rule">
+        <field name="name">Ecarts prevu / reel : societes autorisees</field>
+        <field name="model_id" ref="model_tresorerie_ecart"/>
+        <field name="domain_force">[('company_id', 'in', company_ids), ('company_id', 'in', user.tresorerie_lecture_company_ids.ids)]</field>
+    </record>
+    <record id="rule_tresorerie_ecart_ligne_societe" model="ir.rule">
+        <field name="name">Lignes d'ecart : societes autorisees</field>
+        <field name="model_id" ref="model_tresorerie_ecart_ligne"/>
+        <field name="domain_force">[('company_id', 'in', company_ids), ('company_id', 'in', user.tresorerie_lecture_company_ids.ids)]</field>
+    </record>
+    <record id="rule_tresorerie_scenario_societe" model="ir.rule">
+        <field name="name">Scenarios : societes autorisees</field>
+        <field name="model_id" ref="model_tresorerie_scenario"/>
+        <field name="domain_force">[('company_id', 'in', company_ids), ('company_id', 'in', user.tresorerie_lecture_company_ids.ids)]</field>
+    </record>
+    <record id="rule_tresorerie_scenario_ligne_societe" model="ir.rule">
+        <field name="name">Hypotheses de scenario : societes autorisees</field>
+        <field name="model_id" ref="model_tresorerie_scenario_ligne"/>
+        <field name="domain_force">[('company_id', 'in', company_ids), ('company_id', 'in', user.tresorerie_lecture_company_ids.ids)]</field>
+    </record>
+    <record id="rule_tresorerie_anomalie_societe" model="ir.rule">
+        <field name="name">Alertes du plan : societes autorisees</field>
+        <field name="model_id" ref="model_tresorerie_anomalie"/>
+        <field name="domain_force">[('company_id', 'in', company_ids), ('company_id', 'in', user.tresorerie_lecture_company_ids.ids)]</field>
+    </record>
+
+    <record id="rule_tresorerie_compte_ecriture" model="ir.rule">
+        <field name="name">Compte : ecriture au niveau RAF de la societe</field>
+        <field name="model_id" ref="model_tresorerie_compte"/>
+        <field name="domain_force">[('company_id', 'in', user.tresorerie_raf_company_ids.ids)]</field>
+        <field name="perm_read" eval="False"/>
+    </record>
+    <record id="rule_tresorerie_ligne_credit_ecriture" model="ir.rule">
+        <field name="name">Ligne credit : ecriture au niveau RAF de la societe</field>
+        <field name="model_id" ref="model_tresorerie_ligne_credit"/>
+        <field name="domain_force">[('company_id', 'in', user.tresorerie_raf_company_ids.ids)]</field>
+        <field name="perm_read" eval="False"/>
+    </record>
+    <record id="rule_tresorerie_recurrent_ecriture" model="ir.rule">
+        <field name="name">Recurrent : ecriture au niveau RAF de la societe</field>
+        <field name="model_id" ref="model_tresorerie_recurrent"/>
+        <field name="domain_force">[('company_id', 'in', user.tresorerie_raf_company_ids.ids)]</field>
+        <field name="perm_read" eval="False"/>
+    </record>
+    <record id="rule_tresorerie_saisie_ecriture" model="ir.rule">
+        <field name="name">Saisie : ecriture au niveau RAF de la societe</field>
+        <field name="model_id" ref="model_tresorerie_saisie"/>
+        <field name="domain_force">[('company_id', 'in', user.tresorerie_raf_company_ids.ids)]</field>
+        <field name="perm_read" eval="False"/>
+    </record>
+    <record id="rule_tresorerie_ecart_ecriture" model="ir.rule">
+        <field name="name">Ecart : ecriture au niveau RAF de la societe</field>
+        <field name="model_id" ref="model_tresorerie_ecart"/>
+        <field name="domain_force">[('company_id', 'in', user.tresorerie_raf_company_ids.ids)]</field>
+        <field name="perm_read" eval="False"/>
+    </record>
+    <record id="rule_tresorerie_ecart_ligne_ecriture" model="ir.rule">
+        <field name="name">Ecart ligne : ecriture au niveau RAF de la societe</field>
+        <field name="model_id" ref="model_tresorerie_ecart_ligne"/>
+        <field name="domain_force">[('company_id', 'in', user.tresorerie_raf_company_ids.ids)]</field>
+        <field name="perm_read" eval="False"/>
+    </record>
+    <record id="rule_tresorerie_scenario_ecriture" model="ir.rule">
+        <field name="name">Scenario : ecriture au niveau RAF de la societe</field>
+        <field name="model_id" ref="model_tresorerie_scenario"/>
+        <field name="domain_force">[('company_id', 'in', user.tresorerie_raf_company_ids.ids)]</field>
+        <field name="perm_read" eval="False"/>
+    </record>
+    <record id="rule_tresorerie_scenario_ligne_ecriture" model="ir.rule">
+        <field name="name">Scenario ligne : ecriture au niveau RAF de la societe</field>
+        <field name="model_id" ref="model_tresorerie_scenario_ligne"/>
+        <field name="domain_force">[('company_id', 'in', user.tresorerie_raf_company_ids.ids)]</field>
+        <field name="perm_read" eval="False"/>
+    </record>
+    <record id="rule_tresorerie_config_ecriture" model="ir.rule">
+        <field name="name">Config : ecriture au niveau direction de la societe</field>
+        <field name="model_id" ref="model_tresorerie_config"/>
+        <field name="domain_force">[('company_id', 'in', user.tresorerie_direction_company_ids.ids)]</field>
+        <field name="perm_read" eval="False"/>
+    </record>
+    <record id="rule_tresorerie_jour_special_ecriture" model="ir.rule">
+        <field name="name">Jour special : ecriture au niveau direction de la societe</field>
+        <field name="model_id" ref="model_tresorerie_jour_special"/>
+        <field name="domain_force">[('company_id', 'in', user.tresorerie_direction_company_ids.ids)]</field>
+        <field name="perm_read" eval="False"/>
+    </record>
+    <record id="rule_tresorerie_coef_saisonnier_ecriture" model="ir.rule">
+        <field name="name">Coef saisonnier : ecriture au niveau direction de la societe</field>
+        <field name="model_id" ref="model_tresorerie_coef_saisonnier"/>
+        <field name="domain_force">[('company_id', 'in', user.tresorerie_direction_company_ids.ids)]</field>
+        <field name="perm_read" eval="False"/>
+    </record>
+    <record id="rule_tresorerie_seuil_periode_ecriture" model="ir.rule">
+        <field name="name">Seuil periode : ecriture au niveau direction de la societe</field>
+        <field name="model_id" ref="model_tresorerie_seuil_periode"/>
+        <field name="domain_force">[('company_id', 'in', user.tresorerie_direction_company_ids.ids)]</field>
+        <field name="perm_read" eval="False"/>
+    </record>
+    <record id="rule_tresorerie_regle_priorite_ecriture" model="ir.rule">
+        <field name="name">Regle priorite : ecriture au niveau direction de la societe</field>
+        <field name="model_id" ref="model_tresorerie_regle_priorite"/>
+        <field name="domain_force">[('company_id', 'in', user.tresorerie_direction_company_ids.ids)]</field>
+        <field name="perm_read" eval="False"/>
+    </record>
+    <record id="rule_tresorerie_delegation_ecriture" model="ir.rule">
+        <field name="name">Delegation : ecriture au niveau direction de la societe</field>
+        <field name="model_id" ref="model_tresorerie_delegation"/>
+        <field name="domain_force">[('company_id', 'in', user.tresorerie_direction_company_ids.ids)]</field>
+        <field name="perm_read" eval="False"/>
+    </record>
+    <record id="rule_tresorerie_rubrique_ecriture" model="ir.rule">
+        <field name="name">Rubrique : ecriture au niveau direction de la societe</field>
+        <field name="model_id" ref="model_tresorerie_rubrique"/>
+        <field name="domain_force">['|', '&amp;', ('company_id', '=', False), (1 if user.tresorerie_direction_company_ids else 0, '=', 1), ('company_id', 'in', user.tresorerie_direction_company_ids.ids)]</field>
+        <field name="perm_read" eval="False"/>
+    </record>
+    <record id="rule_tresorerie_achat_famille_societe" model="ir.rule">
+        <field name="name">Achats courants : societe</field>
+        <field name="model_id" ref="model_tresorerie_achat_famille"/>
+        <field name="domain_force">[('company_id', 'in', company_ids), ('company_id', 'in', user.tresorerie_lecture_company_ids.ids)]</field>
+    </record>
+    <record id="rule_tresorerie_achat_famille_ecriture" model="ir.rule">
+        <field name="name">Achats courants : ecriture au niveau RAF de la societe</field>
+        <field name="model_id" ref="model_tresorerie_achat_famille"/>
+        <field name="domain_force">[('company_id', 'in', user.tresorerie_raf_company_ids.ids)]</field>
+        <field name="perm_read" eval="False"/>
+    </record>
+    <record id="rule_tresorerie_ecart_imprevu_societe" model="ir.rule">
+        <field name="name">Depenses sans prevision : societe</field>
+        <field name="model_id" ref="model_tresorerie_ecart_imprevu"/>
+        <field name="domain_force">[('company_id', 'in', company_ids), ('company_id', 'in', user.tresorerie_lecture_company_ids.ids)]</field>
+    </record>
+    <record id="rule_tresorerie_ecart_imprevu_ecriture" model="ir.rule">
+        <field name="name">Depenses sans prevision : ecriture au niveau RAF de la societe</field>
+        <field name="model_id" ref="model_tresorerie_ecart_imprevu"/>
+        <field name="domain_force">[('company_id', 'in', user.tresorerie_raf_company_ids.ids)]</field>
+        <field name="perm_read" eval="False"/>
+    </record>
+
+</odoo>

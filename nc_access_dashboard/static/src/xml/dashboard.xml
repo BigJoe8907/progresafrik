@@ -1,0 +1,186 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="nc_access_dashboard.Dashboard">
+        <div class="o_action_manager o_nc_dashboard p-4">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h1 class="m-0">
+                    <i class="fa fa-tachometer me-2"/>NC Access Dashboard
+                </h1>
+                <div class="d-flex align-items-center gap-2">
+                    <small class="text-muted" t-if="state.lastRefreshed">
+                        Refreshed at <t t-esc="formatRefreshed()"/>
+                    </small>
+                    <button class="btn btn-secondary btn-sm"
+                            t-on-click="refresh">
+                        <i class="fa fa-refresh me-1"/>Refresh
+                    </button>
+                </div>
+            </div>
+
+            <t t-if="state.loading and !state.data">
+                <div class="text-muted py-5 text-center">
+                    <i class="fa fa-spinner fa-spin me-2"/>Loading dashboard&#8230;
+                </div>
+            </t>
+            <t t-elif="state.error">
+                <div class="alert alert-danger">
+                    <i class="fa fa-exclamation-triangle me-2"/>
+                    <t t-esc="state.error"/>
+                </div>
+            </t>
+            <t t-else="">
+                <!-- ======= Row 1 — core counts ======= -->
+                <div class="row g-3 mb-3">
+                    <div class="col-md-3 col-sm-6">
+                        <div class="card border-primary h-100 o_nc_tile"
+                             t-on-click="openActiveUsers">
+                            <div class="card-body">
+                                <h2 class="card-title text-primary mb-1"
+                                    t-esc="state.data.active_users_count"/>
+                                <div class="text-muted small">Active users</div>
+                                <div class="text-muted small fst-italic">Internal, non-share</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3 col-sm-6">
+                        <div class="card border-info h-100 o_nc_tile"
+                             t-on-click="openPacks">
+                            <div class="card-body">
+                                <h2 class="card-title text-info mb-1"
+                                    t-esc="state.data.active_packs_count"/>
+                                <div class="text-muted small">Active Packs</div>
+                                <div class="text-muted small fst-italic">
+                                    of <t t-esc="state.data.total_packs_count"/> total
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3 col-sm-6">
+                        <div class="card border-secondary h-100 o_nc_tile"
+                             t-on-click="openProfiles">
+                            <div class="card-body">
+                                <h2 class="card-title text-secondary mb-1"
+                                    t-esc="state.data.total_profiles_count"/>
+                                <div class="text-muted small">Profiles</div>
+                                <div class="text-muted small fst-italic">Total defined</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3 col-sm-6">
+                        <div class="card border-dark h-100 o_nc_tile"
+                             t-on-click="openSessions">
+                            <div class="card-body">
+                                <h2 class="card-title text-dark mb-1"
+                                    t-esc="state.data.recent_sessions_count"/>
+                                <div class="text-muted small">Sessions (24h)</div>
+                                <div class="text-muted small fst-italic">Live activity</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ======= Row 2 — audit ======= -->
+                <div class="row g-3 mb-3">
+                    <div class="col-md-3 col-sm-6">
+                        <div class="card border-success h-100 o_nc_tile"
+                             t-on-click="openAuditToday">
+                            <div class="card-body">
+                                <h2 class="card-title text-success mb-1"
+                                    t-esc="state.data.audit_entries_today_count"/>
+                                <div class="text-muted small">Audit · Today</div>
+                                <div class="text-muted small fst-italic">Create / Write / Unlink</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3 col-sm-6">
+                        <div class="card border-success h-100 o_nc_tile"
+                             t-on-click="openAuditWeek">
+                            <div class="card-body">
+                                <h2 class="card-title text-success mb-1"
+                                    t-esc="state.data.audit_entries_week_count"/>
+                                <div class="text-muted small">Audit · Last 7 Days</div>
+                                <div class="text-muted small fst-italic">Rolling window</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3 col-sm-6">
+                        <div class="card border-warning h-100 o_nc_tile"
+                             t-on-click="openExpiringSoon">
+                            <div class="card-body">
+                                <h2 class="card-title text-warning mb-1"
+                                    t-esc="state.data.password_expiring_soon_count"/>
+                                <div class="text-muted small">Pwd · Expiring Soon</div>
+                                <div class="text-muted small fst-italic">Within 7 days</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3 col-sm-6">
+                        <div class="card border-danger h-100 o_nc_tile"
+                             t-on-click="openExpiredPasswords">
+                            <div class="card-body">
+                                <h2 class="card-title text-danger mb-1"
+                                    t-esc="state.data.password_expired_count"/>
+                                <div class="text-muted small">Pwd · Expired</div>
+                                <div class="text-muted small fst-italic">Already past due</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ======= Row 3 — top lists ======= -->
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <div class="card h-100">
+                            <div class="card-header">
+                                <strong><i class="fa fa-eye-slash me-2"/>Top Restricted Models</strong>
+                                <small class="text-muted ms-2">by # active model rules</small>
+                            </div>
+                            <div class="card-body">
+                                <t t-if="state.data.top_hidden_models.length == 0">
+                                    <div class="text-muted">No model rules yet.</div>
+                                </t>
+                                <ul class="list-group list-group-flush">
+                                    <li class="list-group-item d-flex justify-content-between"
+                                        t-foreach="state.data.top_hidden_models"
+                                        t-as="m" t-key="m_index">
+                                        <span><code t-esc="m.model_name"/></span>
+                                        <span class="badge text-bg-secondary"
+                                              t-esc="m.rule_count"/>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="card h-100">
+                            <div class="card-header">
+                                <strong><i class="fa fa-history me-2"/>Top Audited Models</strong>
+                                <small class="text-muted ms-2">last 30 days, by log volume</small>
+                            </div>
+                            <div class="card-body">
+                                <t t-if="state.data.top_audited_models.length == 0">
+                                    <div class="text-muted">No audit activity in the last 30 days.</div>
+                                </t>
+                                <ul class="list-group list-group-flush">
+                                    <li class="list-group-item d-flex justify-content-between"
+                                        t-foreach="state.data.top_audited_models"
+                                        t-as="m" t-key="m_index">
+                                        <span><code t-esc="m.model_name"/></span>
+                                        <span class="badge text-bg-info"
+                                              t-esc="m.count"/>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="text-muted small mt-3 text-end">
+                    <t t-esc="state.data.audited_models_count"/> audited model(s) currently configured.
+                </div>
+            </t>
+        </div>
+    </t>
+
+</templates>

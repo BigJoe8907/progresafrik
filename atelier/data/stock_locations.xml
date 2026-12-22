@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="location_atelier_production" model="stock.location">
+        <field name="name">Production atelier</field>
+        <field name="usage">production</field>
+    </record>
+</odoo>

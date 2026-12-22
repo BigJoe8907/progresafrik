@@ -1,0 +1,559 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+<!-- ================================================================
+     HABILLAGE COMMUN AUX TROIS ÉTATS
+
+     Bulletin, certificat de travail et reçu pour solde de tout compte
+     partagent leur feuille de style et leur en-tête. Ils relèvent du même
+     dossier et se présentent ensemble : les dessiner séparément les faisait
+     dériver, et les deux documents de fin de contrat étaient restés sans
+     logo, sans adresse complète, sans pied de page et sans référence.
+
+     ATTENTION INTÉGRATEUR : ces règles sont portées par l'identifiant
+     #bjsheet. Un document qui les appelle doit donc poser id="bjsheet" sur
+     son élément de page, sinon aucune ne s'applique.
+     ================================================================ -->
+<template id="bj_doc_styles">
+        <style>
+          /* TAILLES DE POLICE : ne pas les reduire en les croyant trop
+             grandes. wkhtmltopdf rend les points a 0,80x de leur valeur
+             declaree — son moteur WebKit compte 90 DPI la ou un navigateur
+             moderne en compte 96. Chaque taille ci-dessous vaut donc
+             cible/0,80, la cible etant la taille mesuree dans le PDF de la
+             maquette validee. Un apercu navigateur paraitra 25 % trop gros :
+             c'est normal, seul le PDF fait foi. */
+          #bjsheet { font-family: "DejaVu Serif", Georgia, "Times New Roman", serif;
+                font-size: 8.4pt; color: #1c1c1c; line-height: 1.45; }
+          /* TOUTE la feuille est portée par un IDENTIFIANT, pas une classe.
+             Mesure à l'appui : le PDF sortait avec 106 traits verticaux
+             contre 1 sur la maquette, alors que ce fichier ne déclare aucune
+             bordure verticale. Elles viennent de la feuille de style des
+             rapports Odoo, et deux resets par classe — l'un avec !important,
+             l'autre poussé à une spécificité (0,1,4) — n'y ont rien changé.
+             Un identifiant vaut (1,0,0) : aucune règle à base de classes ne
+             peut l'égaler, quel que soit l'ordre de cascade.
+             Les bordures voulues sont redéclarées plus bas avec au moins une
+             classe en plus — (1,1,x) — et restent donc prioritaires. */
+          /* MODELE DE BORDURES SEPAREES, et non fusionnees.
+             Mesure : 104 rectangles de largeur NULLE remplis en #1c1c1c
+             encadraient chaque ligne, contre 1 seul trait vertical sur la
+             maquette. Ce sont les bords lateraux degeneres que WebKit peint
+             pour chaque cellule sous `border-collapse: collapse` : le modele
+             fusionne resout les bordures cellule par cellule et materialise
+             les quatre cotes, meme ceux de largeur zero.
+             En mode `separate`, seules les aretes reellement declarees sont
+             peintes. `border-spacing: 0` conserve la mise en page au pixel. */
+          /* NOS TABLEAUX SONT DES TABLEAUX, et doivent le rester.
+             `grid` est aussi une classe utilitaire de Bootstrap, que la
+             feuille de style des rapports Odoo charge : elle pose
+             `display: grid` sur tout element qui porte ce nom de classe --
+             y compris un tableau de classe « grid ». Ses lignes deviennent
+             elements de grille, les colonnes ne s'alignent plus, et le
+             tableau se recroqueville sur la largeur de son contenu : le
+             detail du recu occupait un tiers de la page, libelles replies
+             sur quatre lignes.
+             Le PDF n'en montrait rien : wkhtmltopdf repose sur un WebKit
+             ancien, qui ignore `display: grid` et retombe sur `table`. Le
+             defaut n'etait donc visible qu'a l'ecran -- c'est-a-dire a
+             l'endroit ou l'on relit le document avant de l'imprimer.
+             `!important` est necessaire : la regle de Bootstrap porte sur
+             une classe, la notre sur un identifiant, mais Bootstrap est
+             chargee apres. */
+          #bjsheet table { border-collapse: separate; border-spacing: 0; width: 100%;
+                      display: table !important; }
+          #bjsheet thead { display: table-header-group !important; }
+          #bjsheet tbody { display: table-row-group !important; }
+          #bjsheet tr { display: table-row !important; }
+          #bjsheet td { display: table-cell !important; }
+          #bjsheet th { display: table-cell !important; }
+          #bjsheet td, #bjsheet th { padding: 0; vertical-align: top; }
+          #bjsheet table, #bjsheet tr,
+          #bjsheet td, #bjsheet th { border: 0 none !important; }
+          #bjsheet .lab { font-family: Helvetica, Arial, sans-serif; font-size: 6.6pt;
+                     letter-spacing: 1.4px; text-transform: uppercase; color: #9b968c; }
+          #bjsheet .fine { color: #8e8a82; font-style: italic; font-size: 7.6pt; }
+          /* Un montant ne doit jamais se couper en deux lignes : sur un
+             bulletin, « 490 592 » scindé se lit comme deux nombres. */
+          #bjsheet .num { text-align: right; white-space: nowrap; }
+          /* L'EN-TETE TIENT SES DEUX MOITIES. Sans largeur fixe, un titre
+             long elargit sa cellule et pousse tout l'en-tete hors de la
+             page : « Recu pour solde de tout compte » debordait de 215 px.
+             Et le titre doit pouvoir se replier : il vit dans une cellule
+             `.num`, qui interdit la cesure -- utile pour un montant, fatal
+             pour une phrase. La page du PDF est assez large pour le tenir
+             sur une ligne ; l'apercu, plus etroit, le met sur deux. */
+          #bjsheet table.hdr { table-layout: fixed; }
+          #bjsheet .doctitle { font-size: 23.8pt; white-space: normal; }
+          /* UN TITRE LONG SE COMPOSE PLUS PETIT, plutot que de se couper.
+             Mesure dans le PDF : « Certificat de travail », 21 signes,
+             remplit la demi-largeur a 23,8pt. « Recu pour solde de tout
+             compte » en compte 30 : il passait a la ligne et y laissait
+             « compte » seul. Reduit a 17pt, il tient sur une ligne. Le
+             seuil est en signes, et non par document : un titre ajoute
+             demain sera cadre sans qu'on ait a y penser. */
+          #bjsheet .doctitle.long { font-size: 17pt; }
+          #bjsheet .who { font-size: 13.1pt; }
+          #bjsheet .rule { border-top: 1px solid #1c1c1c !important; }
+          #bjsheet .hair { border-top: 1px solid #ddd9d2 !important; }
+
+          #bjsheet table.grid td { padding: 1.6px 5px; border-bottom: 1px solid #ece9e4 !important; }
+          #bjsheet table.grid th { padding: 3px 5px; border-bottom: 1px solid #1c1c1c !important;
+                              font-family: Helvetica, Arial, sans-serif; font-size: 6.8pt;
+                              font-weight: bold; letter-spacing: 1.2px;
+                              text-transform: uppercase; color: #5f5b54; }
+          #bjsheet table.grid tr.sec td { background: #f6f5f2; padding: 3px 5px; font-family: Helvetica, Arial, sans-serif;
+                          font-size: 6.8pt; font-weight: bold; letter-spacing: 1.8px;
+                          text-transform: uppercase; border-top: 1px solid #ddd9d2 !important;
+                          border-bottom: 1px solid #ddd9d2 !important; }
+          #bjsheet table.grid tr.sum td { font-weight: bold; background: #fbfaf8;
+                          border-top: 1px solid #1c1c1c !important; border-bottom: 1px solid #1c1c1c !important; }
+          #bjsheet table.grid tr.key td { font-weight: bold; background: #f6f5f2; }
+          #bjsheet table.grid tr.cost td { font-weight: bold; background: #f1efeb; padding: 3px 5px;
+                           border-top: 1px solid #1c1c1c !important; border-bottom: 1px solid #1c1c1c !important; }
+          #bjsheet .lib { padding-left: 11px !important; }
+          #bjsheet table.grid tr.parts td { padding-bottom: 2px; border: 0 !important; }
+          /* Bloc identification : la maquette espace ses lignes de 11,5 pt,
+             contre 8,4 pt sans ce reglage. La colonne des libelles y occupe
+             33 % ; sans largeur imposee ni nowrap, le tableau la reduit au
+             plus court des libelles et le bloc se tasse a gauche. */
+          #bjsheet table.ident td { padding: 2.4px 0; }
+          #bjsheet table.ident td.lab { width: 33%; white-space: nowrap; }
+
+          #bjsheet table.box td { padding: 1.8px 0; border-bottom: 1px solid #f0eeea !important; }
+          /* Deux colonnes de montants côte à côte : sans cet écart, et les
+             nombres ne pouvant plus se couper, « 590 673 » et « 4 713 272 »
+             se collent en un seul bloc illisible. */
+          #bjsheet table.box td.num { padding-left: 10px; }
+          #bjsheet table.box td.h { font-weight: bold; border-top: 1px solid #ddd9d2 !important; border-bottom: 0 !important; }
+          #bjsheet h4 { margin: 0 0 4px; padding-bottom: 3px; border-bottom: 1px solid #1c1c1c !important;
+                   font-family: Helvetica, Arial, sans-serif; font-size: 6.8pt; font-weight: bold;
+                   letter-spacing: 1.8px; text-transform: uppercase; }
+          #bjsheet .net { border-top: 2px solid #1c1c1c !important; border-bottom: 2px solid #1c1c1c !important; }
+          #bjsheet .netv { font-size: 21.2pt; text-align: right; }
+          /* En-tete droit : libellés et valeurs alignés en deux colonnes.
+             Sans cette grille, tout coulait en un seul flux calé à droite et
+             chaque libellé démarrait à une abscisse différente selon la
+             longueur de sa valeur. La gouttière reprend la maquette : la
+             colonne des libellés occupe 52 % du bloc. */
+          #bjsheet table.hdrgrid { width: 100%; margin-top: 2px; }
+          #bjsheet table.hdrgrid td { text-align: right; padding: 0.6px 0; }
+          #bjsheet table.hdrgrid td.lab { width: 52%; padding-right: 8px;
+                                          white-space: nowrap; }
+
+          #bjsheet .legal { font-size: 7.1pt; color: #8e8a82; text-align: center; line-height: 1.5; }
+          /* Zone de signature. wkhtmltopdf rend les mm à 0,80x comme les pt :
+             22,5mm declares donnent 18mm de hauteur réelle, de quoi signer.
+             L'espace vient AVANT le trait, et le libellé reste collé dessous :
+             en mettant le libellé en haut de la case, il restait accroché au
+             bloc du net à payer pendant que le trait descendait trois
+             centimètres plus bas, et les deux ne se lisaient plus ensemble. */
+          #bjsheet .signspace { height: 22.5mm; }
+        </style>
+</template>
+
+<!-- En-tête : logo et coordonnées de la société à gauche, titre du document
+     et références à droite. Le titre arrive par `titre` ; les lignes de
+     référence par le corps de l'appel — un ou plusieurs <tr>. La société
+     est attendue dans `c`. -->
+<template id="bj_doc_entete">
+  <table class="hdr">
+    <tr>
+      <td style="width:50%">
+                <!-- `height` et non `max-height` : ce dernier ne fait que
+                     réduire, jamais agrandir. Un logo de société de petite
+                     définition sortait donc à sa taille native — 14 × 10 mm
+                     mesurés, contre 44 × 16 mm sur la maquette : illisible.
+                     Une hauteur imposée garantit un en-tête constant quelle
+                     que soit la taille du fichier chargé.
+                     20mm déclarés : les millimètres subissent le même facteur
+                     0,80 que les points sous wkhtmltopdf (16mm demandés ont
+                     donné 13mm mesurés). 20 x 0,80 = 16mm, la cible. -->
+                <img t-if="c.logo" t-att-src="image_data_uri(c.logo)"
+                     style="height:20mm; width:auto; max-width:87mm"/>
+                <!-- Chaque mention n'apparaît que si elle est renseignée :
+                     une société incomplète ne doit pas produire une colonne
+                     de libellés suivis de vide. -->
+                <div style="margin-top:6px">
+                  <t t-if="c.street"><span t-out="c.street"/><span t-if="c.street2">, <span t-out="c.street2"/></span><br/></t>
+                  <t t-if="c.city or c.country_id">
+                    <span t-out="c.city"/><t t-if="c.city and c.country_id"> — </t><span t-out="c.country_id.name"/><br/>
+                  </t>
+                  <t t-if="c.vat or c.company_registry">
+                    <t t-if="c.vat"><span class="lab">IFU</span> <span t-out="c.vat"/>&#160;&#160;</t>
+                    <t t-if="c.company_registry"><span class="lab">RCCM</span> <span t-out="c.company_registry"/></t>
+                    <br/>
+                  </t>
+                  <t t-if="c.bj_cnss_employer_number or c.phone">
+                    <t t-if="c.bj_cnss_employer_number"><span class="lab">Employeur CNSS</span> <span t-out="c.bj_cnss_employer_number"/>&#160;&#160;</t>
+                    <t t-if="c.phone"><span class="lab">Tél</span> <span t-out="c.phone"/></t>
+                    <br/>
+                  </t>
+                  <t t-if="c.email"><span class="lab">E-mail</span> <span t-out="c.email"/></t>
+                </div>
+      </td>
+      <td style="width:50%" class="num">
+        <div t-attf-class="doctitle#{len(titre) > 24 and ' long' or ''}" t-out="titre"/>
+        <div class="rule" style="margin:6px 0 6px"/>
+        <table class="hdrgrid">
+          <t t-out="0"/>
+        </table>
+      </td>
+    </tr>
+  </table>
+</template>
+
+<!-- Pied de page commun. La mention légale est propre à chaque état : elle
+     arrive par `mention`. -->
+<template id="bj_doc_pied">
+  <div class="legal" style="margin-top:12px">
+    <span t-out="mention"/>
+    <t t-if="reference"><br/>Référence du document :
+      <span t-out="reference"/></t>
+  </div>
+</template>
+
+<!-- Une ligne du corps du bulletin. Appelée avec la variable `l` (dict
+     produit par _bj_line_vals) et `o` (le bulletin) déjà dans le contexte. -->
+<template id="bulletin_row">
+  <tr>
+    <td class="lib" t-out="l['name']"/>
+    <td class="num" t-out="l['quantity'] and '%.2f' % l['quantity'] or ''"/>
+    <td class="num" t-out="l['base'] and o._bj_fmt(l['base'], 0 if float(l['base']).is_integer() else 2) or ''"/>
+    <td class="num" t-out="l['rate'] and '%.2f' % l['rate'] or ''"/>
+    <td class="num" t-out="l['gain'] and o._bj_fmt(l['gain']) or ''"/>
+    <td class="num" t-out="l['retenue'] and o._bj_fmt(l['retenue']) or ''"/>
+    <td class="num" t-out="l['employer_rate'] and '%.2f' % l['employer_rate'] or ''"/>
+    <td class="num" t-out="l['employer_amount'] and o._bj_fmt(l['employer_amount']) or ''"/>
+  </tr>
+</template>
+
+<template id="report_bulletin_bj">
+  <t t-call="web.html_container">
+    <t t-foreach="docs" t-as="o">
+      <t t-call="web.basic_layout">
+        <t t-set="d" t-value="o._bj_report_data()"/>
+        <t t-set="c" t-value="o.company_id"/>
+        <t t-set="e" t-value="o.employee_id"/>
+
+        <!-- ATTENTION INTÉGRATEUR : le PDF est rendu par wkhtmltopdf (WebKit
+             ancien). Pas de flexbox, pas de CSS grid, pas de variables CSS :
+             toute la mise en page ci-dessous est en tableaux, volontairement.
+             Pour retrouver exactement la police de la maquette, déposer le
+             .ttf dans static/src/fonts/ et le déclarer en @font-face avec une
+             URL data: base64 dans le <style> ci-dessous. -->
+        <t t-call="paieBenin.bj_doc_styles"/>
+
+        <div class="page bj" id="bjsheet">
+
+          <!-- ============ EN-TÊTE ============ -->
+          <t t-call="paieBenin.bj_doc_entete">
+            <t t-set="titre" t-value="'Bulletin de paie'"/>
+            <tr>
+              <td class="lab">Période du</td>
+              <td><span t-out="o.date_from" t-options='{"widget": "date"}'/>
+                  <span class="fine">au</span>
+                  <span t-out="o.date_to" t-options='{"widget": "date"}'/></td>
+            </tr>
+            <tr>
+              <td class="lab">Bulletin n°</td>
+              <td t-out="d['reference']"/>
+            </tr>
+          </t>
+
+          <!-- ============ IDENTIFICATION ============ -->
+          <table class="rule" style="margin-top:9px; padding-top:7px">
+            <tr>
+              <td style="width:50%; padding-top:7px">
+                <table class="ident">
+                  <tr t-if="e.registration_number"><td class="lab">Matricule</td><td t-out="e.registration_number"/></tr>
+                  <tr t-if="e.ssnid"><td class="lab">N° CNSS</td><td t-out="e.ssnid"/></tr>
+                  <tr t-if="e.bj_ifu"><td class="lab">N° IFU</td><td t-out="e.bj_ifu"/></tr>
+                  <tr t-if="d['prorata']"><td class="lab">Période payée</td>
+                      <td><span t-out="d['prorata']"/>
+                          <span class="fine"> du <t t-out="o.date_from.strftime('%d/%m/%Y')"/>
+                              au <t t-out="o.date_to.strftime('%d/%m/%Y')"/></span></td></tr>
+              <tr t-if="d['version']['date_start']"><td class="lab">Entré le</td>
+                      <td><span t-out="d['version']['date_start']" t-options='{"widget": "date"}'/>
+                          <span class="fine" t-if="d['seniority']"> <t t-out="d['seniority']"/></span></td></tr>
+                  <tr t-if="e.job_title"><td class="lab">Emploi</td><td t-out="e.job_title"/></tr>
+                  <tr t-if="e.bj_qualification"><td class="lab">Qualification</td>
+                      <td t-out="e.bj_qualification"/></tr>
+                  <tr t-if="d['version']['contract_type'] or d['version']['calendar']"><td class="lab">Contrat</td>
+                      <td><span t-out="d['version']['contract_type']"/>
+                          <t t-if="d['version']['contract_type'] and d['version']['calendar']"> — </t>
+                          <span t-out="d['version']['calendar']"/></td></tr>
+                  <tr t-if="d['agreement']"><td class="lab">Convention</td><td t-out="d['agreement']"/></tr>
+                </table>
+              </td>
+              <td style="width:50%; padding-top:7px; padding-left:20px">
+                <div class="lab">Salarié</div>
+                <div class="who" t-out="d['employee_label']"/>
+                <div t-foreach="d['address']" t-as="ligne" t-key="ligne_index" t-out="ligne"/>
+              </td>
+            </tr>
+          </table>
+
+          <!-- ============ CORPS ============ -->
+          <table class="grid" style="margin-top:9px">
+            <thead>
+              <tr class="parts">
+                <td colspan="4"/>
+                <td colspan="2" class="lab" style="text-align:center">Part salariale</td>
+                <td colspan="2" class="lab" style="text-align:center">Part patronale</td>
+              </tr>
+              <tr>
+                <th style="width:35%; text-align:left">Rubriques</th>
+                <th style="width:6%" class="num">Nombre</th>
+                <th style="width:11%" class="num">Base</th>
+                <th style="width:6%" class="num">Taux</th>
+                <th style="width:11%" class="num">Gain</th>
+                <th style="width:11%" class="num">Retenue</th>
+                <th style="width:6%" class="num">Taux</th>
+                <th style="width:11%" class="num">Montant</th>
+              </tr>
+            </thead>
+            <tbody>
+
+              <tr class="sec"><td colspan="8">I · Éléments de rémunération</td></tr>
+              <t t-foreach="d['sections']['remuneration']" t-as="l"><t t-call="paieBenin.bulletin_row"/></t>
+              <tr class="sum">
+                <td>Salaire brut</td><td/><td/><td/>
+                <td class="num" t-out="o._bj_fmt(d['totals']['gross'])"/><td/><td/><td/>
+              </tr>
+              <tr class="key">
+                <td class="lib">Base cotisable CNSS
+                    <span class="fine">brut moins éléments exonérés</span></td>
+                <td/><td class="num" t-out="o._bj_fmt(d['totals']['base_cot'])"/>
+                <td/><td/><td/><td/><td/>
+              </tr>
+
+              <tr class="sec"><td colspan="8">II · Cotisations sociales — CNSS</td></tr>
+              <t t-foreach="d['sections']['cnss']" t-as="l"><t t-call="paieBenin.bulletin_row"/></t>
+              <tr class="sum">
+                <td>Total cotisations CNSS</td><td/><td/>
+                <td class="num" t-out="d['sections_totals']['cnss']['rate'] and '%.2f' % d['sections_totals']['cnss']['rate'] or ''"/>
+                <td/>
+                <td class="num" t-out="o._bj_fmt(d['sections_totals']['cnss']['retenue'])"/>
+                <td class="num" t-out="d['sections_totals']['cnss']['employer_rate'] and '%.2f' % d['sections_totals']['cnss']['employer_rate'] or ''"/>
+                <td class="num" t-out="o._bj_fmt(d['sections_totals']['cnss']['employer_amount'])"/>
+              </tr>
+
+              <t t-if="d['sections']['amo']">
+                <tr class="sec"><td colspan="8">II bis · Assurance maladie obligatoire</td></tr>
+                <t t-foreach="d['sections']['amo']" t-as="l"><t t-call="paieBenin.bulletin_row"/></t>
+                <tr class="sum">
+                  <td>Total assurance maladie</td><td/><td/><td/><td/>
+                  <td class="num" t-out="o._bj_fmt(d['sections_totals']['amo']['retenue'])"/>
+                  <td/>
+                  <td class="num" t-out="o._bj_fmt(d['sections_totals']['amo']['employer_amount'])"/>
+                </tr>
+              </t>
+
+              <tr class="sec"><td colspan="8">III · Impôts et retenues fiscales</td></tr>
+              <t t-foreach="d['sections']['impots']" t-as="l"><t t-call="paieBenin.bulletin_row"/></t>
+              <tr class="sum">
+                <td>Total impôts</td><td/><td/><td/><td/>
+                <td class="num" t-out="o._bj_fmt(d['sections_totals']['impots']['retenue'])"/>
+                <td/>
+                <td class="num" t-out="o._bj_fmt(d['sections_totals']['impots']['employer_amount'])"/>
+              </tr>
+
+              <tr class="sec"><td colspan="8">IV · Récapitulatif</td></tr>
+              <tr class="key">
+                <td class="lib">Total des retenues salariales</td><td/><td/><td/><td/>
+                <td class="num" t-out="o._bj_fmt(d['totals']['retenues'])"/><td/><td/>
+              </tr>
+              <tr class="key">
+                <td class="lib">Total des charges patronales</td><td/><td/><td/><td/><td/><td/>
+                <td class="num" t-out="o._bj_fmt(d['totals']['employer'])"/>
+              </tr>
+              <tr class="key">
+                <td class="lib">Net imposable <span class="fine">base cotisable moins CNSS salariale</span></td><td/><td/><td/>
+                <td class="num" t-out="o._bj_fmt(d['totals']['net_imposable'])"/><td/><td/><td/>
+              </tr>
+              <tr class="key" t-if="abs(d['totals']['base_its'] - d['totals']['net_imposable']) &gt; 1">
+                <td class="lib">Base de l'ITS <span class="fine" t-out="d['its_base_label']"/></td><td/><td/><td/>
+                <td class="num" t-out="o._bj_fmt(d['totals']['base_its'])"/><td/><td/><td/>
+              </tr>
+              <tr class="key">
+                <td class="lib">Net à payer avant retenues diverses</td><td/><td/><td/>
+                <td class="num" t-out="o._bj_fmt(d['totals']['net_avant_retenues'])"/><td/><td/><td/>
+              </tr>
+              <t t-foreach="d['sections']['retenues']" t-as="l"><t t-call="paieBenin.bulletin_row"/></t>
+              <tr class="cost">
+                <td>Coût global employeur <span class="fine">brut et charges patronales</span></td>
+                <td/><td/><td/><td/><td/><td/>
+                <td class="num" t-out="o._bj_fmt(d['totals']['cost'])"/>
+              </tr>
+            </tbody>
+          </table>
+
+          <!-- ============ BAS DE PAGE ============ -->
+          <table style="margin-top:9px">
+            <tr>
+              <td style="width:26%; padding-right:12px">
+                <h4>Décompte des heures</h4>
+                <table class="box">
+                  <tr><td>Référence contractuelle</td>
+                      <td class="num" t-out="'%.2f' % d['hours']['reference']"/></tr>
+                  <tr><td>Heures rémunérées</td>
+                      <td class="num" t-out="'%.2f' % d['hours']['normal']"/></tr>
+                  <t t-foreach="d['hours']['overtime']" t-as="h">
+                    <tr><td t-out="h['name']"/><td class="num" t-out="'%.2f' % h['hours']"/></tr>
+                  </t>
+                  <tr t-if="d['hours']['absence']"><td>Absences non rémunérées</td>
+                      <td class="num" t-out="'%.2f' % d['hours']['absence']"/></tr>
+                  <tr><td class="h">Total heures payées</td>
+                      <td class="num h" t-out="'%.2f' % d['hours']['total_hours']"/></tr>
+                  <tr><td>Cumul annuel</td>
+                      <td class="num" t-out="'%.2f' % d['ytd']['hours']"/></tr>
+                </table>
+              </td>
+              <td style="width:44%; padding-right:12px">
+                <h4>Éléments du mois et cumuls annuels</h4>
+                <table class="box">
+                  <tr><td/><td class="num lab">Période</td><td class="num lab">Cumul annuel</td></tr>
+                  <tr><td>Salaire brut</td>
+                      <td class="num" t-out="o._bj_fmt(d['totals']['gross'])"/>
+                      <td class="num" t-out="o._bj_fmt(d['ytd']['gross'])"/></tr>
+                  <tr><td>Base cotisable</td>
+                      <td class="num" t-out="o._bj_fmt(d['totals']['base_cot'])"/>
+                      <td class="num" t-out="o._bj_fmt(d['ytd']['base_cot'])"/></tr>
+                  <tr><td>Net imposable</td>
+                      <td class="num" t-out="o._bj_fmt(d['totals']['net_imposable'])"/>
+                      <td class="num" t-out="o._bj_fmt(d['ytd']['net_imposable'])"/></tr>
+                  <tr><td>CNSS part salariale</td>
+                      <td class="num" t-out="o._bj_fmt(d['totals']['cnss_s'])"/>
+                      <td class="num" t-out="o._bj_fmt(d['ytd']['cnss_s'])"/></tr>
+                  <tr><td>ITS retenu à la source</td>
+                      <td class="num" t-out="o._bj_fmt(d['totals']['its'])"/>
+                      <td class="num" t-out="o._bj_fmt(d['ytd']['its'])"/></tr>
+                  <tr><td>Charges patronales CNSS et VPS</td>
+                      <td class="num" t-out="o._bj_fmt(d['totals']['employer'])"/>
+                      <td class="num" t-out="o._bj_fmt(d['ytd']['employer'])"/></tr>
+                  <tr><td class="h">Coût global employeur</td>
+                      <td class="num h" t-out="o._bj_fmt(d['totals']['cost'])"/>
+                      <td class="num h" t-out="o._bj_fmt(d['ytd']['cost'])"/></tr>
+                </table>
+              </td>
+              <td style="width:30%">
+                <h4>Congés payés — jours ouvrables</h4>
+                <table class="box">
+                  <tr><td>Droits du mois (théoriques)</td>
+                      <td class="num" t-out="'%.2f' % d['leaves']['acquis_periode']"/></tr>
+                  <tr><td>Acquis, cumul</td>
+                      <td class="num" t-out="'%.2f' % d['leaves']['acquis']"/></tr>
+                  <tr><td>Pris, cumul</td>
+                      <td class="num" t-out="'%.2f' % d['leaves']['pris']"/></tr>
+                  <!-- TROIS CHIFFRES DÈS QUE LE BULLETIN INDEMNISE. Le bloc
+                       annonçait « solde disponible 6 » sur un bulletin qui
+                       payait précisément ces six jours : le document laissait
+                       croire qu'ils restaient à prendre. Sur un bulletin
+                       ordinaire, la présentation ne change pas. -->
+                  <t t-if="d['leaves']['indemnises']">
+                    <tr><td>Solde avant règlement</td>
+                        <td class="num" t-out="'%.2f' % d['leaves']['solde']"/></tr>
+                    <tr><td>Indemnisés sur ce bulletin</td>
+                        <td class="num">&#8722; <span
+                            t-out="'%.2f' % d['leaves']['indemnises']"/></td></tr>
+                    <tr><td class="h">Solde après règlement</td>
+                        <td class="num h"
+                            t-out="'%.2f' % d['leaves']['solde_apres']"/></tr>
+                  </t>
+                  <t t-else="">
+                    <tr><td class="h">Solde disponible</td>
+                        <td class="num h" t-out="'%.2f' % d['leaves']['solde']"/></tr>
+                  </t>
+                </table>
+                <div class="fine" style="margin-top:5px" t-if="d['leaves']['acquis_periode']">
+                  <span t-out="'%.0f' % (d['leaves']['acquis_periode'] * 12)"/> jours ouvrables par an,
+                  soit <span t-out="'%.2f' % d['leaves']['acquis_periode']"/> jours par mois de service effectif.
+                </div>
+                <div class="fine" style="margin-top:5px" t-if="not d['leaves']['acquis_periode']">
+                  Décompte des congés non paramétré — voir Paramètres &gt; Paie Bénin.
+                </div>
+                <!-- Ce qu'il advient du compteur, dit explicitement. Odoo
+                     interdit les allocations négatives (contrainte de base
+                     `hr_leave_allocation_duration_check`) : il n'existe donc
+                     pas d'allocation d'ajustement, et le module n'écrit rien
+                     dans les compteurs à la validation — ce serait réécrire
+                     une donnée RH sans que personne l'ait demandé. Le
+                     document dit donc ce qui est, et ce qui reste à faire. -->
+                <div class="fine" style="margin-top:5px"
+                     t-if="d['leaves']['indemnises']">
+                  Ces jours sont <b>payés</b>, non pris : ils ne sont pas
+                  enregistrés comme congés pris et le compteur de l'application
+                  Congés n'est pas débité automatiquement. Pour le solder, il
+                  faut ramener l'allocation validée aux jours effectivement
+                  pris — Odoo n'admet pas d'allocation négative — ou archiver
+                  le salarié sortant. Le bulletin reste la pièce qui constate
+                  le paiement.
+                </div>
+                <div class="fine" style="margin-top:5px" t-if="d['leaves'].get('sans_allocation')">
+                  Aucune allocation de congés n'est enregistrée pour ce salarié :
+                  le cumul et le solde restent donc à zéro, alors que le droit du
+                  mois figure ci-dessus.
+                </div>
+              </td>
+            </tr>
+          </table>
+
+          <!-- ============ NET À PAYER ============ -->
+          <table class="net" style="margin-top:9px">
+            <tr>
+              <td style="width:60%; padding:6px 0">
+                <span style="font-size:13.1pt">Net à payer au salarié</span><br/>
+                <span class="fine">
+                  <!-- NI DATE NI MODE INVENTÉS. La date de paiement retombait
+                       sur la fin de période : le dernier jour du mois — et, pour
+                       un départ, le dernier jour du contrat — se présentait donc
+                       comme le jour du règlement. Et le mode, par défaut
+                       « virement bancaire », s'affirmait sans avoir été saisi.
+                       Chaque mention ne s'imprime maintenant que renseignée. -->
+                  <t t-if="d['is_paid']">
+                      <t t-if="d['paid_date']">Payé le
+                          <span t-out="d['paid_date']" t-options='{"widget": "date"}'/></t>
+                      <t t-else="">Payé</t>
+                      <t t-if="d['payment_mode']"> par <span t-out="d['payment_mode']"/></t>
+                      <t t-else=""> — <i>mode de règlement à préciser</i></t></t>
+                  <t t-else="">
+                      <t t-if="d['payment_mode']">Règlement prévu par
+                          <span t-out="d['payment_mode']"/></t>
+                      <t t-else="">Règlement — <i>mode à préciser</i></t></t>
+                  · cumul net payé :
+                  <span t-out="o._bj_fmt(d['ytd']['net'])"/> <span t-out="o.currency_id.name"/>
+                </span>
+              </td>
+              <td style="width:40%; padding:6px 0" class="netv">
+                <span t-out="o._bj_fmt(d['totals']['net'])"/>
+                <span style="font-size:10pt; color:#8e8a82" t-out="o.currency_id.name"/>
+              </td>
+            </tr>
+          </table>
+
+          <table style="margin-top:6px">
+            <tr>
+              <td style="width:45%">
+                <div class="signspace"/>
+                <div class="hair lab" style="padding-top:4px">Le salarié, pour acquit</div>
+              </td>
+              <td style="width:10%"/>
+              <td style="width:45%">
+                <div class="signspace"/>
+                <div class="hair lab num" style="padding-top:4px">Pour <span t-out="c.name"/>, la Direction</div>
+              </td>
+            </tr>
+          </table>
+
+          <t t-call="paieBenin.bj_doc_pied">
+            <t t-set="mention" t-value="'Bulletin établi conformément au Code du travail de la République du Bénin. Conservez-le sans limitation de durée.'"/>
+            <t t-set="reference" t-value="False"/>
+          </t>
+
+        </div>
+      </t>
+    </t>
+  </t>
+</template>
+</odoo>

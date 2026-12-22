@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- ===================== Liste d'arbitrage ===================== -->
+    <record id="tresorerie_flux_view_list_arbitrage" model="ir.ui.view">
+        <field name="name">tresorerie.flux.list.arbitrage</field>
+        <field name="model">tresorerie.flux</field>
+        <field name="priority">30</field>
+        <field name="arch" type="xml">
+            <list string="Arbitrage des paiements" create="0" edit="0" delete="0"
+                  decoration-danger="en_retard" decoration-muted="not reportable">
+                <header>
+                    <button name="action_assistant_arbitrage" type="object" string="Assistant d'arbitrage"
+                            class="btn-primary" display="always" groups="plan_tresorerie.group_tresorerie_raf"/>
+                    <button name="action_proposer_report" type="object" string="Proposer un report"
+                            groups="plan_tresorerie.group_tresorerie_raf"/>
+                    <button name="action_valider_reports" type="object" string="Valider les reports"
+                            groups="plan_tresorerie.group_tresorerie_raf"/>
+                    <button name="action_retirer_report" type="object" string="Retirer le report"
+                            groups="plan_tresorerie.group_tresorerie_raf"/>
+                    <button name="action_preparer_paiements" type="object" string="Preparer les paiements"
+                            groups="plan_tresorerie.group_tresorerie_raf"/>
+                </header>
+                <field name="date"/>
+                <field name="priorite" widget="badge" decoration-danger="priorite == 'p1'"
+                       decoration-warning="priorite == 'p2'" decoration-info="priorite == 'p3'"/>
+                <field name="partner_id"/>
+                <field name="libelle"/>
+                <field name="rubrique_id" optional="show"/>
+                <field name="etat" optional="hide"/>
+                <field name="date_echeance" optional="show"/>
+                <field name="date_proposee" optional="show"/>
+                <field name="statut_report" widget="badge" decoration-warning="statut_report == 'propose'"
+                       decoration-success="statut_report == 'valide'" invisible="statut_report == 'aucun'"/>
+                <field name="decaissement" sum="Total"/>
+                <button name="action_ouvrir_source" type="object" icon="fa-external-link" title="Ouvrir la piece"
+                        invisible="not source_ref"/>
+                <field name="source_ref" column_invisible="1"/>
+                <field name="reportable" column_invisible="1"/>
+                <field name="en_retard" column_invisible="1"/>
+                <field name="currency_id" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- ===================== Assistant de report ===================== -->
+    <record id="tresorerie_report_wizard_view_form" model="ir.ui.view">
+        <field name="name">tresorerie.report.wizard.form</field>
+        <field name="model">tresorerie.report.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Proposer un report">
+                <field name="plan_id" invisible="1"/>
+                <field name="currency_id" invisible="1"/>
+                <field name="peut_valider" invisible="1"/>
+                <field name="simule" invisible="1"/>
+                <field name="origine" invisible="1"/>
+                <div class="alert alert-info" role="status" invisible="not explication">
+                    <field name="explication" nolabel="1" class="text-break" style="white-space: pre-line"/>
+                </div>
+                <group invisible="origine == 'assistant'">
+                    <group>
+                        <field name="mode" widget="radio" options="{'horizontal': true}"/>
+                        <field name="nb_jours" invisible="mode != 'jours'"/>
+                        <field name="nouvelle_date" invisible="mode != 'date'"/>
+                    </group>
+                </group>
+                <field name="ligne_ids">
+                    <list editable="bottom" create="0" delete="0"
+                          decoration-warning="au_dela_echeance and retenue"
+                          decoration-muted="not retenue">
+                        <field name="retenue" widget="boolean_toggle"/>
+                        <field name="priorite" widget="badge"/>
+                        <field name="partner_id"/>
+                        <field name="libelle"/>
+                        <field name="montant" sum="Total"/>
+                        <field name="date_echeance"/>
+                        <field name="date_actuelle"/>
+                        <field name="nouvelle_date" required="retenue"/>
+                        <field name="au_dela_echeance" column_invisible="1"/>
+                        <field name="source_ref" column_invisible="1"/>
+                        <field name="currency_id" column_invisible="1"/>
+                    </list>
+                </field>
+                <div class="alert alert-warning" role="alert" invisible="not ignores">
+                    <strong>Non reportables depuis le plan (ni facture ni commande fournisseur) :</strong>
+                    <field name="ignores" nolabel="1" style="white-space: pre-line"/>
+                </div>
+                <group string="Effet sur le plan" invisible="not simule">
+                    <group string="Avant">
+                        <field name="avant_tension" string="Tension"/>
+                        <field name="avant_point_bas" string="Point bas"/>
+                        <field name="avant_jours_negatifs" string="Jours negatifs (14 j)"/>
+                        <field name="avant_solde_fin" string="Solde final"/>
+                    </group>
+                    <group string="Apres">
+                        <field name="apres_tension" string="Tension"/>
+                        <field name="apres_point_bas" string="Point bas"/>
+                        <field name="apres_jours_negatifs" string="Jours negatifs (14 j)"/>
+                        <field name="apres_solde_fin" string="Solde final"/>
+                    </group>
+                </group>
+                <group>
+                    <field name="motif" placeholder="ex. accord fournisseur obtenu par telephone"/>
+                    <field name="valider" invisible="not peut_valider"/>
+                </group>
+                <footer>
+                    <button name="action_appliquer" type="object" string="Enregistrer" class="btn-primary"/>
+                    <button name="action_simuler" type="object" string="Simuler l'effet"/>
+                    <button special="cancel" string="Annuler"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_tresorerie_arbitrage" model="ir.actions.server">
+        <field name="name">Arbitrage des paiements</field>
+        <field name="model_id" ref="model_tresorerie_plan"/>
+        <field name="state">code</field>
+        <field name="code">action = model.action_ouvrir_arbitrage()</field>
+        <field name="group_ids" eval="[Command.link(ref('group_tresorerie_lecture'))]"/>
+    </record>
+
+</odoo>

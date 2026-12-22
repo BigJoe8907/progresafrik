@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates id="template" xml:space="preserve">
+    <t t-inherit="pos_self_order.ProductCard" t-inherit-mode="extension" owl="1">
+
+        <xpath expr="//article" position="inside">
+            <t t-if="env.services.self_order.config.pos_display_stock">
+                <t t-set="product_data" t-value="env.services.pos_data.models['product.product'].getBy('id', props.product.id)"/>
+                <t t-if="product_data.type == 'consu' and product_data.is_storable">
+                    <t t-if="env.services.self_order.config.pos_stock_type == 'onhand'">
+                        <t t-if="env.services.self_order.config.stock_position == 'top_left'">
+                            <t t-if="product_data.image_128">
+                                <t t-if="product_data.qty_available > 0">
+                                    <span class="qty-left-label" id="stockqty" >
+                                        <t t-esc="product_data.qty_available"/>
+                                    </span>
+                                </t>
+                                <t t-else="">
+                                    <span class="qty-left-label out-of-stock-qty" >
+                                        <t t-esc="product_data.qty_available"/>
+                                    </span>
+                                </t>
+                            </t>
+                            <t t-else="">
+                                <t t-if="product_data.qty_available > 0">
+                                    <span class="qty-image-label" id="stockqty" >
+                                        <t t-esc="product_data.qty_available"/>
+                                    </span>
+                                </t>
+                                <t t-else="">
+                                    <span class="qty-image-label out-of-stock-qty" >
+                                        <t t-esc="product_data.qty_available"/>
+                                    </span>
+                                </t>
+                            </t>
+                        </t>
+                        <t t-if="env.services.self_order.config.stock_position == 'top_right'">
+                            <t t-if="product_data.qty_available > 0">
+                                <span class="qty-tright-label" id="stockqty" >
+                                    <t t-esc="product_data.qty_available"/>
+                                </span>
+                            </t>
+                            <t t-else="">
+                                <span class=" qty-tright-label out-of-stock-qty" >
+                                    <t t-esc="product_data.qty_available"/>
+                                </span>
+                            </t>
+                        </t>
+                        <t t-if="env.services.self_order.config.stock_position == 'bottom_right'">
+                            <t t-if="product_data.qty_available > 0">
+                                <span class="qty-bright-label" id="stockqty" >
+                                    <t t-esc="product_data.qty_available"/>
+                                </span>
+                            </t>
+                            <t t-else="">
+                                <span class="qty-bright-label out-of-stock-qty" >
+                                    <t t-esc="product_data.qty_available"/>
+                                </span>
+                            </t>
+                        </t>
+                    </t>
+                    <t t-if="env.services.self_order.config.pos_stock_type == 'available'">
+                        <t t-if="env.services.self_order.config.stock_position == 'top_left'">
+                            <t t-if="product_data.image_128">
+                                <t t-if="product_data.virtual_available > 0">
+                                    <span class="qty-left-label" id="availqty">
+                                        <t t-esc="product_data.virtual_available"/>
+                                    </span>
+                                </t>
+                                <t t-else="">
+                                    <span class="qty-left-label out-of-stock-qty" id="availqty">
+                                        <t t-esc="product_data.virtual_available"/>
+                                    </span>
+                                </t>
+                            </t>
+                            <t t-else="">
+                                <t t-if="product_data.virtual_available > 0">
+                                    <span class="qty-image-label" id="availqty">
+                                        <t t-esc="product_data.virtual_available"/>
+                                    </span>
+                                </t>
+                                <t t-else="">
+                                    <span class="qty-image-label out-of-stock-qty" id="availqty">
+                                        <t t-esc="product_data.virtual_available"/>
+                                    </span>
+                                </t>
+                            </t>
+                        </t>
+                        <t t-if="env.services.self_order.config.stock_position == 'top_right'">
+                            <t t-if="product_data.virtual_available > 0">
+                                <span class="qty-tright-label" id="availqty">
+                                    <t t-esc="product_data.virtual_available"/>
+                                </span>
+                            </t>
+                            <t t-else="">
+                                <span class="qty-tright-label out-of-stock-qty" id="availqty">
+                                    <t t-esc="product_data.virtual_available"/>
+                                </span>
+                            </t>
+                        </t>
+                        <t t-if="env.services.self_order.stock_position == 'bottom_right'">
+                            <t t-if="product_data.virtual_available > 0">
+                                <span class="qty-bright-label" id="availqty">
+                                    <t t-esc="product_data.virtual_available"/>
+                                </span>
+                            </t>
+                            <t t-else="">
+                                <span class="qty-bright-label out-of-stock-qty" id="availqty">
+                                    <t t-esc="product_data.virtual_available"/>
+                                </span>
+                            </t>
+                        </t>
+                    </t>
+                </t>
+            </t>
+        </xpath>
+    </t>
+</templates>
+
+

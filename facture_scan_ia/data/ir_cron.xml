@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <!-- Declenchee aussitot (_trigger) quand des documents sont mis en file
+             d'attente ; l'intervalle n'est qu'un filet de securite. -->
+        <record id="ir_cron_scan_ia" model="ir.cron">
+            <field name="name">Scan IA : lecture des factures et justificatifs en attente</field>
+            <field name="model_id" ref="account.model_account_move"/>
+            <field name="user_id" ref="base.user_root"/>
+            <field name="state">code</field>
+            <field name="code">model._cron_scan_ia()
+env['hr.expense']._cron_scan_ia()</field>
+            <field name="interval_number">1</field>
+            <field name="interval_type">hours</field>
+            <field name="active" eval="True"/>
+        </record>
+    </data>
+</odoo>

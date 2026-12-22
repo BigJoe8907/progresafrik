@@ -1,0 +1,9 @@
+id,name,model_id/id,group_id/id,perm_read,perm_write,perm_create,perm_unlink
+acces_cat_sal_user,cat_salar CRUD user,model_salary_grid_categorie_salariale,hr_payroll.group_hr_payroll_user,1,1,1,1
+acces_cat_sal_manager,cat_salar CRUD manager,model_salary_grid_categorie_salariale,hr_payroll.group_hr_payroll_manager,1,1,1,1
+acces_ech_sal_user,ech_salar CRUD user,model_salary_grid_echelon_salariale,hr_payroll.group_hr_payroll_user,1,1,1,1
+acces_ech_sal_manager,ech_salar CRUD manager,model_salary_grid_echelon_salariale,hr_payroll.group_hr_payroll_manager,1,1,1,1
+acces_grill_sal_user,grill_salar read-only user,model_salary_grid_grille_salaire,hr_payroll.group_hr_payroll_user,1,0,0,0
+acces_grill_sal_manager,grill_salar CRUD manager,model_salary_grid_grille_salaire,hr_payroll.group_hr_payroll_manager,1,1,1,1
+acces_echelle_sal_user,echelle_salariale lecture,model_salary_grid_echelle_salariale,hr_payroll.group_hr_payroll_user,1,0,0,0
+acces_echelle_sal_manager,echelle_salariale CRUD,model_salary_grid_echelle_salariale,hr_payroll.group_hr_payroll_manager,1,1,1,1

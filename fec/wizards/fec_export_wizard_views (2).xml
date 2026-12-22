@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_fec_export_wizard_form" model="ir.ui.view">
+        <field name="name">fec.export.wizard.form</field>
+        <field name="model">fec.export.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Export FEC">
+                <header>
+                    <button name="action_export"
+                            string="Générer le fichier FEC"
+                            type="object"
+                            class="oe_highlight"
+                            invisible="state == 'done'"/>
+                </header>
+                <sheet>
+                    <group invisible="state == 'done'">
+                        <group string="Périmètre">
+                            <field name="company_id"
+                                   groups="base.group_multi_company"/>
+                            <field name="date_from"/>
+                            <field name="date_to"/>
+                            <field name="journal_ids" widget="many2many_tags"
+                                   options="{'no_create': True}"/>
+                        </group>
+                        <group string="Options">
+                            <field name="include_draft"/>
+                            <field name="separator"/>
+                        </group>
+                    </group>
+
+                    <group invisible="state != 'done'">
+                        <p>
+                            <strong>Le fichier FEC a été généré.</strong>
+                            Cliquez sur le lien ci-dessous pour le télécharger.
+                        </p>
+                        <field name="file_name" readonly="1"/>
+                        <field name="file_data"
+                               filename="file_name"
+                               readonly="1"/>
+                    </group>
+                    <field name="state" invisible="1"/>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_fec_export_wizard" model="ir.actions.act_window">
+        <field name="name">Exporter FEC</field>
+        <field name="res_model">fec.export.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+</odoo>

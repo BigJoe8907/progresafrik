@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates id="template" xml:space="preserve">
+
+    <t t-name="pos_acompte.AcompteRecapPopup">
+        <Dialog title="'Acomptes de la session'" size="'lg'">
+            <div class="d-flex flex-column gap-3">
+
+                <div t-if="state.loading" class="text-center text-muted p-3">
+                    Chargement...
+                </div>
+
+                <t t-elif="!state.recap or !state.recap.count">
+                    <div class="text-center text-muted p-3">
+                        Aucun acompte encaissé sur cette session.
+                    </div>
+                </t>
+
+                <t t-else="">
+                    <!-- Totaux par mode de paiement -->
+                    <table class="table table-sm mb-0">
+                        <thead>
+                            <tr>
+                                <th>Mode de paiement</th>
+                                <th class="text-center">Nombre</th>
+                                <th class="text-end">Montant</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr t-foreach="state.recap.lines" t-as="line"
+                                t-key="line.method">
+                                <td>
+                                    <t t-out="line.method"/>
+                                    <span t-if="line.is_cash"
+                                          class="badge bg-secondary ms-2">espèces</span>
+                                </td>
+                                <td class="text-center" t-out="line.count"/>
+                                <td class="text-end"
+                                    t-out="format(line.amount)"/>
+                            </tr>
+                        </tbody>
+                        <tfoot>
+                            <tr class="fw-bolder border-top">
+                                <td colspan="2">Total des acomptes</td>
+                                <td class="text-end"
+                                    t-out="format(state.recap.total)"/>
+                            </tr>
+                        </tfoot>
+                    </table>
+
+                    <div class="alert alert-info mb-0">
+                        <div class="d-flex justify-content-between">
+                            <span>Dans le fonds de caisse attendu (espèces)</span>
+                            <span class="fw-bolder"
+                                  t-out="format(state.recap.total_cash)"/>
+                        </div>
+                        <div class="d-flex justify-content-between">
+                            <span>Hors caisse (Mobile Money, chèque...)</span>
+                            <span class="fw-bolder"
+                                  t-out="format(state.recap.total_other)"/>
+                        </div>
+                        <div class="text-muted mt-2">
+                            Seuls les acomptes en espèces entrent dans le
+                            tiroir et sont attendus au décompte. Les autres
+                            sont encaissés hors caisse : ils n'apparaissent
+                            dans aucun total de session, d'où cet écran.
+                        </div>
+                    </div>
+
+                    <!-- Détail -->
+                    <table class="table table-sm mb-0">
+                        <thead>
+                            <tr>
+                                <th>Référence</th>
+                                <th>Client</th>
+                                <th>Mode</th>
+                                <th>Retrait</th>
+                                <th class="text-end">Versé</th>
+                                <th class="text-end">Solde</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr t-foreach="state.detail" t-as="row"
+                                t-key="row.name">
+                                <td t-out="row.name"/>
+                                <td t-out="row.partner"/>
+                                <td t-out="row.method"/>
+                                <td t-out="row.pickup"/>
+                                <td class="text-end" t-out="format(row.amount)"/>
+                                <td class="text-end"
+                                    t-out="format(row.residual)"/>
+                            </tr>
+                        </tbody>
+                    </table>
+                </t>
+
+            </div>
+            <t t-set-slot="footer">
+                <button class="btn btn-secondary"
+                        t-on-click="() => this.props.close()">
+                    Fermer
+                </button>
+            </t>
+        </Dialog>
+    </t>
+
+</templates>

@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="res_config_settings_reappro_marge" model="ir.ui.view">
+        <field name="name">res.config.settings.reappro.marge</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id"
+               ref="reappro_pos.res_config_settings_reappro"/>
+        <field name="arch" type="xml">
+            <xpath expr="//setting[field[@name='reappro_report_active']]"
+                   position="after">
+                <setting string="Arbitrage rentabilite"
+                         help="Croise l'urgence de reapprovisionnement avec la marge de l'article. Une reference peut etre urgente et ne pas meriter la tresorerie qu'elle demande : le verdict le dit, et chiffre ce qu'on economise a ne pas la commander. Le seuil de marge est celui de l'analyse des marges.">
+                    <field name="reappro_report_arbitrage"/>
+                    <div class="text-muted mt-2">
+                        Ajoute une feuille <b>Arbitrage</b> au classeur : ce
+                        qu'on peut cesser de reapprovisionner et ce que cela
+                        libere, les marges a renegocier, les fiches sans cout
+                        exploitable, et le classement des ruptures par cout
+                        journalier.
+                    </div>
+                </setting>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Report Action -->
+    <record id="action_report_fund_transfer" model="ir.actions.report">
+        <field name="name">Transfert de fond</field>
+        <field name="model">account.fund.transfer</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">compta_journaux.report_fund_transfer_document</field>
+        <field name="report_file">compta_journaux.report_fund_transfer_document</field>
+        <field name="print_report_name">'Transfert - %s' % (object.name)</field>
+        <field name="binding_model_id" ref="model_account_fund_transfer"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <!-- Report Template -->
+    <template id="report_fund_transfer_document">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="doc">
+                <t t-call="web.external_layout">
+                    <div class="page">
+                        <div class="oe_structure"/>
+                        
+                        <h2 class="mt-4">
+                            <span>Transfert de fond : </span>
+                            <span t-field="doc.name"/>
+                        </h2>
+
+                        <div class="row mt-4 mb-4" id="informations">
+                            <div class="col-auto mw-100 mb-2" style="margin-right: 50px;">
+                                <strong>Date:</strong>
+                                <p class="m-0" t-field="doc.date"/>
+                            </div>
+                            <div class="col-auto mw-100 mb-2" style="margin-right: 50px;">
+                                <strong>Montant:</strong>
+                                <p class="m-0" t-field="doc.amount" t-options='{"widget": "monetary", "display_currency": doc.company_id.currency_id}'/>
+                            </div>
+                            <div class="col-auto mw-100 mb-2" t-if="doc.is_check">
+                                <strong>Numéro de Chèque:</strong>
+                                <p class="m-0"><span t-field="doc.check_number"/></p>
+                            </div>
+                        </div>
+
+                        <div class="row mb-4">
+                            <div class="col-6">
+                                <strong>Journal Source (De):</strong>
+                                <span t-field="doc.journal_from_id.name"/>
+                            </div>
+                            <div class="col-6">
+                                <strong>Journal Destination (Vers):</strong>
+                                <span t-field="doc.journal_to_id.name"/>
+                            </div>
+                        </div>
+
+                        <h3>Écritures Comptables</h3>
+                        
+                        <t t-set="moves" t-value="[doc.move_id, doc.move_to_id]"/>
+                        
+                        <t t-foreach="moves" t-as="move">
+                            <div class="mt-3 mb-2" t-if="move">
+                                <strong>Pièce : <span t-field="move.name"/></strong> 
+                                (<span t-field="move.journal_id.name"/>)
+                                <table class="table table-sm table-bordered mt-1">
+                                    <thead>
+                                        <tr>
+                                            <th>Compte</th>
+                                            <th>Libellé</th>
+                                            <th class="text-end">Débit</th>
+                                            <th class="text-end">Crédit</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr t-foreach="move.line_ids" t-as="line">
+                                            <td><span t-field="line.account_id.code"/> <span t-field="line.account_id.name"/></td>
+                                            <td><span t-field="line.name"/></td>
+                                            <td class="text-end">
+                                                <span t-field="line.debit" t-options='{"widget": "monetary", "display_currency": doc.company_id.currency_id}'/>
+                                            </td>
+                                            <td class="text-end">
+                                                <span t-field="line.credit" t-options='{"widget": "monetary", "display_currency": doc.company_id.currency_id}'/>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </t>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>

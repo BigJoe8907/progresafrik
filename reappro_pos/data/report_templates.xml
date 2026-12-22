@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Le courriel ne reproduit plus le detail : il dit en toutes lettres ce
+         qu'il faudra engager et sur quoi porte le risque, pour que le lecteur
+         sache a quoi s'attendre avant meme d'ouvrir le classeur. -->
+    <template id="reappro_report_email">
+        <div style="font-family: Arial, Helvetica, sans-serif; color:#31394d;
+                    font-size:14px; line-height:1.55;">
+            <p>Bonjour,</p>
+            <p>
+                Veuillez trouver ci-joint le rapport de reapprovisionnement de
+                <strong t-out="company.name"/>, arrete au
+                <strong t-out="report_date"/>.
+            </p>
+
+            <p t-if="not blocks">
+                Aucune reference n'est passee sous son point de commande :
+                il n'y a rien a engager cette semaine.
+            </p>
+
+            <t t-if="blocks">
+                <p>En resume, avant d'ouvrir le fichier :</p>
+
+                <t t-foreach="blocks" t-as="block">
+                    <p style="margin:18px 0 0 0;">
+                        <strong t-out="block['warehouse']"/> —
+                        il faudra engager environ
+                        <strong>
+                            <t t-out="block['amount']"/>
+                            <t t-out="company.currency_id.symbol"/>
+                        </strong>
+                        pour <t t-out="block['count']"/> reference(s)
+                        passee(s) sous leur point de commande.
+                    </p>
+
+                    <p t-if="block['urgent_count']" style="margin:6px 0 0 0;">
+                        <strong style="color:#b42318;">
+                            <t t-out="block['urgent_count']"/> sont vraiment
+                            urgentes</strong>, soit
+                        <t t-out="block['urgent_amount']"/>
+                        <t t-out="company.currency_id.symbol"/> a elles
+                        seules : elles sortent regulierement et leur stock ne
+                        tiendra pas jusqu'a la prochaine livraison.
+                        <t t-if="block['urgent_names']">
+                            Les plus exposees :
+                            <em t-out="block['urgent_names']"/>.
+                        </t>
+                    </p>
+
+                    <p t-if="block['broken_count']" style="margin:6px 0 0 0;">
+                        <t t-out="block['broken_count']"/> reference(s) sont
+                        <strong>deja a zero</strong> alors qu'elles ont une
+                        <t t-out="block['mot']"/> reguliere :
+                        <t t-out="block['consequence']"/>.
+                        <t t-if="block['broken_names']">
+                            <em t-out="block['broken_names']"/>.
+                        </t>
+                    </p>
+
+                    <p t-if="block['repeat_count']" style="margin:6px 0 0 0;">
+                        <t t-out="block['repeat_count']"/> reference(s) ont
+                        <strong>deja manque</strong> sur la periode analysee.
+                        Pour celles-la, le niveau de stock en place n'a jamais
+                        suffi : c'est le point de commande qu'il faut relever,
+                        pas seulement la commande du jour.
+                        <t t-if="block['repeat_names']">
+                            Les plus touchees :
+                            <em t-out="block['repeat_names']"/>.
+                        </t>
+                    </p>
+
+                    <p t-if="block['no_seller']" style="margin:6px 0 0 0;
+                             color:#b54708;">
+                        <t t-out="block['no_seller']"/> reference(s) n'ont
+                        aucun fournisseur sur leur fiche : elles ne pourront
+                        pas etre commandees tant que ce n'est pas corrige.
+                    </p>
+                </t>
+            </t>
+
+            <p t-if="len(blocks) &gt; 1" style="margin:20px 0 0 0;
+                     border-top:1px solid #e6e6e6; padding-top:12px;">
+                <strong>Au total, environ
+                    <t t-out="total_amount"/>
+                    <t t-out="company.currency_id.symbol"/>
+                </strong>
+                a engager sur l'ensemble des magasins.
+            </p>
+
+            <p t-if="blocks and has_attachment" style="margin-top:22px;">
+                Le detail se trouve dans le classeur joint : une feuille par
+                magasin avec toutes les donnees de chaque article, et une
+                feuille d'analyse qui ouvre sur les references a commander en
+                priorite.
+            </p>
+
+            <p style="margin-top:24px; font-size:12px; color:#8f8f8f;">
+                Quantites calculees a partir de la demande observee, du delai
+                fournisseur et du stock de securite. Les quantites deja
+                commandees sont deduites, et les journees de rupture sont
+                exclues du calcul de la demande.
+            </p>
+        </div>
+    </template>
+
+</odoo>

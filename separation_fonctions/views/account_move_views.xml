@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Workflow « Soumettre pour paiement » sur la facture fournisseur :
+         - le bouton natif « Payer » est caché tant que la demande n'est pas
+           approuvée par les DEUX validateurs ;
+         - à l'échéance, « Soumettre pour paiement » apparaît ;
+         - les validateurs désignés voient « Approuver / Refuser ». -->
+    <record id="view_move_form_sf" model="ir.ui.view">
+        <field name="name">account.move.form.separation.fonctions</field>
+        <field name="model">account.move</field>
+        <field name="inherit_id" ref="account.view_move_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header" position="inside">
+                <field name="sf_enabled" invisible="1"/>
+                <field name="sf_payment_state" invisible="1"/>
+                <field name="sf_due_reached" invisible="1"/>
+                <field name="sf_pay_locked" invisible="1"/>
+                <field name="sf_can_approve" invisible="1"/>
+                <button name="action_sf_submit_payment" type="object"
+                        string="Soumettre pour paiement" class="btn-primary"
+                        invisible="not sf_enabled or move_type != 'in_invoice' or state != 'posted' or payment_state in ('paid', 'in_payment', 'reversed') or sf_payment_state != 'none' or not sf_due_reached"/>
+                <button name="action_sf_approve_payment" type="object"
+                        string="Approuver le paiement" class="btn-primary"
+                        invisible="not sf_can_approve"/>
+                <button name="action_sf_refuse_payment" type="object"
+                        string="Refuser le paiement"
+                        invisible="not sf_can_approve"/>
+            </xpath>
+            <!-- Le formulaire facture contient DEUX boutons « Payer »
+                 (principal + secondaire selon invoice_has_outstanding) :
+                 on cache les deux tant que la demande n'est pas approuvée. -->
+            <xpath expr="//button[@id='account_invoice_payment_btn']"
+                   position="attributes">
+                <attribute name="invisible" add="sf_pay_locked"
+                           separator=" or "/>
+            </xpath>
+            <xpath expr="//button[@id='account_invoice_payment_secondary_btn']"
+                   position="attributes">
+                <attribute name="invisible" add="sf_pay_locked"
+                           separator=" or "/>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

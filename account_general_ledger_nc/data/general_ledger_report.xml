@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Active le filtre « Partenaires » sur le Grand Livre Général natif,
+         afin de pouvoir filtrer / éditer le grand livre auxiliaire par
+         partenaire (comptes de tiers 401, 411…). -->
+    <record id="account_reports.general_ledger_report" model="account.report">
+        <field name="filter_partner" eval="True"/>
+    </record>
+</odoo>

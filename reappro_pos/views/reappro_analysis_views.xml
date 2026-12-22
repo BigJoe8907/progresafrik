@@ -1,0 +1,296 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="reappro_analysis_view_list" model="ir.ui.view">
+        <field name="name">reappro.analysis.list</field>
+        <field name="model">reappro.analysis</field>
+        <field name="arch" type="xml">
+            <list string="Analyse de reapprovisionnement" create="false" delete="false">
+                <header>
+                    <button name="action_create_purchase_orders" type="object"
+                            string="Creer les demandes de prix" class="btn-primary"
+                            groups="reappro_pos.group_reappro_manager"/>
+                    <button name="action_refresh_stock" type="object"
+                            string="Actualiser le stock"
+                            groups="reappro_pos.group_reappro_manager"/>
+                    <button name="action_recompute_all" type="object"
+                            string="Tout recalculer"
+                            confirm="Relancer l'analyse complete sur tous les entrepots de la societe ? Chaque entrepot sera traite selon la source reglee sur sa fiche."
+                            groups="reappro_pos.group_reappro_manager"/>
+                    <button name="action_sync_orderpoint" type="object"
+                            string="Reporter dans les regles de reappro"
+                            groups="reappro_pos.group_reappro_manager"/>
+                </header>
+                <field name="urgency" optional="show" readonly="1"
+                       widget="badge" class="o_reappro_badge"
+                       decoration-danger="urgency == 'critical'"
+                       decoration-warning="urgency == 'high'"
+                       decoration-info="urgency == 'medium'"
+                       decoration-muted="urgency == 'none'"/>
+                <field name="urgency_score" optional="hide" readonly="1"/>
+                <field name="urgency_reason" optional="hide" readonly="1"/>
+                <field name="product_id" readonly="1"/>
+                <field name="categ_id" optional="show" readonly="1"/>
+                <field name="warehouse_id" optional="hide" readonly="1"/>
+                <field name="abc_class" optional="show" readonly="1"/>
+                <field name="demand_profile" optional="show" readonly="1"
+                       widget="badge" class="o_reappro_badge"
+                       decoration-success="demand_profile == 'regular'"
+                       decoration-info="demand_profile == 'erratic'"
+                       decoration-warning="demand_profile == 'intermittent'"
+                       decoration-primary="demand_profile == 'lumpy'"/>
+                <field name="is_purchased" optional="hide" readonly="1"/>
+                <field name="qty_sold" sum="Total" readonly="1"/>
+                <field name="amount_sold" optional="show" sum="Total" readonly="1"/>
+                <field name="avg_daily" optional="show" readonly="1"/>
+                <field name="stddev_daily" optional="hide" readonly="1"/>
+                <field name="avg_daily_recent" optional="hide" readonly="1"/>
+                <field name="trend" optional="show" readonly="1"/>
+                <field name="days_since_last_sale" optional="show" readonly="1"/>
+                <field name="lead_days_used" optional="hide" readonly="1"/>
+                <field name="safety_stock" optional="show" readonly="1"/>
+                <field name="reorder_point" optional="show" readonly="1"/>
+                <field name="target_qty" optional="show" readonly="1"/>
+                <field name="qty_available" optional="show" readonly="1"/>
+                <field name="qty_incoming" optional="show" readonly="1"/>
+                <field name="qty_virtual" optional="hide" readonly="1"/>
+                <field name="coverage_days" optional="hide" readonly="1"/>
+                <field name="stockout_days" optional="hide" readonly="1"/>
+                <field name="dow_factor" optional="hide" readonly="1"/>
+                <field name="shelf_life_days" optional="hide" readonly="1"/>
+                <field name="moq_qty" optional="hide" readonly="1"/>
+                <field name="pack_qty" optional="hide" readonly="1"/>
+                <field name="qty_to_order" optional="show" readonly="1"/>
+                <field name="seller_id" optional="show" readonly="1"/>
+                <field name="seller_price" optional="hide" readonly="1"/>
+                <field name="status" optional="show" readonly="1"
+                       widget="badge" class="o_reappro_badge"
+                       decoration-danger="status == 'to_order'"
+                       decoration-success="status == 'ok'"/>
+                <field name="alert" optional="show" readonly="1"
+                       widget="badge" class="o_reappro_badge"
+                       decoration-danger="alert == 'rupture'"
+                       decoration-warning="alert == 'trend_down'"
+                       decoration-info="alert == 'trend_up'"
+                       decoration-primary="alert == 'low_rotation'"/>
+                <field name="excluded" optional="hide"
+                       groups="reappro_pos.group_reappro_manager"/>
+                <field name="uom_name" optional="hide" readonly="1"/>
+                <field name="compute_date" optional="hide" readonly="1"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="reappro_analysis_view_form" model="ir.ui.view">
+        <field name="name">reappro.analysis.form</field>
+        <field name="model">reappro.analysis</field>
+        <field name="arch" type="xml">
+            <form string="Analyse de reapprovisionnement" create="false" delete="false">
+                <header>
+                    <button name="action_create_purchase_orders" type="object"
+                            string="Creer la demande de prix" class="btn-primary"
+                            groups="reappro_pos.group_reappro_manager"/>
+                    <button name="action_sync_orderpoint" type="object"
+                            string="Reporter dans la regle de reappro"
+                            groups="reappro_pos.group_reappro_manager"/>
+                    <button name="action_refresh_stock" type="object"
+                            string="Actualiser le stock"
+                            groups="reappro_pos.group_reappro_manager"/>
+                    <button name="action_view_orderpoint" type="object"
+                            string="Voir la regle" invisible="not orderpoint_id"/>
+                    <button name="action_view_product" type="object"
+                            string="Voir le produit"/>
+                </header>
+                <sheet>
+                    <widget name="web_ribbon" title="Rupture probable"
+                            bg_color="text-bg-danger" invisible="alert != 'rupture'"/>
+                    <widget name="web_ribbon" title="Exclue"
+                            bg_color="text-bg-secondary" invisible="not excluded"/>
+                    <div class="oe_title">
+                        <h1><field name="product_id" readonly="1"/></h1>
+                        <h3><field name="warehouse_id" readonly="1"/></h3>
+                    </div>
+                    <group>
+                        <group string="Ce qui a ete observe">
+                            <field name="date_from"/>
+                            <field name="date_to"/>
+                            <field name="period_days"/>
+                            <field name="source"/>
+                            <field name="qty_sold"/>
+                            <field name="amount_sold"/>
+                            <field name="nb_lines"/>
+                            <field name="days_with_sale"/>
+                            <field name="presence_rate" widget="percentage"/>
+                        </group>
+                        <group string="Comment la demande se comporte">
+                            <field name="avg_daily"/>
+                            <field name="stddev_daily"/>
+                            <field name="max_daily"/>
+                            <field name="avg_daily_recent"/>
+                            <field name="trend"/>
+                            <field name="adi"/>
+                            <field name="cv2"/>
+                            <field name="demand_profile"/>
+                            <field name="days_since_last_sale"/>
+                            <field name="abc_class"/>
+                        </group>
+                    </group>
+                    <group>
+                        <group string="Politique de stock calculee">
+                            <field name="lead_days_used"/>
+                            <field name="consumption"/>
+                            <field name="safety_stock"/>
+                            <field name="reorder_point"/>
+                            <field name="target_qty"/>
+                        </group>
+                        <group string="Situation">
+                            <field name="qty_available"/>
+                            <field name="qty_incoming"/>
+                            <field name="qty_virtual"/>
+                            <field name="coverage_days"/>
+                            <field name="stockout_days"/>
+                            <field name="dow_factor"/>
+                            <field name="shelf_life_days"/>
+                            <field name="moq_qty"/>
+                            <field name="pack_qty"/>
+                            <field name="qty_to_order"/>
+                            <field name="status"/>
+                            <field name="seller_id"/>
+                            <field name="seller_price"/>
+                            <field name="orderpoint_id" readonly="1"/>
+                        </group>
+                    </group>
+                    <group string="Urgence" invisible="urgency == 'none'">
+                        <field name="urgency" readonly="1"/>
+                        <field name="urgency_score" readonly="1"/>
+                        <field name="urgency_reason" readonly="1" nolabel="1"
+                               colspan="2"/>
+                    </group>
+                    <group string="Alerte" invisible="not alert">
+                        <field name="alert" readonly="1"/>
+                        <field name="alert_note" readonly="1" nolabel="1" colspan="2"/>
+                    </group>
+                    <group string="Pilotage" groups="reappro_pos.group_reappro_manager">
+                        <field name="excluded"/>
+                        <field name="exclusion_reason" invisible="not excluded"
+                               placeholder="Pourquoi cette reference sort du pilotage..."/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="reappro_analysis_view_search" model="ir.ui.view">
+        <field name="name">reappro.analysis.search</field>
+        <field name="model">reappro.analysis</field>
+        <field name="arch" type="xml">
+            <search string="Analyse de reapprovisionnement">
+                <field name="product_id"/>
+                <field name="categ_id"/>
+                <field name="warehouse_id"/>
+                <separator/>
+                <filter name="urgency_now" string="Vraiment urgentes"
+                        domain="[('urgency', 'in', ['critical', 'high'])]"/>
+                <filter name="alert_rupture" string="Rupture probable"
+                        domain="[('alert', '=', 'rupture')]"/>
+                <filter name="status_to_order" string="A commander"
+                        domain="[('status', '=', 'to_order')]"/>
+                <filter name="alert_any" string="Toutes alertes"
+                        domain="[('alert', '!=', False)]"/>
+                <separator/>
+                <filter name="alert_dormant" string="Dormantes"
+                        domain="[('alert', '=', 'dormant')]"/>
+                <filter name="alert_low_rotation" string="Rotation tres faible"
+                        domain="[('alert', '=', 'low_rotation')]"/>
+                <filter name="alert_trend_up" string="Hausse forte"
+                        domain="[('alert', '=', 'trend_up')]"/>
+                <filter name="alert_trend_down" string="Baisse forte"
+                        domain="[('alert', '=', 'trend_down')]"/>
+                <separator/>
+                <filter name="purchased" string="Achete / revendu"
+                        domain="[('is_purchased', '=', True)]"/>
+                <filter name="abc_a" string="Classe A"
+                        domain="[('abc_class', '=', 'a')]"/>
+                <filter name="regular" string="Demande reguliere"
+                        domain="[('demand_profile', 'in', ['regular', 'erratic'])]"/>
+                <separator/>
+                <filter name="not_excluded" string="Non exclues du pilotage"
+                        domain="[('excluded', '=', False)]"/>
+                <filter name="no_seller" string="Sans fournisseur"
+                        domain="[('seller_id', '=', False)]"/>
+                <group>
+                    <filter name="group_alert" string="Alerte" domain="[]"
+                            context="{'group_by': 'alert'}"/>
+                    <filter name="group_urgency" string="Urgence" domain="[]"
+                            context="{'group_by': 'urgency'}"/>
+                    <filter name="group_status" string="Statut" domain="[]"
+                            context="{'group_by': 'status'}"/>
+                    <filter name="group_categ" string="Categorie" domain="[]"
+                            context="{'group_by': 'categ_id'}"/>
+                    <filter name="group_profile" string="Profil de demande" domain="[]"
+                            context="{'group_by': 'demand_profile'}"/>
+                    <filter name="group_abc" string="Classe ABC" domain="[]"
+                            context="{'group_by': 'abc_class'}"/>
+                    <filter name="group_seller" string="Fournisseur" domain="[]"
+                            context="{'group_by': 'seller_id'}"/>
+                    <filter name="group_warehouse" string="Entrepot" domain="[]"
+                            context="{'group_by': 'warehouse_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="reappro_analysis_view_pivot" model="ir.ui.view">
+        <field name="name">reappro.analysis.pivot</field>
+        <field name="model">reappro.analysis</field>
+        <field name="arch" type="xml">
+            <pivot string="Analyse de reapprovisionnement">
+                <field name="categ_id" type="row"/>
+                <field name="alert" type="col"/>
+                <field name="amount_sold" type="measure"/>
+                <field name="qty_sold" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="action_reappro_analysis" model="ir.actions.act_window">
+        <field name="name">Analyse de reapprovisionnement</field>
+        <field name="res_model">reappro.analysis</field>
+        <field name="view_mode">list,form,pivot</field>
+        <field name="search_view_id" ref="reappro_analysis_view_search"/>
+        <field name="context">{'search_default_not_excluded': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Aucune analyse disponible</p>
+            <p>Lancez un calcul depuis le menu Calculer l'analyse pour obtenir, par
+               produit et par entrepot, le stock de securite, le point de commande
+               et la quantite cible deduits de l'historique de vente.</p>
+        </field>
+    </record>
+
+    <record id="action_reappro_alerts" model="ir.actions.act_window">
+        <field name="name">Alertes de reapprovisionnement</field>
+        <field name="res_model">reappro.analysis</field>
+        <field name="view_mode">list,form,pivot</field>
+        <field name="search_view_id" ref="reappro_analysis_view_search"/>
+        <field name="domain">[('alert', '!=', False), ('excluded', '=', False)]</field>
+        <field name="context">{'search_default_group_alert': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Aucune alerte</p>
+            <p>Les references en rupture probable, dormantes ou dont la demande
+               change brutalement apparaitront ici apres un calcul.</p>
+        </field>
+    </record>
+
+    <record id="action_reappro_to_order" model="ir.actions.act_window">
+        <field name="name">A commander</field>
+        <field name="res_model">reappro.analysis</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="reappro_analysis_view_search"/>
+        <field name="domain">[('status', '=', 'to_order'), ('excluded', '=', False)]</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Rien a commander</p>
+            <p>Aucune reference n'est passee sous son point de commande.</p>
+        </field>
+    </record>
+
+</odoo>

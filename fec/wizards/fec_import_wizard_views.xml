@@ -1,0 +1,139 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_fec_import_wizard_form" model="ir.ui.view">
+        <field name="name">fec.import.wizard.form</field>
+        <field name="model">fec.import.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Import FEC">
+                <header>
+                    <field name="state" widget="statusbar"
+                           statusbar_visible="draft,preview,done"/>
+                </header>
+                <sheet>
+                    <!-- Étape 1 : configuration -->
+                    <div invisible="state != 'draft'">
+                        <h2>Charger un fichier FEC</h2>
+                        <p>
+                            Téléversez votre fichier FEC, configurez les options
+                            puis cliquez sur <b>Analyser le fichier</b> en bas.
+                        </p>
+                        <group>
+                            <group string="Fichier">
+                                <field name="company_id"
+                                       groups="base.group_multi_company"/>
+                                <field name="file_data"
+                                       filename="file_name"
+                                       required="1"/>
+                                <field name="file_name" invisible="1"/>
+                                <field name="separator"/>
+                                <field name="encoding"/>
+                            </group>
+                            <group string="Création automatique">
+                                <field name="create_missing_accounts"/>
+                                <field name="create_missing_journals"/>
+                                <field name="create_missing_partners"/>
+                                <field name="post_moves"/>
+                                <field name="auto_fix_shifted_rows"/>
+                                <field name="opening_to_prev_year_end"/>
+                            </group>
+                        </group>
+                        <group string="Stratégie d'import">
+                            <field name="grouping_strategy"/>
+                            <field name="date_priority"/>
+                            <field name="journal_match_strategy"/>
+                            <field name="unbalanced_strategy"/>
+                            <field name="suspense_account_id"
+                                   options="{'no_create': True}"
+                                   invisible="unbalanced_strategy != 'suspense'"
+                                   required="unbalanced_strategy == 'suspense'"/>
+                        </group>
+                    </div>
+
+                    <!-- Étape 2 : aperçu -->
+                    <div invisible="state != 'preview'">
+                        <h2>Aperçu de l'analyse</h2>
+                        <p>
+                            Vérifiez le résumé ci-dessous puis cliquez sur
+                            <b>Importer</b> en bas pour créer les écritures
+                            dans Odoo.
+                        </p>
+                        <field name="preview_summary" readonly="1"
+                               widget="html"/>
+                        <group>
+                            <group>
+                                <field name="nb_lines"/>
+                                <field name="nb_moves"/>
+                                <field name="nb_unbalanced"
+                                       decoration-danger="nb_unbalanced &gt; 0"/>
+                                <field name="nb_shifted_fixed"
+                                       decoration-warning="nb_shifted_fixed &gt; 0"/>
+                                <field name="nb_negatives_normalized"
+                                       decoration-info="nb_negatives_normalized &gt; 0"/>
+                            </group>
+                            <group>
+                                <field name="nb_accounts_missing"/>
+                                <field name="nb_journals_missing"/>
+                                <field name="nb_partners_missing"/>
+                            </group>
+                        </group>
+                    </div>
+
+                    <!-- Étape 3 : terminé -->
+                    <div invisible="state != 'done'" class="text-center">
+                        <h2>✅ Import terminé avec succès</h2>
+                        <p>Cliquez sur le lien ci-dessous pour consulter le rapport d'import.</p>
+                        <group>
+                            <field name="import_log_id" readonly="1"/>
+                        </group>
+                    </div>
+                </sheet>
+
+                <!-- Footer custom : remplace les boutons "Enregistrer" et
+                     "Ignorer" par défaut. Ne montre que les boutons utiles
+                     selon l'étape en cours. -->
+                <footer>
+                    <!-- Étape 1 : Configuration -->
+                    <button name="action_analyze"
+                            string="Analyser le fichier"
+                            type="object"
+                            class="btn-primary"
+                            invisible="state != 'draft'"/>
+
+                    <!-- Étape 2 : Aperçu -->
+                    <button name="action_import"
+                            string="Importer"
+                            type="object"
+                            class="btn-primary"
+                            invisible="state != 'preview'"
+                            confirm="Confirmer l'import des écritures dans Odoo ?"/>
+                    <button name="action_back_to_draft"
+                            string="Modifier la configuration"
+                            type="object"
+                            class="btn-secondary"
+                            invisible="state != 'preview'"/>
+
+                    <!-- Étape 3 : Terminé -->
+                    <button string="Fermer"
+                            class="btn-primary"
+                            special="cancel"
+                            invisible="state != 'done'"/>
+
+                    <!-- Annuler : visible aux étapes 1 et 2 -->
+                    <button string="Annuler"
+                            class="btn-secondary"
+                            special="cancel"
+                            invisible="state == 'done'"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_fec_import_wizard" model="ir.actions.act_window">
+        <field name="name">Importer FEC</field>
+        <field name="res_model">fec.import.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+</odoo>

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Le reglage se pose dans la section « Approval Settings » creee par le
+         module de base : toutes les approbations se parametrent ainsi au meme
+         endroit, celles des bons de commande comme celles des achats
+         directs. -->
+    <record id="res_config_settings_view_form_approval_avance"
+            model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.approval.avance</field>
+        <field name="model">res.config.settings</field>
+        <field name="priority" eval="55"/>
+        <field name="inherit_id"
+               ref="xf_approval_route_base.res_config_settings_view_form_xf_approval_route_base"/>
+        <field name="arch" type="xml">
+            <xpath expr="//app[@name='approval_settings']" position="inside">
+                <block title="Achats directs">
+                    <setting id="use_approval_route_avance"
+                             title="Circuit d'approbation des demandes d'achat direct. Le reglage est propre a chaque societe."
+                             help="Facultatif : la demande peut porter un circuit d'approbation. Obligatoire : elle doit en porter un pour etre confirmee.">
+                        <field name="use_approval_route_avance"
+                               class="o_light_label" widget="radio"/>
+                    </setting>
+                </block>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

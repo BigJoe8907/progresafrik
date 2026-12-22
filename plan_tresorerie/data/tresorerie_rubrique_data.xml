@@ -1,0 +1,152 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+
+    <!-- Rubriques partagees par toutes les societes (company_id vide).
+         « Prefixes » : comptes de contrepartie servant a classer les
+         mouvements deja passes (jours clotures). Le premier prefixe qui
+         correspond, du plus long au plus court, l'emporte. -->
+
+    <!-- ===================== Encaissements ===================== -->
+    <record id="rubrique_ventes_boutiques" model="tresorerie.rubrique">
+        <field name="name">Ventes boutiques</field>
+        <field name="code">ENC-VTE</field>
+        <field name="sens">entree</field>
+        <field name="source">ventes_pos</field>
+        <field name="prefixes">4113</field>
+        <field name="sequence">10</field>
+    </record>
+    <record id="rubrique_creances_clients" model="tresorerie.rubrique">
+        <field name="name">Creances clients</field>
+        <field name="code">ENC-CLI</field>
+        <field name="sens">entree</field>
+        <field name="source">creances</field>
+        <field name="prefixes">411,416,418,419</field>
+        <field name="sequence">20</field>
+    </record>
+    <record id="rubrique_financements_recus" model="tresorerie.rubrique">
+        <field name="name">Apports et emprunts verses</field>
+        <field name="code">ENC-FIN</field>
+        <field name="sens">entree</field>
+        <field name="source">manuel</field>
+        <field name="prefixes">10,16,17,46</field>
+        <field name="sequence">30</field>
+    </record>
+    <record id="rubrique_autres_encaissements" model="tresorerie.rubrique">
+        <field name="name">Autres encaissements</field>
+        <field name="code">ENC-AUT</field>
+        <field name="sens">entree</field>
+        <field name="source">autre</field>
+        <field name="sequence">90</field>
+    </record>
+
+    <!-- ===================== Decaissements ===================== -->
+    <record id="rubrique_salaires" model="tresorerie.rubrique">
+        <field name="name">Salaires</field>
+        <field name="code">DEC-SAL</field>
+        <field name="sens">sortie</field>
+        <field name="source">manuel</field>
+        <field name="priorite">p1</field>
+        <field name="prefixes">42</field>
+        <field name="sequence">110</field>
+    </record>
+    <record id="rubrique_social" model="tresorerie.rubrique">
+        <field name="name">CNSS et organismes sociaux</field>
+        <field name="code">DEC-SOC</field>
+        <field name="sens">sortie</field>
+        <field name="source">manuel</field>
+        <field name="priorite">p1</field>
+        <field name="prefixes">43</field>
+        <field name="sequence">120</field>
+    </record>
+    <record id="rubrique_impots" model="tresorerie.rubrique">
+        <field name="name">Impots et taxes</field>
+        <field name="code">DEC-IMP</field>
+        <field name="sens">sortie</field>
+        <field name="source">manuel</field>
+        <field name="priorite">p1</field>
+        <field name="prefixes">44,64</field>
+        <field name="sequence">130</field>
+    </record>
+    <record id="rubrique_charges_fixes" model="tresorerie.rubrique">
+        <field name="name">Loyer, electricite, eau et abonnements</field>
+        <field name="code">DEC-FIX</field>
+        <field name="sens">sortie</field>
+        <field name="source">recurrent</field>
+        <field name="priorite">p1</field>
+        <field name="sequence">140</field>
+    </record>
+    <record id="rubrique_banque" model="tresorerie.rubrique">
+        <field name="name">Echeances et frais bancaires</field>
+        <field name="code">DEC-BQE</field>
+        <field name="sens">sortie</field>
+        <field name="source">manuel</field>
+        <field name="priorite">p1</field>
+        <field name="prefixes">16,63,66,67</field>
+        <field name="sequence">150</field>
+    </record>
+    <record id="rubrique_fournisseurs" model="tresorerie.rubrique">
+        <field name="name">Fournisseurs - factures</field>
+        <field name="code">DEC-FRS</field>
+        <field name="sens">sortie</field>
+        <field name="source">fournisseurs</field>
+        <field name="priorite">p2</field>
+        <field name="prefixes">40</field>
+        <field name="sequence">210</field>
+    </record>
+    <record id="rubrique_commandes" model="tresorerie.rubrique">
+        <field name="name">Commandes fournisseurs engagees</field>
+        <field name="code">DEC-CDE</field>
+        <field name="sens">sortie</field>
+        <field name="source">commandes</field>
+        <field name="priorite">p2</field>
+        <field name="sequence">220</field>
+    </record>
+    <record id="rubrique_achats_directs" model="tresorerie.rubrique">
+        <field name="name">Achats directs autorises</field>
+        <field name="code">DEC-ADI</field>
+        <field name="sens">sortie</field>
+        <field name="source">achats_directs</field>
+        <field name="priorite">p2</field>
+        <field name="sequence">230</field>
+    </record>
+    <record id="rubrique_investissements" model="tresorerie.rubrique">
+        <field name="name">Investissements</field>
+        <field name="code">DEC-INV</field>
+        <field name="sens">sortie</field>
+        <field name="source">manuel</field>
+        <field name="priorite">p3</field>
+        <field name="prefixes">2</field>
+        <field name="sequence">310</field>
+    </record>
+    <record id="rubrique_intragroupe" model="tresorerie.rubrique">
+        <field name="name">Prestations intragroupe</field>
+        <field name="code">DEC-GRP</field>
+        <field name="sens">sortie</field>
+        <field name="source">manuel</field>
+        <field name="priorite">p3</field>
+        <field name="prefixes">45</field>
+        <field name="sequence">320</field>
+    </record>
+    <record id="rubrique_autres_decaissements" model="tresorerie.rubrique">
+        <field name="name">Autres decaissements</field>
+        <field name="code">DEC-AUT</field>
+        <field name="sens">sortie</field>
+        <field name="source">autre</field>
+        <field name="priorite">p2</field>
+        <field name="sequence">390</field>
+    </record>
+
+    <!-- Mouvements bancaires passes sans contrepartie identifiee
+         (contrepartie = compte d'attente d'un journal, reconnu
+         automatiquement) ou virements vers un compte 585 non retenu dans la
+         tresorerie : a rapprocher. -->
+    <record id="rubrique_non_identifie" model="tresorerie.rubrique">
+        <field name="name">Mouvements a identifier (attente)</field>
+        <field name="code">MVT-ATT</field>
+        <field name="sens">les_deux</field>
+        <field name="source">autre</field>
+        <field name="prefixes">585</field>
+        <field name="sequence">900</field>
+    </record>
+
+</odoo>

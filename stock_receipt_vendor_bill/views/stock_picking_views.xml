@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_picking_form_vendor_bill" model="ir.ui.view">
+        <field name="name">stock.picking.form.vendor.bill</field>
+        <field name="model">stock.picking</field>
+        <field name="inherit_id" ref="stock.view_picking_form"/>
+        <field name="arch" type="xml">
+            <header position="inside">
+                <field name="billing_state" invisible="1"/>
+                <!-- A plain button cannot open the file picker, so the upload is
+                     driven by a small client-side widget. -->
+                <widget name="receipt_bill_uploader"
+                        groups="account.group_account_invoice"/>
+            </header>
+            <xpath expr="//page[@name='extra']" position="before">
+                <page string="Vendor Invoice" name="vendor_invoice"
+                      invisible="picking_type_code != 'incoming'"
+                      groups="account.group_account_invoice">
+                    <field name="vendor_invoice_ids" widget="many2many_binary"
+                           string="Upload the vendor invoice"/>
+                </page>
+            </xpath>
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_view_vendor_bills" type="object"
+                        class="oe_stat_button" icon="fa-pencil-square-o"
+                        groups="account.group_account_invoice"
+                        invisible="vendor_bill_count == 0">
+                    <field name="vendor_bill_count" string="Bills" widget="statinfo"/>
+                </button>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="vpicktree_vendor_bill" model="ir.ui.view">
+        <field name="name">stock.picking.list.vendor.bill</field>
+        <field name="model">stock.picking</field>
+        <field name="inherit_id" ref="stock.vpicktree"/>
+        <field name="arch" type="xml">
+            <field name="state" position="before">
+                <field name="billing_state" optional="hide"
+                       groups="account.group_account_invoice"/>
+            </field>
+        </field>
+    </record>
+
+    <record id="view_picking_internal_search_vendor_bill" model="ir.ui.view">
+        <field name="name">stock.picking.search.vendor.bill</field>
+        <field name="model">stock.picking</field>
+        <field name="inherit_id" ref="stock.view_picking_internal_search"/>
+        <field name="arch" type="xml">
+            <xpath expr="//filter[@name='backorder']" position="after">
+                <separator/>
+                <filter name="receipt_to_bill" string="Receipts to Bill"
+                        domain="[('billing_state', '=', 'to_bill')]"/>
+                <filter name="receipt_billed" string="Billed Receipts"
+                        domain="[('billing_state', '=', 'billed')]"/>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

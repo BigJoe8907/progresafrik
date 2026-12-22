@@ -1,0 +1,587 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* nc_access_templates
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-05-19 22:00+0000\n"
+"PO-Revision-Date: 2026-05-19 22:00+0000\n"
+"Last-Translator: NC Benin <support@ncbenin.com>\n"
+"Language-Team: French <fr@li.org>\n"
+"Language: fr\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: nc_access_templates
+#: model:ir.model,name:nc_access_templates.model_nc_access_pack_template
+msgid "NC Access Pack Template"
+msgstr "Modèle de Pack d'accès NC"
+
+#. module: nc_access_templates
+#: model:ir.model,name:nc_access_templates.model_nc_access_pack_template_menu_rule
+msgid "NC Access Pack Template - Menu Rule"
+msgstr "Modèle de Pack d'accès NC - Règle de menu"
+
+#. module: nc_access_templates
+#: model:ir.model,name:nc_access_templates.model_nc_access_pack_template_field_rule
+msgid "NC Access Pack Template - Field Rule"
+msgstr "Modèle de Pack d'accès NC - Règle de champ"
+
+#. module: nc_access_templates
+#: model:ir.model,name:nc_access_templates.model_nc_access_pack_template_button_rule
+msgid "NC Access Pack Template - Button Rule"
+msgstr "Modèle de Pack d'accès NC - Règle de bouton"
+
+#. module: nc_access_templates
+#: model:ir.model,name:nc_access_templates.model_nc_access_pack_template_model_rule
+msgid "NC Access Pack Template - Model Rule"
+msgstr "Modèle de Pack d'accès NC - Règle de modèle"
+
+#. module: nc_access_templates
+#: model:ir.model,name:nc_access_templates.model_nc_password_history
+msgid "NC Password History"
+msgstr "Historique des mots de passe NC"
+
+#. module: nc_access_templates
+#: model:ir.model.fields,field_description:nc_access_templates.field_nc_access_pack_template__name
+msgid "Name"
+msgstr "Nom"
+
+#. module: nc_access_templates
+#: model:ir.model.fields,field_description:nc_access_templates.field_nc_access_pack_template__icon
+msgid "Icon"
+msgstr "Icône"
+
+#. module: nc_access_templates
+#: model:ir.model.fields,help:nc_access_templates.field_nc_access_pack_template__icon
+msgid "Font Awesome icon name."
+msgstr "Nom de l'icône Font Awesome."
+
+#. module: nc_access_templates
+#: model:ir.model.fields,field_description:nc_access_templates.field_nc_access_pack_template__severity
+msgid "Severity"
+msgstr "Sévérité"
+
+#. module: nc_access_templates
+#: model:ir.model.fields.selection,name:nc_access_templates.selection__nc_access_pack_template__severity__low
+#: model_terms:ir.ui.view,arch_db:nc_access_templates.nc_access_pack_template_view_kanban
+msgid "Low"
+msgstr "Faible"
+
+#. module: nc_access_templates
+#: model:ir.model.fields.selection,name:nc_access_templates.selection__nc_access_pack_template__severity__medium
+#: model_terms:ir.ui.view,arch_db:nc_access_templates.nc_access_pack_template_view_kanban
+msgid "Medium"
+msgstr "Moyenne"
+
+#. module: nc_access_templates
+#: model:ir.model.fields.selection,name:nc_access_templates.selection__nc_access_pack_template__severity__high
+#: model_terms:ir.ui.view,arch_db:nc_access_templates.nc_access_pack_template_view_kanban
+msgid "High"
+msgstr "Élevée"
+
+#. module: nc_access_templates
+#: model:ir.model.fields,field_description:nc_access_templates.field_nc_access_pack_template__active
+msgid "Active"
+msgstr "Actif"
+
+#. module: nc_access_templates
+#: model:ir.model.fields,field_description:nc_access_templates.field_nc_access_pack_template__readonly_system
+msgid "System-wide Read-Only"
+msgstr "Lecture seule globale"
+
+#. module: nc_access_templates
+#: model:ir.model.fields,field_description:nc_access_templates.field_nc_access_pack_template__hide_chatter
+msgid "Hide Chatter"
+msgstr "Masquer le fil de discussion"
+
+#. module: nc_access_templates
+#: model:ir.model.fields,field_description:nc_access_templates.field_nc_access_pack_template__disable_dev_mode
+msgid "Disable Developer Mode"
+msgstr "Désactiver le mode développeur"
+
+#. module: nc_access_templates
+#: model:ir.model.fields,field_description:nc_access_templates.field_nc_access_pack_template__template_menu_rule_ids
+msgid "Menu Rules"
+msgstr "Règles de menu"
+
+#. module: nc_access_templates
+#: model:ir.model.fields,field_description:nc_access_templates.field_nc_access_pack_template__template_field_rule_ids
+msgid "Field Rules"
+msgstr "Règles de champs"
+
+#. module: nc_access_templates
+#: model:ir.model.fields,field_description:nc_access_templates.field_nc_access_pack_template__template_button_rule_ids
+msgid "Button Rules"
+msgstr "Règles de boutons"
+
+#. module: nc_access_templates
+#: model:ir.model.fields,field_description:nc_access_templates.field_nc_access_pack_template__template_model_rule_ids
+msgid "Model Rules"
+msgstr "Règles de modèles"
+
+#. module: nc_access_templates
+#: model:ir.model.fields,field_description:nc_access_templates.field_nc_access_pack_template_menu_rule__menu_ids
+msgid "Menus to Hide"
+msgstr "Menus à masquer"
+
+#. module: nc_access_templates
+#: model:ir.model.fields,field_description:nc_access_templates.field_nc_access_pack_template_field_rule__model_id
+#: model:ir.model.fields,field_description:nc_access_templates.field_nc_access_pack_template_button_rule__model_id
+#: model:ir.model.fields,field_description:nc_access_templates.field_nc_access_pack_template_model_rule__model_id
+msgid "Model"
+msgstr "Modèle"
+
+#. module: nc_access_templates
+#: model:ir.model.fields,field_description:nc_access_templates.field_nc_access_pack_template_field_rule__hide
+msgid "Hide"
+msgstr "Masquer"
+
+#. module: nc_access_templates
+#: model:ir.model.fields,field_description:nc_access_templates.field_nc_access_pack_template_field_rule__readonly
+#: model_terms:ir.ui.view,arch_db:nc_access_templates.nc_access_pack_template_view_kanban
+msgid "Read-Only"
+msgstr "Lecture seule"
+
+#. module: nc_access_templates
+#: model:ir.model.fields,field_description:nc_access_templates.field_nc_access_pack_template_field_rule__required
+msgid "Required"
+msgstr "Obligatoire"
+
+#. module: nc_access_templates
+#: model:ir.model.fields,field_description:nc_access_templates.field_nc_access_pack_template_menu_rule__note
+#: model:ir.model.fields,field_description:nc_access_templates.field_nc_access_pack_template_field_rule__note
+#: model:ir.model.fields,field_description:nc_access_templates.field_nc_access_pack_template_button_rule__note
+#: model:ir.model.fields,field_description:nc_access_templates.field_nc_access_pack_template_model_rule__note
+msgid "Note"
+msgstr "Note"
+
+#. module: nc_access_templates
+#: model:ir.model.fields,field_description:nc_access_templates.field_nc_access_pack_template_button_rule__button_names
+msgid "Button Names"
+msgstr "Noms des boutons"
+
+#. module: nc_access_templates
+#: model:ir.model.fields,help:nc_access_templates.field_nc_access_pack_template_button_rule__button_names
+msgid "Comma-separated list of @name values for <button> tags to hide."
+msgstr "Liste de valeurs @name (séparées par des virgules) pour les balises <button> à masquer."
+
+#. module: nc_access_templates
+#: model:ir.model.fields,field_description:nc_access_templates.field_nc_access_pack_template_button_rule__tab_names
+msgid "Tab/Page Names"
+msgstr "Noms d'onglets/pages"
+
+#. module: nc_access_templates
+#: model:ir.model.fields,help:nc_access_templates.field_nc_access_pack_template_button_rule__tab_names
+msgid "Comma-separated list of @name values for <page> tags to hide."
+msgstr "Liste de valeurs @name (séparées par des virgules) pour les balises <page> à masquer."
+
+#. module: nc_access_templates
+#: model:ir.model.fields,field_description:nc_access_templates.field_nc_access_pack_template_model_rule__hide_create
+msgid "Hide Create"
+msgstr "Masquer Créer"
+
+#. module: nc_access_templates
+#: model:ir.model.fields,field_description:nc_access_templates.field_nc_access_pack_template_model_rule__hide_edit
+msgid "Hide Edit"
+msgstr "Masquer Modifier"
+
+#. module: nc_access_templates
+#: model:ir.model.fields,field_description:nc_access_templates.field_nc_access_pack_template_model_rule__hide_delete
+msgid "Hide Delete"
+msgstr "Masquer Supprimer"
+
+#. module: nc_access_templates
+#: model:ir.model.fields,field_description:nc_access_templates.field_nc_access_pack_template_model_rule__hide_duplicate
+msgid "Hide Duplicate"
+msgstr "Masquer Dupliquer"
+
+#. module: nc_access_templates
+#: model:ir.model.fields,field_description:nc_access_templates.field_nc_access_pack_template_model_rule__hide_archive
+msgid "Hide Archive"
+msgstr "Masquer Archiver"
+
+#. module: nc_access_templates
+#: model:ir.model.fields,field_description:nc_access_templates.field_nc_access_pack_template_model_rule__hide_export
+msgid "Hide Export"
+msgstr "Masquer Exporter"
+
+#. module: nc_access_templates
+#: model:ir.model.fields,field_description:nc_access_templates.field_nc_access_pack_template_model_rule__model_readonly
+msgid "Model Readonly"
+msgstr "Modèle en lecture seule"
+
+#. module: nc_access_templates
+#: model:ir.model.fields,field_description:nc_access_templates.field_nc_password_history__user_id
+msgid "User"
+msgstr "Utilisateur"
+
+#. module: nc_access_templates
+#: model:ir.model.fields,field_description:nc_access_templates.field_nc_password_history__password_hash
+msgid "Password Hash"
+msgstr "Empreinte du mot de passe"
+
+#. module: nc_access_templates
+#: model:ir.model.fields,field_description:nc_access_templates.field_nc_password_history__created_at
+msgid "Created At"
+msgstr "Créé le"
+
+#. module: nc_access_templates
+#: model:ir.model.fields,field_description:nc_access_templates.field_res_config_settings__nc_pwd_min_length
+msgid "Minimum Password Length"
+msgstr "Longueur minimale du mot de passe"
+
+#. module: nc_access_templates
+#: model:ir.model.fields,field_description:nc_access_templates.field_res_config_settings__nc_pwd_require_upper
+msgid "Require Uppercase Letter"
+msgstr "Exiger une lettre majuscule"
+
+#. module: nc_access_templates
+#: model:ir.model.fields,field_description:nc_access_templates.field_res_config_settings__nc_pwd_require_lower
+msgid "Require Lowercase Letter"
+msgstr "Exiger une lettre minuscule"
+
+#. module: nc_access_templates
+#: model:ir.model.fields,field_description:nc_access_templates.field_res_config_settings__nc_pwd_require_digit
+#: model_terms:ir.ui.view,arch_db:nc_access_templates.nc_access_templates_res_config_settings_view_form
+msgid "Require Digit"
+msgstr "Exiger un chiffre"
+
+#. module: nc_access_templates
+#: model:ir.model.fields,field_description:nc_access_templates.field_res_config_settings__nc_pwd_require_special
+#: model_terms:ir.ui.view,arch_db:nc_access_templates.nc_access_templates_res_config_settings_view_form
+msgid "Require Special Character"
+msgstr "Exiger un caractère spécial"
+
+#. module: nc_access_templates
+#: model:ir.model.fields,field_description:nc_access_templates.field_res_config_settings__nc_pwd_history_count
+msgid "Password History Length"
+msgstr "Longueur de l'historique des mots de passe"
+
+#. module: nc_access_templates
+#: model:ir.model.fields,help:nc_access_templates.field_res_config_settings__nc_pwd_history_count
+msgid "Number of past passwords kept and forbidden (0 = disabled)."
+msgstr "Nombre d'anciens mots de passe conservés et interdits (0 = désactivé)."
+
+#. module: nc_access_templates
+#: model:ir.model.fields,field_description:nc_access_templates.field_res_config_settings__nc_pwd_min_age_days
+#: model_terms:ir.ui.view,arch_db:nc_access_templates.nc_access_templates_res_config_settings_view_form
+msgid "Minimum Password Age (days)"
+msgstr "Âge minimal du mot de passe (jours)"
+
+#. module: nc_access_templates
+#: model:ir.model.fields,help:nc_access_templates.field_res_config_settings__nc_pwd_min_age_days
+msgid "Prevent users from changing their password more than once every N days (0 = disabled)."
+msgstr "Empêche les utilisateurs de changer leur mot de passe plus d'une fois tous les N jours (0 = désactivé)."
+
+#. module: nc_access_templates
+#. odoo-python
+#: code:addons/nc_access_templates/models/nc_pack_template.py:0
+msgid "%s (from template)"
+msgstr "%s (depuis le modèle)"
+
+#. module: nc_access_templates
+#. odoo-python
+#: code:addons/nc_access_templates/models/nc_pack_template.py:0
+msgid "Access Pack"
+msgstr "Pack d'accès"
+
+#. module: nc_access_templates
+#. odoo-python
+#: code:addons/nc_access_templates/models/res_users.py:0
+msgid "Password must be at least %d characters long."
+msgstr "Le mot de passe doit comporter au moins %d caractères."
+
+#. module: nc_access_templates
+#. odoo-python
+#: code:addons/nc_access_templates/models/res_users.py:0
+msgid "Password must contain at least one uppercase letter."
+msgstr "Le mot de passe doit contenir au moins une lettre majuscule."
+
+#. module: nc_access_templates
+#. odoo-python
+#: code:addons/nc_access_templates/models/res_users.py:0
+msgid "Password must contain at least one lowercase letter."
+msgstr "Le mot de passe doit contenir au moins une lettre minuscule."
+
+#. module: nc_access_templates
+#. odoo-python
+#: code:addons/nc_access_templates/models/res_users.py:0
+msgid "Password must contain at least one digit."
+msgstr "Le mot de passe doit contenir au moins un chiffre."
+
+#. module: nc_access_templates
+#. odoo-python
+#: code:addons/nc_access_templates/models/res_users.py:0
+msgid "Password must contain at least one special character."
+msgstr "Le mot de passe doit contenir au moins un caractère spécial."
+
+#. module: nc_access_templates
+#. odoo-python
+#: code:addons/nc_access_templates/models/res_users.py:0
+msgid "This password was used recently. Please pick a different one."
+msgstr "Ce mot de passe a été utilisé récemment. Veuillez en choisir un autre."
+
+#. module: nc_access_templates
+#. odoo-python
+#: code:addons/nc_access_templates/models/res_users.py:0
+msgid "You cannot change your password yet. Next change allowed on %s."
+msgstr "Vous ne pouvez pas encore changer votre mot de passe. Prochain changement autorisé le %s."
+
+#. module: nc_access_templates
+#: model:ir.actions.act_window,name:nc_access_templates.nc_access_pack_template_action
+#: model:ir.ui.menu,name:nc_access_templates.menu_nc_access_pack_templates
+msgid "Pack Templates"
+msgstr "Modèles de packs"
+
+#. module: nc_access_templates
+#: model_terms:ir.ui.view,arch_db:nc_access_templates.nc_access_pack_template_view_list
+msgid "Access Pack Templates"
+msgstr "Modèles de packs d'accès"
+
+#. module: nc_access_templates
+#: model_terms:ir.ui.view,arch_db:nc_access_templates.nc_access_pack_template_view_list
+#: model_terms:ir.ui.view,arch_db:nc_access_templates.nc_access_pack_template_view_kanban
+msgid "Apply"
+msgstr "Appliquer"
+
+#. module: nc_access_templates
+#: model_terms:ir.ui.view,arch_db:nc_access_templates.nc_access_pack_template_view_kanban
+msgid "No Chatter"
+msgstr "Sans fil de discussion"
+
+#. module: nc_access_templates
+#: model_terms:ir.ui.view,arch_db:nc_access_templates.nc_access_pack_template_view_kanban
+msgid "No Dev Mode"
+msgstr "Sans mode développeur"
+
+#. module: nc_access_templates
+#: model_terms:ir.ui.view,arch_db:nc_access_templates.nc_access_pack_template_view_form
+msgid "Access Pack Template"
+msgstr "Modèle de Pack d'accès"
+
+#. module: nc_access_templates
+#: model_terms:ir.ui.view,arch_db:nc_access_templates.nc_access_pack_template_view_form
+msgid "Apply Template"
+msgstr "Appliquer le modèle"
+
+#. module: nc_access_templates
+#: model_terms:ir.ui.view,arch_db:nc_access_templates.nc_access_pack_template_view_form
+msgid "Materialise this template into a new Access Pack."
+msgstr "Matérialiser ce modèle en un nouveau Pack d'accès."
+
+#. module: nc_access_templates
+#: model_terms:ir.ui.view,arch_db:nc_access_templates.nc_access_pack_template_view_form
+msgid "Archived"
+msgstr "Archivé"
+
+#. module: nc_access_templates
+#: model_terms:ir.ui.view,arch_db:nc_access_templates.nc_access_pack_template_view_form
+msgid "Template name..."
+msgstr "Nom du modèle..."
+
+#. module: nc_access_templates
+#: model_terms:ir.ui.view,arch_db:nc_access_templates.nc_access_pack_template_view_form
+msgid "Presentation"
+msgstr "Présentation"
+
+#. module: nc_access_templates
+#: model_terms:ir.ui.view,arch_db:nc_access_templates.nc_access_pack_template_view_form
+msgid "Coarse Toggles"
+msgstr "Bascules globales"
+
+#. module: nc_access_templates
+#: model:ir.model.fields,field_description:nc_access_templates.field_nc_access_pack_template__description
+#: model_terms:ir.ui.view,arch_db:nc_access_templates.nc_access_pack_template_view_form
+msgid "Description"
+msgstr "Description"
+
+#. module: nc_access_templates
+#: model_terms:ir.ui.view,arch_db:nc_access_templates.nc_access_pack_template_view_form
+msgid "What does this template do?"
+msgstr "Que fait ce modèle ?"
+
+#. module: nc_access_templates
+#: model_terms:ir.ui.view,arch_db:nc_access_templates.nc_access_pack_template_view_form
+msgid "Menus"
+msgstr "Menus"
+
+#. module: nc_access_templates
+#: model:ir.model.fields,field_description:nc_access_templates.field_nc_access_pack_template_field_rule__field_ids
+#: model_terms:ir.ui.view,arch_db:nc_access_templates.nc_access_pack_template_view_form
+msgid "Fields"
+msgstr "Champs"
+
+#. module: nc_access_templates
+#: model_terms:ir.ui.view,arch_db:nc_access_templates.nc_access_pack_template_view_form
+msgid "Buttons &amp; Tabs"
+msgstr "Boutons et onglets"
+
+#. module: nc_access_templates
+#: model_terms:ir.ui.view,arch_db:nc_access_templates.nc_access_pack_template_view_form
+msgid "Model CRUD"
+msgstr "CRUD des modèles"
+
+#. module: nc_access_templates
+#: model_terms:ir.ui.view,arch_db:nc_access_templates.nc_access_pack_template_action
+msgid "No templates yet."
+msgstr "Aucun modèle pour le moment."
+
+#. module: nc_access_templates
+#: model_terms:ir.ui.view,arch_db:nc_access_templates.nc_access_pack_template_action
+msgid "Templates are pre-built access pack definitions that admins can clone in one click."
+msgstr "Les modèles sont des définitions de packs d'accès préconçus que les administrateurs peuvent cloner en un clic."
+
+#. module: nc_access_templates
+#: model_terms:ir.ui.view,arch_db:nc_access_templates.nc_access_templates_res_config_settings_view_form
+msgid "Password Policy (Extended)"
+msgstr "Politique de mot de passe (étendue)"
+
+#. module: nc_access_templates
+#: model_terms:ir.ui.view,arch_db:nc_access_templates.nc_access_templates_res_config_settings_view_form
+msgid "Minimum Length"
+msgstr "Longueur minimale"
+
+#. module: nc_access_templates
+#: model_terms:ir.ui.view,arch_db:nc_access_templates.nc_access_templates_res_config_settings_view_form
+msgid "Minimum number of characters in a password."
+msgstr "Nombre minimal de caractères dans un mot de passe."
+
+#. module: nc_access_templates
+#: model_terms:ir.ui.view,arch_db:nc_access_templates.nc_access_templates_res_config_settings_view_form
+msgid "Require Uppercase"
+msgstr "Exiger une majuscule"
+
+#. module: nc_access_templates
+#: model_terms:ir.ui.view,arch_db:nc_access_templates.nc_access_templates_res_config_settings_view_form
+msgid "At least one uppercase letter."
+msgstr "Au moins une lettre majuscule."
+
+#. module: nc_access_templates
+#: model_terms:ir.ui.view,arch_db:nc_access_templates.nc_access_templates_res_config_settings_view_form
+msgid "Require Lowercase"
+msgstr "Exiger une minuscule"
+
+#. module: nc_access_templates
+#: model_terms:ir.ui.view,arch_db:nc_access_templates.nc_access_templates_res_config_settings_view_form
+msgid "At least one lowercase letter."
+msgstr "Au moins une lettre minuscule."
+
+#. module: nc_access_templates
+#: model_terms:ir.ui.view,arch_db:nc_access_templates.nc_access_templates_res_config_settings_view_form
+msgid "At least one numeric digit."
+msgstr "Au moins un chiffre numérique."
+
+#. module: nc_access_templates
+#: model_terms:ir.ui.view,arch_db:nc_access_templates.nc_access_templates_res_config_settings_view_form
+msgid "At least one non-alphanumeric character."
+msgstr "Au moins un caractère non alphanumérique."
+
+#. module: nc_access_templates
+#: model_terms:ir.ui.view,arch_db:nc_access_templates.nc_access_templates_res_config_settings_view_form
+msgid "Password History"
+msgstr "Historique des mots de passe"
+
+#. module: nc_access_templates
+#: model_terms:ir.ui.view,arch_db:nc_access_templates.nc_access_templates_res_config_settings_view_form
+msgid "Number of past passwords kept and forbidden on change (0 = disabled)."
+msgstr "Nombre d'anciens mots de passe conservés et interdits lors du changement (0 = désactivé)."
+
+#. module: nc_access_templates
+#: model_terms:ir.ui.view,arch_db:nc_access_templates.nc_access_templates_res_config_settings_view_form
+msgid "Prevent self-service password changes within N days (0 = disabled)."
+msgstr "Empêcher les changements de mot de passe en libre-service pendant N jours (0 = désactivé)."
+
+#. module: nc_access_templates
+#: model:nc.access.pack.template,name:nc_access_templates.tmpl_readonly_auditor
+msgid "Read-Only Auditor"
+msgstr "Auditeur en lecture seule"
+
+#. module: nc_access_templates
+#: model:nc.access.pack.template,description:nc_access_templates.tmpl_readonly_auditor
+msgid "Full system-wide read-only access. Useful for external auditors who must inspect but never modify data."
+msgstr "Accès global en lecture seule. Utile pour les auditeurs externes qui doivent inspecter sans jamais modifier les données."
+
+#. module: nc_access_templates
+#: model:nc.access.pack.template,name:nc_access_templates.tmpl_sales_junior
+msgid "Junior Salesperson"
+msgstr "Commercial junior"
+
+#. module: nc_access_templates
+#: model:nc.access.pack.template,description:nc_access_templates.tmpl_sales_junior
+msgid "Sales user with restricted privileges: no delete/archive on quotes, no Settings access, partner required on quotes."
+msgstr "Utilisateur commercial aux privilèges restreints : pas de suppression/archivage sur les devis, pas d'accès aux paramètres, partenaire obligatoire sur les devis."
+
+#. module: nc_access_templates
+#: model:nc.access.pack.template,name:nc_access_templates.tmpl_view_only
+msgid "View-Only User"
+msgstr "Utilisateur en consultation"
+
+#. module: nc_access_templates
+#: model:nc.access.pack.template,description:nc_access_templates.tmpl_view_only
+msgid "User can navigate the system but cannot create, edit, delete, or export anything on the common business models."
+msgstr "L'utilisateur peut naviguer dans le système mais ne peut rien créer, modifier, supprimer ou exporter sur les modèles métier courants."
+
+#. module: nc_access_templates
+#: model:nc.access.pack.template,name:nc_access_templates.tmpl_no_export
+msgid "No Export Allowed"
+msgstr "Export interdit"
+
+#. module: nc_access_templates
+#: model:nc.access.pack.template,description:nc_access_templates.tmpl_no_export
+msgid "Hides export on every common business model. Compliance- and DLP-friendly."
+msgstr "Masque l'export sur tous les modèles métier courants. Adapté à la conformité et à la DLP."
+
+#. module: nc_access_templates
+#: model:nc.access.pack.template,name:nc_access_templates.tmpl_intern
+msgid "Intern"
+msgstr "Stagiaire"
+
+#. module: nc_access_templates
+#: model:nc.access.pack.template,description:nc_access_templates.tmpl_intern
+msgid "Light-touch profile: hides Settings, hides chatter, disables dev mode, hides delete on every common model."
+msgstr "Profil léger : masque les paramètres, masque le fil de discussion, désactive le mode développeur, masque la suppression sur tous les modèles courants."
+
+#. module: nc_access_templates
+#: model:nc.access.pack.template.model.rule,note:nc_access_templates.tmpl_readonly_auditor_model_partner
+msgid "Force-readonly on Contacts"
+msgstr "Lecture seule forcée sur les Contacts"
+
+#. module: nc_access_templates
+#: model:nc.access.pack.template.menu.rule,note:nc_access_templates.tmpl_sales_junior_menu_admin
+msgid "Hide Settings app menu"
+msgstr "Masquer le menu de l'application Paramètres"
+
+#. module: nc_access_templates
+#: model:nc.access.pack.template.model.rule,note:nc_access_templates.tmpl_sales_junior_model_partner
+msgid "No destructive ops on Contacts"
+msgstr "Aucune opération destructive sur les Contacts"
+
+#. module: nc_access_templates
+#: model:nc.access.pack.template.model.rule,note:nc_access_templates.tmpl_intern_model_partner
+msgid "No destructive ops"
+msgstr "Aucune opération destructive"
+
+#. module: nc_access_templates
+#: model:nc.access.pack.template.model.rule,note:nc_access_templates.tmpl_view_only_model_partner
+msgid "Read-only Contacts"
+msgstr "Contacts en lecture seule"
+
+#. module: nc_access_templates
+#: model:nc.access.pack.template.model.rule,note:nc_access_templates.tmpl_no_export_model_partner
+msgid "No export on Contacts"
+msgstr "Pas d'export sur les Contacts"
+
+#. module: nc_access_templates
+#: model:nc.access.pack.template.model.rule,note:nc_access_templates.tmpl_no_export_model_user
+msgid "No export on Users"
+msgstr "Pas d'export sur les Utilisateurs"
+
+#. module: nc_access_templates
+#: model:nc.access.pack.template.menu.rule,note:nc_access_templates.tmpl_intern_menu_admin
+msgid "Interns must not see Settings"
+msgstr "Les stagiaires ne doivent pas voir les Paramètres"

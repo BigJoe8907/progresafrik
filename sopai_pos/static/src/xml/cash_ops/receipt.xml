@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates id="template" xml:space="preserve">
+
+    <t t-name="sopai_pos.CashOpReceipt">
+        <div class="pos-receipt">
+            <ReceiptHeader order="props.order"/>
+
+            <!-- Titre -->
+            <div class="text-center pt-2 pb-2"
+                 style="font-size: 135%; font-weight: bold; border-top: 1px solid #000; border-bottom: 1px solid #000;">
+                <t t-esc="props.title"/>
+            </div>
+
+            <!-- Infos opération -->
+            <div class="pt-2">
+                <div>Date : <span t-out="props.date"/></div>
+                <div>Caisse : <span t-out="props.order.config_id?.name"/></div>
+                <div>Session : <span t-out="props.order.session_id?.name"/></div>
+                <div>Caissier : <span t-out="props.order.user_id?.name"/></div>
+            </div>
+
+            <!-- Montant en évidence -->
+            <div class="text-center pt-3 pb-1"
+                 style="font-size: 165%; font-weight: bold;">
+                <span t-out="props.formattedAmount"/>
+            </div>
+
+            <!-- Motif en évidence -->
+            <div class="pt-2" style="font-size: 115%;">
+                <strong>Motif : </strong><span t-out="props.reason"/>
+            </div>
+
+            <!-- Billetage -->
+            <div class="pt-3" t-if="props.billetage and props.billetage.length">
+                <div style="font-weight: bold; border-bottom: 1px solid #000;">
+                    Billetage
+                </div>
+                <table style="width: 100%; border-collapse: collapse; font-size: 95%;">
+                    <tr>
+                        <th style="text-align: left;">Coupure</th>
+                        <th style="text-align: center;">Nombre</th>
+                        <th style="text-align: right;">Montant</th>
+                    </tr>
+                    <tr t-foreach="props.billetage" t-as="b" t-key="b.denom">
+                        <td style="text-align: left;" t-out="b.denom"/>
+                        <td style="text-align: center;" t-out="b.count"/>
+                        <td style="text-align: right;" t-out="b.amount"/>
+                    </tr>
+                    <tr style="border-top: 1px solid #000; font-weight: bold;">
+                        <td style="text-align: left;">TOTAL</td>
+                        <td/>
+                        <td style="text-align: right;" t-out="props.formattedAmount"/>
+                    </tr>
+                </table>
+            </div>
+
+            <!-- Petites coupures souhaitées (demande d'appro) -->
+            <div class="pt-3" t-if="props.wanted and props.wanted.length">
+                <div style="font-weight: bold; border-bottom: 1px solid #000;">
+                    Petites coupures souhaitées
+                </div>
+                <table style="width: 100%; border-collapse: collapse; font-size: 95%;">
+                    <tr>
+                        <th style="text-align: left;">Coupure</th>
+                        <th style="text-align: center;">Nombre</th>
+                        <th style="text-align: right;">Montant</th>
+                    </tr>
+                    <tr t-foreach="props.wanted" t-as="w" t-key="w.denom">
+                        <td style="text-align: left;" t-out="w.denom"/>
+                        <td style="text-align: center;" t-out="w.count"/>
+                        <td style="text-align: right;" t-out="w.amount"/>
+                    </tr>
+                </table>
+                <div class="pt-1" t-if="props.bonName">
+                    <strong>Bon de réapprovisionnement : </strong>
+                    <span t-out="props.bonName"/>
+                </div>
+            </div>
+
+            <!-- Signatures -->
+            <div class="d-flex gap-2 pt-4">
+                <div class="w-50">
+                    <div>Le caissier :</div>
+                    <div t-out="props.order.user_id?.name"/>
+                    <div style="height: 45px; border-bottom: 1px dotted #000;"/>
+                </div>
+                <div class="w-50">
+                    <div>Le bénéficiaire (nom) :</div>
+                    <div style="border-bottom: 1px dotted #000; min-height: 18px;"/>
+                    <div class="pt-2">Signature :</div>
+                    <div style="height: 38px;"/>
+                </div>
+            </div>
+
+            <!-- Pied / mention -->
+            <div class="text-center pt-3"
+                 style="font-size: 72%; border-top: 1px dashed #000; margin-top: 8px;">
+                Document interne — justificatif de mouvement de caisse,
+                à conserver.
+            </div>
+        </div>
+    </t>
+
+</templates>

@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="location_invendus_don" model="stock.location">
+        <field name="name">Invendus - Dons</field>
+        <field name="usage">inventory</field>
+    </record>
+
+    <record id="location_invendus_transfo" model="stock.location">
+        <field name="name">Invendus - Transformation (atelier)</field>
+        <field name="usage">production</field>
+    </record>
+
+    <record id="location_invendus_destroy" model="stock.location">
+        <field name="name">Invendus - Destruction</field>
+        <field name="usage">inventory</field>
+    </record>
+
+    <record id="location_invendus_ecart" model="stock.location">
+        <field name="name">Invendus - Écart d'inventaire</field>
+        <field name="usage">inventory</field>
+    </record>
+</odoo>

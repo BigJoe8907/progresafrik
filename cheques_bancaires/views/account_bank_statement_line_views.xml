@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- La colonne cheque dans l'ecran de rapprochement, la ou le comptable
+         travaille reellement. -->
+    <record id="view_bank_statement_line_tree_cheque" model="ir.ui.view">
+        <field name="name">account.bank.statement.line.list.cheque</field>
+        <field name="model">account.bank.statement.line</field>
+        <field name="inherit_id"
+               ref="account_accountant.view_bank_statement_line_tree_bank_rec_widget"/>
+        <field name="arch" type="xml">
+            <field name="ref" position="after">
+                <field name="numero_cheque" optional="show"
+                       readonly="is_reconciled and amount != 0"/>
+                <field name="cheque_id" optional="hide" readonly="1"/>
+            </field>
+        </field>
+    </record>
+
+    <!-- Fenetre « Nouvelle transaction » du rapprochement : c'est la que la
+         saisie manuelle se fait, la liste ci-dessus ne sert qu'a la lecture
+         et a la correction. -->
+    <record id="view_bank_statement_line_form_cheque" model="ir.ui.view">
+        <field name="name">account.bank.statement.line.form.cheque</field>
+        <field name="model">account.bank.statement.line</field>
+        <field name="inherit_id"
+               ref="account_accountant.view_bank_statement_line_form_bank_rec_widget"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='partner_id']" position="after">
+                <field name="numero_cheque"
+                       readonly="is_reconciled and amount != 0"/>
+                <field name="cheque_id" readonly="1"
+                       invisible="not cheque_id"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Onglet « Lignes » d'un releve saisi a la main. -->
+    <record id="view_bank_statement_form_cheque" model="ir.ui.view">
+        <field name="name">account.bank.statement.form.cheque</field>
+        <field name="model">account.bank.statement</field>
+        <field name="inherit_id"
+               ref="account_accountant.view_bank_statement_form_bank_rec_widget"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='line_ids']//field[@name='amount']"
+                   position="before">
+                <field name="numero_cheque" optional="show"/>
+                <field name="cheque_id" optional="hide" readonly="1"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Espace de travail dedie : les lignes qui portent un numero de cheque
+         et qui restent ouvertes. -->
+    <record id="view_statement_line_cheque_list" model="ir.ui.view">
+        <field name="name">account.bank.statement.line.cheque.list</field>
+        <field name="model">account.bank.statement.line</field>
+        <field name="arch" type="xml">
+            <list string="Cheques a rapprocher" create="false" editable="bottom">
+                <header>
+                    <button name="action_rapprocher_cheques_lot" type="object"
+                            string="Rapprocher les cheques"
+                            class="btn-primary"/>
+                </header>
+                <field name="is_reconciled" column_invisible="1"/>
+                <field name="currency_id" column_invisible="1"/>
+                <field name="date"/>
+                <field name="journal_id"/>
+                <field name="payment_ref"/>
+                <field name="numero_cheque"/>
+                <field name="cheque_id" readonly="1"/>
+                <field name="partner_id"/>
+                <field name="amount" sum="Total"/>
+                <button name="action_rapprocher_cheque" type="object"
+                        string="Rapprocher" icon="fa-link"
+                        invisible="is_reconciled"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_statement_line_cheque_search" model="ir.ui.view">
+        <field name="name">account.bank.statement.line.cheque.search</field>
+        <field name="model">account.bank.statement.line</field>
+        <field name="arch" type="xml">
+            <search string="Lignes de releve">
+                <field name="numero_cheque"/>
+                <field name="payment_ref"/>
+                <field name="partner_id"/>
+                <field name="journal_id"/>
+                <filter name="non_rapprochees" string="Non rapprochees"
+                        domain="[('is_reconciled', '=', False)]"/>
+                <filter name="sans_cheque" string="Cheque non identifie"
+                        domain="[('cheque_id', '=', False)]"/>
+                <separator/>
+                <filter name="par_journal" string="Journal" domain="[]"
+                        context="{'group_by': 'journal_id'}"/>
+                <filter name="par_date" string="Date" domain="[]"
+                        context="{'group_by': 'date'}"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_statement_line_cheque" model="ir.actions.act_window">
+        <field name="name">Cheques a rapprocher</field>
+        <field name="res_model">account.bank.statement.line</field>
+        <field name="view_mode">list</field>
+        <field name="domain">[('numero_cheque', '!=', False)]</field>
+        <field name="context">{'search_default_non_rapprochees': 1}</field>
+        <field name="search_view_id" ref="view_statement_line_cheque_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Rien a rapprocher</p>
+            <p>
+                Cet ecran liste les lignes de releve qui portent un numero de
+                cheque et qui restent ouvertes. Le rapprochement automatique
+                ne lettre que les montants qui correspondent exactement : ce
+                qui reste ici demande un arbitrage.
+            </p>
+        </field>
+    </record>
+
+    <record id="action_statement_line_cheque_list_view" model="ir.actions.act_window.view">
+        <field name="sequence">1</field>
+        <field name="view_mode">list</field>
+        <field name="view_id" ref="view_statement_line_cheque_list"/>
+        <field name="act_window_id" ref="action_statement_line_cheque"/>
+    </record>
+
+</odoo>

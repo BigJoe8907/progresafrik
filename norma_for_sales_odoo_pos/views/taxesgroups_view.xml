@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- GROUPES DE TAXES DU MODULE VENTE -->
+
+    <record model="account.tax.group" id="l10n_syscohada.tax_group_18">
+        <field name="sequence">5</field>
+    </record>
+
+    <record model="account.tax.group" id="tva_re_group_tax">
+        <field name="name">TVA Régime d'Exception</field>
+        <field name="sequence">0</field>
+    </record>
+
+    <record model="account.tax.group" id="vexp_re_group_tax">
+        <field name="name">Taxable</field>
+        <field name="sequence">3</field>
+    </record>
+
+    <record model="account.tax.group" id="aib1_group_tax">
+        <field name="name">AIB 1%</field>
+        <field name="sequence">11</field>
+    </record>
+
+    <record model="account.tax.group" id="aib3_group_tax">
+        <field name="name">AIB 3%</field>
+        <field name="sequence">13</field>
+    </record>
+
+    <record model="account.tax.group" id="aib5_group_tax">
+        <field name="name">AIB 5%</field>
+        <field name="sequence">15</field>
+    </record>
+
+  <!-- FIN GROUPES DE TAXES DU MODULE VENTE -->
+
+</odoo>

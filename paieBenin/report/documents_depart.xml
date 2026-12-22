@@ -1,0 +1,370 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+<!-- ATTENTION INTÉGRATEUR : ces deux documents sont rendus par wkhtmltopdf
+     (WebKit ancien). Pas de flexbox, pas de CSS grid, pas de variables CSS :
+     la mise en page est en tableaux, volontairement, comme le bulletin.
+
+     L'HABILLAGE EST CELUI DU BULLETIN, et non une mise en page propre. Ces
+     deux états se présentaient en styles en ligne, sans logo, sans adresse
+     complète, sans pied de page et sans référence, pendant que le bulletin
+     du même dossier portait tout cela. Ils appellent désormais
+     `bj_doc_styles`, `bj_doc_entete` et `bj_doc_pied` — définis dans
+     payslip_template.xml — et posent donc id="bjsheet" sur leur page, sans
+     quoi la feuille de style, portée par cet identifiant, ne s'applique
+     pas. Une modification de l'habillage se répercute d'elle-même sur les
+     trois. -->
+
+<!-- ================================================================
+     CERTIFICAT DE TRAVAIL
+
+     Le Code du travail en fixe le contenu et le limite : identité, dates
+     d'entrée et de sortie, nature et dates des emplois successivement
+     occupés, catégorie professionnelle. Toute appréciation sur la manière
+     de servir est interdite — c'est pourquoi ce modèle ne comporte ni motif
+     de départ, ni salaire, ni zone de commentaire, et qu'il ne faut pas lui
+     en ajouter.
+     ================================================================ -->
+<template id="report_certificat_travail_bj">
+  <t t-call="web.html_container">
+    <t t-foreach="docs" t-as="e">
+      <t t-call="web.basic_layout">
+        <t t-set="d" t-value="e._bj_certificat_data()"/>
+        <t t-set="c" t-value="e.company_id"/>
+
+        <t t-call="paieBenin.bj_doc_styles"/>
+
+        <div class="page bj" id="bjsheet">
+
+          <t t-call="paieBenin.bj_doc_entete">
+            <t t-set="titre" t-value="'Certificat de travail'"/>
+            <tr>
+              <td class="lab">Certificat n°</td>
+              <td t-out="d['reference']"/>
+            </tr>
+            <tr t-if="d['matricule']">
+              <td class="lab">Matricule</td>
+              <td t-out="d['matricule']"/>
+            </tr>
+          </t>
+
+          <!-- L'ADRESSE DU SALARIÉ. Un certificat se produit à des tiers —
+               employeur suivant, administration, banque — et doit désigner
+               son titulaire sans ambiguïté. Jamais l'adresse
+               professionnelle en repli : ce serait celle du siège. -->
+          <table class="rule" style="margin-top:9px; padding-top:7px">
+            <tr>
+              <td style="width:55%; padding-top:7px">
+                <div class="lab">Salarié</div>
+                <div class="who">
+                  <span t-if="d['civilite']" t-out="d['civilite']"/>
+                  <span t-out="e.name"/>
+                </div>
+                <div t-foreach="d['adresse']" t-as="ligne" t-out="ligne"/>
+                <div t-if="e.bj_ifu" style="margin-top:3px">
+                  <span class="lab">N° IFU</span> <span t-out="e.bj_ifu"/>
+                </div>
+                <div t-if="e.ssnid">
+                  <span class="lab">N° CNSS</span> <span t-out="e.ssnid"/>
+                </div>
+              </td>
+              <td style="width:45%; padding-top:7px">
+                <table class="ident">
+                  <tr t-if="d['entree']"><td class="lab">Entré le</td>
+                      <td t-out="d['entree'].strftime('%d/%m/%Y')"/></tr>
+                  <tr t-if="d['sortie']"><td class="lab">Sorti le</td>
+                      <td t-out="d['sortie'].strftime('%d/%m/%Y')"/></tr>
+                  <!-- Catégorie professionnelle au sens de la convention
+                       collective, reprise de la classification du salarié.
+                       Aucun objet de paie ne sert de repli ici. -->
+                  <tr t-if="d['categorie']"><td class="lab">Catégorie</td>
+                      <td t-out="d['categorie']"/></tr>
+                </table>
+              </td>
+            </tr>
+          </table>
+
+          <!-- L'espace avant la virgule venait du saut de ligne entre la
+               date et la mention de catégorie : QWeb le rendait tel quel et
+               le certificat portait « au 31/10/2026 , en catégorie ». Les
+               balises se referment maintenant sans blanc intercalaire. -->
+          <p style="line-height:1.7; text-align:justify;">
+            Je soussigné, représentant légal de la société
+            <b t-out="c.name"/>, certifie que
+            <span t-if="d['civilite']" t-out="d['civilite']"/>
+            <b t-out="e.name"/>
+            a été employé<span t-if="d['feminin']">e</span>
+            dans notre entreprise<t t-if="d['entree']"> du <b
+              t-out="d['entree'].strftime('%d/%m/%Y')"/></t><t
+              t-if="d['sortie']"> au <b
+              t-out="d['sortie'].strftime('%d/%m/%Y')"/></t><t
+              t-if="not d['sortie']"> et y est toujours employé à ce
+              jour</t><t t-if="d['categorie']">, en catégorie
+              professionnelle <b t-out="d['categorie']"/></t>.
+          </p>
+
+          <p t-if="d['emplois']" style="margin-top:16pt;">
+            Emplois successivement occupés :
+          </p>
+          <table t-if="d['emplois']" class="grid" style="margin-top:6pt;">
+            <thead>
+              <tr>
+                <th style="text-align:left; width:50%">Emploi occupé</th>
+                <th style="text-align:center; width:25%">Du</th>
+                <th style="text-align:center; width:25%">Au</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr t-foreach="d['emplois']" t-as="emploi">
+                <td t-out="emploi['poste']"/>
+                <td class="num" t-out="emploi['debut'] and emploi['debut'].strftime('%d/%m/%Y') or ''"/>
+                <td class="num" t-out="emploi['fin'] and emploi['fin'].strftime('%d/%m/%Y') or ''"/>
+              </tr>
+            </tbody>
+          </table>
+
+          <p style="margin-top:22pt; line-height:1.7; text-align:justify;">
+            L'intéressé<span t-if="d['feminin']">e</span> est
+            libre de tout engagement vis-à-vis de notre entreprise.
+          </p>
+          <p style="line-height:1.7;">
+            Le présent certificat est délivré pour servir et valoir ce que de droit.
+          </p>
+
+          <table style="margin-top:30pt;">
+            <tr>
+              <td style="width:55%;"/>
+              <td style="text-align:center;">
+                <div>Fait à <span t-out="c.city or '.........................'"/>,
+                  le <span t-out="context_timestamp(datetime.datetime.now()).strftime('%d/%m/%Y')"/></div>
+                <div style="margin-top:6pt;">Pour la société,</div>
+                <div class="signspace"/>
+                <div class="hair lab" style="padding-top:4px">Signature et cachet</div>
+              </td>
+            </tr>
+          </table>
+
+          <t t-call="paieBenin.bj_doc_pied">
+            <t t-set="mention" t-value="'Certificat établi conformément au Code du travail de la République du Bénin, qui en fixe limitativement le contenu : il ne porte aucune appréciation sur la manière de servir, ni le motif de la rupture.'"/>
+            <t t-set="reference" t-value="d['reference']"/>
+          </t>
+
+        </div>
+      </t>
+    </t>
+  </t>
+</template>
+
+<record id="action_report_certificat_travail_bj" model="ir.actions.report">
+  <field name="name">Certificat de travail</field>
+  <field name="model">hr.employee</field>
+  <field name="report_type">qweb-pdf</field>
+  <field name="report_name">paieBenin.report_certificat_travail_bj</field>
+  <field name="report_file">paieBenin.report_certificat_travail_bj</field>
+  <field name="paperformat_id" ref="paperformat_bulletin_bj"/>
+  <field name="print_report_name">
+    'Certificat de travail - %s' % (object.name)
+  </field>
+  <field name="binding_model_id" ref="hr.model_hr_employee"/>
+  <field name="binding_type">report</field>
+</record>
+
+<!-- ================================================================
+     REÇU POUR SOLDE DE TOUT COMPTE
+
+     Deux exemplaires destinés à la signature, sur deux pages. Les montants
+     sont relus des lignes du bulletin et jamais recalculés : c'est la seule
+     façon de garantir qu'ils concordent au franc.
+
+     Un reçu ne constate pas un paiement qui n'a pas eu lieu : tant que le
+     bulletin n'est pas marqué payé, le document laisse la date de règlement
+     en blanc au lieu d'affirmer qu'il a été réglé.
+
+     TROIS DATES, ET NON UNE. La période rémunérée, la date effective du
+     paiement et la date de signature répondent à trois questions
+     différentes. Le reçu reprenait la fin de période comme date de
+     règlement : la fin du contrat se présentait donc comme le jour du
+     paiement. Or c'est la signature qui vaut quittance et fait courir le
+     délai de contestation : elle ne peut pas être préremplie.
+     ================================================================ -->
+<template id="report_recu_solde_bj">
+  <t t-call="web.html_container">
+    <t t-foreach="docs" t-as="o">
+      <t t-set="r" t-value="o._bj_recu_data()"/>
+      <t t-set="c" t-value="o.company_id"/>
+      <t t-set="emp" t-value="o.employee_id"/>
+      <t t-foreach="[('employeur', 'Exemplaire destiné à l\'employeur'), ('salarie', 'Exemplaire destiné au salarié')]" t-as="exemplaire">
+        <t t-call="web.basic_layout">
+
+          <t t-call="paieBenin.bj_doc_styles"/>
+
+          <div class="page bj" id="bjsheet">
+
+            <t t-call="paieBenin.bj_doc_entete">
+              <t t-set="titre" t-value="'Reçu pour solde de tout compte'"/>
+              <tr>
+                <td class="lab">Reçu n°</td>
+                <td t-out="r['reference']"/>
+              </tr>
+              <tr>
+                <td class="lab">Exemplaire</td>
+                <td t-out="exemplaire[0] == 'employeur' and 'Employeur' or 'Salarié'"/>
+              </tr>
+            </t>
+
+            <div t-if="r['provisoire']"
+                 style="border:0.5pt solid #1c1c1c; background:#f5f5f5;
+                        padding:6px; margin-top:9px;">
+              <b>Document provisoire.</b> Le bulletin de paie correspondant n'est
+              pas encore validé : ces montants peuvent changer. À ne pas faire
+              signer en l'état.
+            </div>
+
+            <div t-if="r['ecart']"
+                 style="border:1pt solid #1c1c1c; padding:6px; margin-top:9px;">
+              <b>Écart détecté.</b> Le détail des sommes ne retombe pas sur le net
+              du bulletin. Ce reçu ne doit pas être signé avant vérification.
+            </div>
+
+            <table class="rule" style="margin-top:9px; padding-top:7px">
+              <tr>
+                <td style="width:55%; padding-top:7px">
+                  <div class="lab">Salarié</div>
+                  <div class="who" t-out="emp.name"/>
+                  <div t-foreach="emp._bj_adresse_privee()" t-as="ligne" t-out="ligne"/>
+                  <div t-if="emp.bj_ifu" style="margin-top:3px">
+                    <span class="lab">N° IFU</span> <span t-out="emp.bj_ifu"/>
+                  </div>
+                  <div t-if="emp.ssnid">
+                    <span class="lab">N° CNSS</span> <span t-out="emp.ssnid"/>
+                  </div>
+                </td>
+                <td style="width:45%; padding-top:7px">
+                  <table class="ident">
+                    <tr><td class="lab">Période rémunérée</td>
+                        <td>du <span t-out="r['periode_du'].strftime('%d/%m/%Y')"/>
+                            au <span t-out="r['periode_au'].strftime('%d/%m/%Y')"/></td></tr>
+                    <tr t-if="o.bj_solde_date_fin"><td class="lab">Fin de contrat</td>
+                        <td t-out="o.bj_solde_date_fin.strftime('%d/%m/%Y')"/></tr>
+                    <tr><td class="lab">Bulletin n°</td>
+                        <td t-out="o._bj_reference()"/></tr>
+                  </table>
+                </td>
+              </tr>
+            </table>
+
+            <table class="grid" style="margin-top:12px">
+              <thead>
+                <tr>
+                  <th style="text-align:left">Désignation</th>
+                  <th style="text-align:right; width:22%">Montant</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr t-foreach="r['gains']" t-as="g">
+                  <td class="lib" t-out="g['libelle']"/>
+                  <td class="num" t-out="o._bj_fmt(g['montant'])"/>
+                </tr>
+                <tr class="sum">
+                  <td class="lib">Total des sommes dues</td>
+                  <td class="num" t-out="o._bj_fmt(r['total_gains'])"/>
+                </tr>
+                <tr t-foreach="r['retenues']" t-as="dd">
+                  <td class="lib"><span t-out="dd['libelle']"/> (retenue)</td>
+                  <td class="num">&#8722; <span t-out="o._bj_fmt(dd['montant'])"/></td>
+                </tr>
+                <tr class="sum">
+                  <td class="lib">Total des retenues</td>
+                  <td class="num" t-out="o._bj_fmt(r['total_retenues'])"/>
+                </tr>
+                <tr class="key">
+                  <td class="lib">NET PERÇU</td>
+                  <td class="num" t-out="o._bj_fmt(r['net'])"/>
+                </tr>
+              </tbody>
+            </table>
+
+            <p style="margin-top:14px; line-height:1.7; text-align:justify;">
+              Je soussigné<span t-if="emp.bj_civility in ('mme', 'mlle')">e</span>
+              <b t-out="emp.name"/>, reconnais avoir reçu de la société
+              <b t-out="c.name"/> la somme nette de
+              <b t-out="o._bj_fmt(r['net'])"/>
+              <span t-out="c.currency_id.name"/>, détaillée ci-dessus, pour
+              solde de tout compte au titre de l'exécution et de la cessation
+              de mon contrat de travail.
+            </p>
+
+            <!-- Les trois dates, chacune à sa place. Celle de signature se
+                 complète à la main : elle vaut quittance, et personne ne
+                 peut la préremplir à la place du signataire. -->
+            <table class="ident" style="margin-top:10px">
+              <tr>
+                <td class="lab" style="width:34%">Période rémunérée</td>
+                <td>du <span t-out="r['periode_du'].strftime('%d/%m/%Y')"/>
+                    au <span t-out="r['periode_au'].strftime('%d/%m/%Y')"/></td>
+              </tr>
+              <tr>
+                <td class="lab">Date effective du paiement</td>
+                <td>
+                  <t t-if="r['date_reglement']">
+                    <span t-out="r['date_reglement'].strftime('%d/%m/%Y')"/>
+                    <t t-if="r['mode_reglement']">, par <span
+                        t-out="r['mode_reglement']"/></t>
+                    <t t-else=""> <span class="fine">(mode de règlement à
+                        préciser sur le bulletin)</span></t>
+                  </t>
+                  <t t-else="">.................................
+                    <span class="fine">(à compléter lors du paiement)</span>
+                  </t>
+                </td>
+              </tr>
+              <tr>
+                <td class="lab">Date de signature du reçu</td>
+                <td>.................................
+                  <span class="fine">(à compléter par le salarié)</span></td>
+              </tr>
+            </table>
+
+            <table style="margin-top:24px">
+              <tr>
+                <td style="width:48%; text-align:center;">
+                  <div>Pour la société,</div>
+                  <div class="signspace"/>
+                  <div class="hair lab" style="padding-top:4px">Signature et cachet</div>
+                </td>
+                <td style="width:4%;"/>
+                <td style="width:48%; text-align:center;">
+                  <div>Le salarié, <span class="fine">(lu et approuvé)</span></div>
+                  <div class="signspace"/>
+                  <div class="hair lab" style="padding-top:4px">Signature</div>
+                </td>
+              </tr>
+            </table>
+
+            <t t-call="paieBenin.bj_doc_pied">
+              <t t-set="mention" t-value="'Reçu établi conformément au Code du travail de la République du Bénin. La signature du salarié vaut quittance des sommes détaillées ci-dessus, et d\'elles seules.'"/>
+              <t t-set="reference" t-value="r['reference']"/>
+            </t>
+
+          </div>
+        </t>
+      </t>
+    </t>
+  </t>
+</template>
+
+<record id="action_report_recu_solde_bj" model="ir.actions.report">
+  <field name="name">Reçu pour solde de tout compte</field>
+  <field name="model">hr.payslip</field>
+  <field name="report_type">qweb-pdf</field>
+  <field name="report_name">paieBenin.report_recu_solde_bj</field>
+  <field name="report_file">paieBenin.report_recu_solde_bj</field>
+  <field name="paperformat_id" ref="paperformat_bulletin_bj"/>
+  <field name="print_report_name">
+    'Recu solde de tout compte - %s' % (object.employee_id.name)
+  </field>
+  <field name="binding_model_id" ref="hr_payroll.model_hr_payslip"/>
+  <field name="binding_type">report</field>
+</record>
+
+</odoo>

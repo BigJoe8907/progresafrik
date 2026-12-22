@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="purchase_alert_view_form" model="ir.ui.view">
+        <field name="name">purchase.alert.form</field>
+        <field name="model">purchase.alert</field>
+        <field name="arch" type="xml">
+            <form string="Alerte Achats">
+                <header>
+                    <button name="action_acknowledge" type="object"
+                            string="Prendre en compte" class="btn-primary"
+                            invisible="state != 'new'"/>
+                    <button name="action_resolve" type="object"
+                            string="Marquer comme resolue" class="btn-primary"
+                            invisible="state not in ('new', 'acknowledged')"/>
+                    <button name="action_dismiss" type="object"
+                            string="Ecarter (faux positif)"
+                            invisible="state not in ('new', 'acknowledged')"/>
+                    <button name="action_reset_new" type="object" string="Reouvrir"
+                            invisible="state not in ('resolved', 'dismissed')"/>
+                    <field name="state" widget="statusbar"
+                           statusbar_visible="new,acknowledged,resolved"/>
+                </header>
+                <sheet>
+                    <widget name="web_ribbon" title="Critique"
+                            bg_color="text-bg-danger"
+                            invisible="severity != 'critical'"/>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name" readonly="1"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="alert_type" readonly="1"/>
+                            <field name="severity"/>
+                            <field name="detected_date" readonly="1"/>
+                            <field name="responsible_id"/>
+                        </group>
+                        <group>
+                            <field name="purchase_order_id" readonly="1"/>
+                            <field name="picking_id" readonly="1"/>
+                            <field name="product_id" readonly="1"/>
+                            <field name="partner_id" readonly="1"/>
+                            <field name="stock_request_id" readonly="1"/>
+                            <field name="payment_id" readonly="1"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+                    <group string="Description">
+                        <field name="description" nolabel="1" readonly="1"/>
+                    </group>
+                    <group string="Resolution"
+                           invisible="state not in ('acknowledged', 'resolved', 'dismissed')">
+                        <field name="resolution_note"
+                               readonly="state in ('resolved', 'dismissed')"
+                               placeholder="Decrivez les actions entreprises..."/>
+                        <field name="resolved_by_id"
+                               invisible="state not in ('resolved', 'dismissed')"/>
+                        <field name="resolved_date"
+                               invisible="state not in ('resolved', 'dismissed')"/>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="purchase_alert_view_list" model="ir.ui.view">
+        <field name="name">purchase.alert.list</field>
+        <field name="model">purchase.alert</field>
+        <field name="arch" type="xml">
+            <list string="Alertes Achats"
+                  decoration-danger="severity == 'critical'"
+                  decoration-warning="severity == 'warning' and state in ('new', 'acknowledged')"
+                  decoration-muted="state in ('resolved', 'dismissed')">
+                <field name="name"/>
+                <field name="detected_date"/>
+                <field name="alert_type"/>
+                <field name="severity" widget="badge"
+                       decoration-info="severity == 'info'"
+                       decoration-warning="severity == 'warning'"
+                       decoration-danger="severity == 'critical'"/>
+                <field name="product_id" optional="show"/>
+                <field name="partner_id" optional="show"/>
+                <field name="purchase_order_id" optional="hide"/>
+                <field name="picking_id" optional="hide"/>
+                <field name="responsible_id" optional="hide"/>
+                <field name="state" widget="badge"
+                       decoration-info="state == 'new'"
+                       decoration-success="state == 'resolved'"
+                       decoration-muted="state == 'dismissed'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="purchase_alert_view_search" model="ir.ui.view">
+        <field name="name">purchase.alert.search</field>
+        <field name="model">purchase.alert</field>
+        <field name="arch" type="xml">
+            <search string="Alertes Achats">
+                <field name="name"/>
+                <field name="product_id"/>
+                <field name="partner_id"/>
+                <field name="purchase_order_id"/>
+                <separator/>
+                <filter name="state_new" string="Nouvelles" domain="[('state', '=', 'new')]"/>
+                <filter name="state_acknowledged" string="Prises en compte"
+                        domain="[('state', '=', 'acknowledged')]"/>
+                <filter name="state_open" string="A traiter"
+                        domain="[('state', 'in', ('new', 'acknowledged'))]"/>
+                <filter name="state_resolved" string="Resolues"
+                        domain="[('state', '=', 'resolved')]"/>
+                <separator/>
+                <filter name="sev_critical" string="Critiques"
+                        domain="[('severity', '=', 'critical')]"/>
+                <filter name="sev_warning" string="Attention"
+                        domain="[('severity', '=', 'warning')]"/>
+                <group name="group_by">
+                    <filter name="group_type" string="Type"
+                            context="{'group_by': 'alert_type'}"/>
+                    <filter name="group_severity" string="Severite"
+                            context="{'group_by': 'severity'}"/>
+                    <filter name="group_state" string="Etat"
+                            context="{'group_by': 'state'}"/>
+                    <filter name="group_partner" string="Fournisseur"
+                            context="{'group_by': 'partner_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+</odoo>

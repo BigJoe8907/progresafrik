@@ -1,0 +1,5 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_releve_import_ia_user,releve.import.ia comptable,model_releve_import_ia,account.group_account_user,1,1,1,0
+access_releve_import_ia_manager,releve.import.ia responsable,model_releve_import_ia,account.group_account_manager,1,1,1,1
+access_releve_import_ia_line_user,releve.import.ia.line comptable,model_releve_import_ia_line,account.group_account_user,1,1,1,1
+access_releve_import_ia_line_manager,releve.import.ia.line responsable,model_releve_import_ia_line,account.group_account_manager,1,1,1,1

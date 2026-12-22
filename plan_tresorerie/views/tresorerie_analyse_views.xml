@@ -1,0 +1,276 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- ===================== Ecarts prevu / reel ===================== -->
+    <record id="tresorerie_ecart_view_list" model="ir.ui.view">
+        <field name="name">tresorerie.ecart.list</field>
+        <field name="model">tresorerie.ecart</field>
+        <field name="arch" type="xml">
+            <list string="Ecarts prevu / reel" create="0" decoration-warning="nb_a_commenter">
+                <field name="name"/>
+                <field name="type_periode" widget="badge" decoration-info="type_periode == 'mois'"/>
+                <field name="plan_fige_id" optional="hide"/>
+                <field name="total_prevu"/>
+                <field name="total_reel"/>
+                <field name="solde_prevu" optional="show"/>
+                <field name="solde_reel" optional="show"/>
+                <field name="ecart_solde"/>
+                <field name="nb_significatifs"/>
+                <field name="nb_a_commenter"/>
+                <field name="nb_imprevus"/>
+                <field name="montant_imprevus" optional="show"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+                <field name="currency_id" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="tresorerie_ecart_view_search" model="ir.ui.view">
+        <field name="name">tresorerie.ecart.search</field>
+        <field name="model">tresorerie.ecart</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <filter name="semaines" string="Semaines" domain="[('type_periode', '=', 'semaine')]"/>
+                <filter name="mois" string="Mois" domain="[('type_periode', '=', 'mois')]"/>
+                <separator/>
+                <filter name="a_commenter" string="A commenter" domain="[('nb_a_commenter', '&gt;', 0)]"/>
+                <filter name="imprevus" string="Avec depenses sans prevision" domain="[('nb_imprevus', '&gt;', 0)]"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="tresorerie_ecart_view_form" model="ir.ui.view">
+        <field name="name">tresorerie.ecart.form</field>
+        <field name="model">tresorerie.ecart</field>
+        <field name="arch" type="xml">
+            <form string="Analyse des ecarts" create="0" delete="0">
+                <header>
+                    <button name="action_recalculer" type="object" string="Recalculer"
+                            groups="plan_tresorerie.group_tresorerie_raf"/>
+                </header>
+                <sheet>
+                    <div class="oe_title"><h1><field name="name"/></h1></div>
+                    <group>
+                        <group string="Soldes en fin de periode">
+                            <field name="solde_prevu"/>
+                            <field name="solde_reel"/>
+                            <field name="ecart_solde"/>
+                        </group>
+                        <group string="Analyse">
+                            <field name="type_periode"/>
+                            <field name="plan_fige_id"/>
+                            <field name="date_calcul"/>
+                            <field name="nb_significatifs"/>
+                            <field name="nb_a_commenter"/>
+                            <field name="nb_imprevus"/>
+                            <field name="montant_imprevus"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                            <field name="currency_id" invisible="1"/>
+                        </group>
+                    </group>
+                    <notebook>
+                    <page string="Par rubrique" name="rubriques">
+                    <field name="ligne_ids">
+                        <list editable="bottom" create="0" delete="0"
+                              decoration-warning="significatif and not commentaire"
+                              decoration-muted="not significatif">
+                            <field name="rubrique_id" readonly="1"/>
+                            <field name="prevu" sum="Total"/>
+                            <field name="reel" sum="Total"/>
+                            <field name="ecart" sum="Total"/>
+                            <field name="ecart_pct"/>
+                            <field name="significatif" widget="boolean"/>
+                            <field name="commentaire"/>
+                            <field name="currency_id" column_invisible="1"/>
+                        </list>
+                    </field>
+                    </page>
+                    <page string="Depenses sans prevision" name="imprevus">
+                    <field name="imprevu_ids">
+                        <list editable="bottom" create="0" delete="0"
+                              decoration-danger="type == 'imprevu' and not commentaire"
+                              decoration-warning="type == 'depassement' and not commentaire">
+                            <field name="type"/>
+                            <field name="date"/>
+                            <field name="partner_id"/>
+                            <field name="rubrique_id" optional="show"/>
+                            <field name="libelle"/>
+                            <field name="montant" sum="Total"/>
+                            <field name="prevu"/>
+                            <field name="depassement_pct" optional="show"/>
+                            <field name="commentaire"/>
+                            <button name="action_ouvrir_piece" type="object" icon="fa-external-link" title="Ouvrir la piece"/>
+                            <field name="currency_id" column_invisible="1"/>
+                        </list>
+                    </field>
+                    <p class="text-muted">
+                        Paiements de la periode absents de la version de reference, un par un, puis tiers payes au-dela de ce qui
+                        etait prevu. Un paiement sous le montant minimum des parametres n'est pas liste ; un virement entre comptes
+                        n'est pas une depense.
+                    </p>
+                    </page>
+                    </notebook>
+                    <group string="Commentaire general">
+                        <field name="commentaire" nolabel="1" colspan="2"
+                               placeholder="Ce que la periode apprend sur la prevision."/>
+                    </group>
+                    <div class="text-muted">
+                        Prevu : flux de la periode dans la version figee de reference (celle de son premier lundi). Reel :
+                        mouvements comptabilises sur les comptes de tresorerie pendant la periode. Un mois va de son premier
+                        lundi au dimanche qui precede le premier lundi du mois suivant. Un ecart est
+                        significatif quand il depasse a la fois le pourcentage et le montant des parametres.
+                    </div>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_tresorerie_ecart" model="ir.actions.act_window">
+        <field name="name">Ecarts prevu / reel</field>
+        <field name="res_model">tresorerie.ecart</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Aucune analyse</p>
+            <p>Chaque lundi, la semaine ecoulee est comparee a la version figee du lundi precedent ; le premier
+               lundi du mois, le mois ecoule est compare a la version de son premier lundi.
+               Pour une autre semaine : ouvrir une version figee (Historique) et cliquer « Analyser les ecarts ».</p>
+        </field>
+    </record>
+
+    <!-- ===================== Scenarios ===================== -->
+    <record id="tresorerie_scenario_view_list" model="ir.ui.view">
+        <field name="name">tresorerie.scenario.list</field>
+        <field name="model">tresorerie.scenario</field>
+        <field name="arch" type="xml">
+            <list string="Scenarios">
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="tension_date"/>
+                <field name="plan_tension_date" optional="show"/>
+                <field name="point_bas"/>
+                <field name="solde_fin"/>
+                <field name="ecart_solde_fin"/>
+                <field name="jours_negatifs" optional="show"/>
+                <field name="date_calcul" optional="hide"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+                <field name="currency_id" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="tresorerie_scenario_view_form" model="ir.ui.view">
+        <field name="name">tresorerie.scenario.form</field>
+        <field name="model">tresorerie.scenario</field>
+        <field name="arch" type="xml">
+            <form string="Scenario">
+                <header>
+                    <button name="action_calculer" type="object" string="Calculer" class="btn-primary"
+                            groups="plan_tresorerie.group_tresorerie_raf"/>
+                    <button name="action_exporter_xlsx" type="object" string="Excel" icon="fa-file-excel-o"
+                            invisible="not date_calcul or a_recalculer"/>
+                    <button name="action_imprimer" type="object" string="PDF" icon="fa-file-pdf-o"
+                            invisible="not date_calcul or a_recalculer"/>
+                    <field name="a_recalculer" invisible="1"/>
+                </header>
+                <sheet>
+                    <div class="alert alert-warning" role="alert" invisible="not date_calcul or not a_recalculer">
+                        Les hypotheses ont change depuis le dernier calcul : cliquer « Calculer » avant de lire ou d'exporter le resultat.
+                    </div>
+                    <div class="oe_title">
+                        <h1><field name="name" placeholder="ex. Ventes de janvier -20 %"/></h1>
+                    </div>
+                    <field name="description" placeholder="Contexte du scenario"/>
+                    <field name="ligne_ids">
+                        <list editable="bottom">
+                            <field name="sequence" widget="handle"/>
+                            <field name="type"/>
+                            <field name="rubrique_id"/>
+                            <field name="date_debut" invisible="type in ('ajout', 'exclusion')"/>
+                            <field name="date_fin" invisible="type in ('ajout', 'exclusion')"/>
+                            <field name="pourcentage" invisible="type != 'ajustement'"/>
+                            <field name="jours" invisible="type != 'decalage'"/>
+                            <field name="date" invisible="type != 'ajout'"/>
+                            <field name="sens" invisible="type != 'ajout'"/>
+                            <field name="montant" invisible="type != 'ajout'"/>
+                            <field name="libelle" invisible="type != 'ajout'"/>
+                            <field name="currency_id" column_invisible="1"/>
+                        </list>
+                    </field>
+                    <group string="Resultat" invisible="not date_calcul">
+                        <group string="Scenario">
+                            <field name="tension_date"/>
+                            <field name="point_bas"/>
+                            <field name="point_bas_au"/>
+                            <field name="solde_fin"/>
+                            <field name="jours_negatifs"/>
+                            <field name="semaines_alerte"/>
+                        </group>
+                        <group string="Plan courant">
+                            <field name="plan_tension_date"/>
+                            <field name="plan_solde_fin"/>
+                            <field name="ecart_solde_fin"/>
+                            <field name="date_calcul"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                            <field name="currency_id" invisible="1"/>
+                        </group>
+                    </group>
+                    <field name="resultat" invisible="not date_calcul"/>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_tresorerie_scenario" model="ir.actions.act_window">
+        <field name="name">Scenarios</field>
+        <field name="res_model">tresorerie.scenario</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Aucun scenario</p>
+            <p>« Et si... » : ventes en baisse, clients qui paient plus tard, depense supplementaire.
+               Le scenario se calcule sur le plan courant sans le modifier.</p>
+        </field>
+    </record>
+
+    <!-- ===================== Consolidation groupe ===================== -->
+    <record id="tresorerie_periode_view_pivot_groupe" model="ir.ui.view">
+        <field name="name">tresorerie.plan.periode.pivot.groupe</field>
+        <field name="model">tresorerie.plan.periode</field>
+        <field name="arch" type="xml">
+            <pivot string="Consolidation groupe" disable_linking="1">
+                <field name="date_debut" interval="day" type="row"/>
+                <field name="company_id" type="col"/>
+                <field name="solde_final" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="tresorerie_periode_view_graph_groupe" model="ir.ui.view">
+        <field name="name">tresorerie.plan.periode.graph.groupe</field>
+        <field name="model">tresorerie.plan.periode</field>
+        <field name="arch" type="xml">
+            <graph string="Consolidation groupe" type="line" stacked="0">
+                <field name="date_debut" interval="day"/>
+                <field name="company_id"/>
+                <field name="solde_final" type="measure"/>
+            </graph>
+        </field>
+    </record>
+
+    <record id="action_tresorerie_consolidation" model="ir.actions.act_window">
+        <field name="name">Consolidation groupe</field>
+        <field name="res_model">tresorerie.plan.periode</field>
+        <field name="view_mode">pivot,graph</field>
+        <field name="view_ids" eval="[Command.clear(),
+            Command.create({'view_mode': 'pivot', 'view_id': ref('tresorerie_periode_view_pivot_groupe')}),
+            Command.create({'view_mode': 'graph', 'view_id': ref('tresorerie_periode_view_graph_groupe')})]"/>
+        <field name="domain">[('plan_id.state', '=', 'courant'), ('type', '=', 'semaine')]</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Aucun plan calcule</p>
+            <p>Soldes de fin de semaine des plans courants des societes selectionnees ; la colonne Total
+               est la tresorerie consolidee. Les flux entre societes du groupe ne sont pas elimines.</p>
+        </field>
+    </record>
+
+</odoo>

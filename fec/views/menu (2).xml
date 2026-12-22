@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Menu racine FEC sous Comptabilité > Comptabilité.
+         Le parent account.menu_finance_entries correspond au menu
+         "Comptabilité" qui regroupe les opérations comptables courantes
+         (Pièces comptables, Lettrage, etc.). -->
+    <menuitem id="menu_fec_root"
+              name="FEC"
+              parent="account.menu_finance_entries"
+              sequence="100"
+              groups="account.group_account_invoice"/>
+
+    <menuitem id="menu_fec_export"
+              name="Exporter FEC"
+              parent="menu_fec_root"
+              action="action_fec_export_wizard"
+              sequence="10"/>
+
+    <menuitem id="menu_fec_import"
+              name="Importer FEC"
+              parent="menu_fec_root"
+              action="action_fec_import_wizard"
+              sequence="20"
+              groups="account.group_account_manager"/>
+
+    <menuitem id="menu_fec_import_log"
+              name="Historique des imports"
+              parent="menu_fec_root"
+              action="action_fec_import_log"
+              sequence="30"/>
+
+</odoo>

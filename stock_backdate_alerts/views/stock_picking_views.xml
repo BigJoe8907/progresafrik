@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_stock_picking_form_backdate" model="ir.ui.view">
+        <field name="name">stock.picking.form.backdate</field>
+        <field name="model">stock.picking</field>
+        <field name="inherit_id" ref="stock.view_picking_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header/button[1]" position="before">
+                <button name="%(stock_backdate_alerts.action_fill_date_backdating)d"
+                        type="action"
+                        string="Remplir date d'effet"
+                        class="oe_highlight"
+                        invisible="state in ('done','cancel')"
+                        groups="stock_backdate_alerts.group_stock_backdate"/>
+            </xpath>
+            <xpath expr="//field[@name='partner_id']" position="after">
+                <field name="date_backdating" invisible="not date_backdating"
+                       readonly="1"/>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

@@ -1,0 +1,148 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="sopai_invendus_treatment_view_form" model="ir.ui.view">
+        <field name="name">sopai.invendus.treatment.form</field>
+        <field name="model">sopai.invendus.treatment</field>
+        <field name="arch" type="xml">
+            <form string="Traiter les invendus">
+                <header>
+                    <button name="action_generate" type="object"
+                            string="Générer les invendus" class="btn-primary"
+                            invisible="state != 'draft'"/>
+                    <button name="action_validate_direction" type="object"
+                            string="Valider les invendus" class="btn-primary"
+                            invisible="state != 'draft' or not line_ids"/>
+                    <button name="action_reset_draft" type="object"
+                            string="Remettre en brouillon"
+                            invisible="state != 'cancel'"/>
+                    <button name="action_cancel" type="object" string="Annuler"
+                            invisible="state in ('confirmed', 'cancel')"/>
+                    <field name="state" widget="statusbar"
+                           statusbar_visible="draft,confirmed"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_returns" type="object"
+                                class="oe_stat_button" icon="fa-reply"
+                                invisible="return_count == 0">
+                            <field name="return_count" widget="statinfo"
+                                   string="Retours"/>
+                        </button>
+                        <button name="action_view_account_move" type="object"
+                                class="oe_stat_button" icon="fa-book"
+                                invisible="not account_move_id">
+                            <div class="o_stat_info">
+                                <span class="o_stat_text">Écriture</span>
+                                <span class="o_stat_text">comptable</span>
+                            </div>
+                        </button>
+                    </div>
+                    <widget name="web_ribbon" title="Confirmé" bg_color="text-bg-success"
+                            invisible="state != 'confirmed'"/>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name" readonly="1"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="date" readonly="state != 'draft'"/>
+                            <field name="location_id" readonly="state != 'draft'"
+                                   options="{'no_create': True}"/>
+                        </group>
+                        <group>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+                    <div class="alert alert-warning" role="alert"
+                         invisible="not distribution_warning">
+                        <field name="distribution_warning" nolabel="1" readonly="1"/>
+                    </div>
+                    <notebook>
+                        <page name="lines" string="Invendus à traiter">
+                            <field name="line_ids" readonly="state != 'draft'">
+                                <list editable="bottom" create="0" default_order="sequence,id">
+                                    <field name="sequence" column_invisible="1"/>
+                                    <field name="product_id" readonly="1"/>
+                                    <field name="category_id" optional="show" readonly="1"/>
+                                    <field name="qty_counted" optional="show" readonly="1"/>
+                                    <field name="quantity" readonly="1"/>
+                                    <field name="action"/>
+                                    <field name="cause" optional="show"/>
+                                    <field name="product_uom_id" optional="hide"/>
+                                    <button name="action_open_split" type="object"
+                                            string="Fractionner" icon="fa-scissors"
+                                            title="Répartir cette quantité entre plusieurs actions"
+                                            invisible="parent.state != 'draft'"/>
+                                </list>
+                            </field>
+                            <p class="text-muted">
+                                Actions pré-remplies depuis la fiche produit
+                                (« Action invendu par défaut »), modifiables ici.
+                                Pour répartir un produit entre plusieurs actions,
+                                utilisez « Fractionner » (ciseaux) : la quantité
+                                détachée devient une ligne distincte. Supprimer
+                                une ligne fractionnée reverse sa quantité sur
+                                l'autre ligne du produit.
+                                À la validation : remise en vente conservée en
+                                boutique, et un retour créé par atelier pour les
+                                transformations / dons / destructions.
+                            </p>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="sopai_invendus_treatment_view_list" model="ir.ui.view">
+        <field name="name">sopai.invendus.treatment.list</field>
+        <field name="model">sopai.invendus.treatment</field>
+        <field name="arch" type="xml">
+            <list string="Traitements d'invendus"
+                  decoration-muted="state == 'cancel'"
+                  decoration-success="state == 'confirmed'">
+                <field name="name"/>
+                <field name="date"/>
+                <field name="location_id" optional="show"/>
+                <field name="state" widget="badge"
+                       decoration-info="state == 'draft'"
+                       decoration-success="state == 'confirmed'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="sopai_invendus_treatment_view_search" model="ir.ui.view">
+        <field name="name">sopai.invendus.treatment.search</field>
+        <field name="model">sopai.invendus.treatment</field>
+        <field name="arch" type="xml">
+            <search string="Traitements d'invendus">
+                <field name="name"/>
+                <field name="date"/>
+                <filter name="state_draft" string="À valider (direction)"
+                        domain="[('state', '=', 'draft')]"/>
+                <filter name="state_confirmed" string="Confirmés"
+                        domain="[('state', '=', 'confirmed')]"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_sopai_invendus_treatment" model="ir.actions.act_window">
+        <field name="name">Traiter les invendus</field>
+        <field name="res_model">sopai.invendus.treatment</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="sopai_invendus_treatment_view_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Traitez les invendus du jour</p>
+            <p>Cliquez « Générer les invendus » pour agréger les comptages
+               confirmés du jour, ajustez les actions (« Fractionner » pour
+               répartir un produit entre plusieurs actions), puis validez.</p>
+        </field>
+    </record>
+
+    <menuitem id="menu_sopai_invendus_treatment" name="Traiter les invendus"
+              parent="menu_sopai_invendus_root"
+              action="action_sopai_invendus_treatment" sequence="15"/>
+
+</odoo>

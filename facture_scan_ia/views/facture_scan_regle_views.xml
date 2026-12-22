@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="facture_scan_regle_view_list" model="ir.ui.view">
+        <field name="name">facture.scan.regle.list</field>
+        <field name="model">facture.scan.regle</field>
+        <field name="arch" type="xml">
+            <list string="Regles d'imputation du scan IA" editable="bottom"
+                  decoration-info="etat == 'proposee'" decoration-muted="etat == 'rejetee'">
+                <field name="sequence" widget="handle"/>
+                <field name="partner_id" options="{'no_create': True}"/>
+                <field name="type_facture"/>
+                <field name="mot_cle"/>
+                <field name="account_id" options="{'no_create': True}"/>
+                <field name="tax_ids" widget="many2many_tags" options="{'no_create': True}"
+                       readonly="sans_taxes"/>
+                <field name="sans_taxes" optional="show"/>
+                <field name="product_id" options="{'no_create': True}" optional="show"/>
+                <field name="etat" widget="badge" readonly="1"
+                       decoration-info="etat == 'proposee'" decoration-success="etat == 'validee'"/>
+                <field name="nb_corrections" optional="show"/>
+                <field name="facture_id" optional="hide"/>
+                <field name="note" optional="hide"/>
+                <field name="company_id" groups="base.group_multi_company" optional="show"/>
+                <field name="company_id" column_invisible="True"/>
+                <field name="active" widget="boolean_toggle" optional="hide"/>
+                <button name="action_valider" type="object" string="Valider" icon="fa-check"
+                        class="btn-link text-success" invisible="etat == 'validee'"
+                        groups="account.group_account_manager"/>
+                <button name="action_rejeter" type="object" string="Rejeter" icon="fa-times"
+                        class="btn-link text-danger" invisible="etat != 'proposee'"
+                        groups="account.group_account_manager"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="facture_scan_regle_view_search" model="ir.ui.view">
+        <field name="name">facture.scan.regle.search</field>
+        <field name="model">facture.scan.regle</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="partner_id"/>
+                <field name="mot_cle"/>
+                <field name="type_facture"/>
+                <field name="account_id"/>
+                <filter name="en_service_ou_a_valider" string="En service ou a valider"
+                        domain="[('etat', '!=', 'rejetee')]"/>
+                <filter name="a_valider" string="A valider" domain="[('etat', '=', 'proposee')]"/>
+                <filter name="rejetees" string="Rejetees" domain="[('etat', '=', 'rejetee')]"/>
+                <separator/>
+                <filter name="archived" string="Archivees" domain="[('active', '=', False)]"/>
+                <group>
+                    <filter name="groupby_etat" string="Etat" context="{'group_by': 'etat'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_facture_scan_regle" model="ir.actions.act_window">
+        <field name="name">Regles du scan IA</field>
+        <field name="res_model">facture.scan.regle</field>
+        <field name="view_mode">list</field>
+        <field name="context">{'search_default_en_service_ou_a_valider': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Imposer une imputation au scan IA</p>
+            <p>
+                Sans regle, l'IA propose le compte a partir du plan comptable, ou
+                reprend le compte habituel du fournisseur. Une regle impose le
+                compte, les taxes ou la categorie de depense pour un type de
+                depense (ex. Carburant -> compte des carburants) ou un mot-cle trouve dans le
+                libelle ou le nom du fournisseur (ex. CANAL -> abonnement), ou pour
+                un fournisseur donne.
+            </p>
+            <p>
+                Le module propose aussi des regles a partir de vos corrections sur
+                les factures scannees : elles apparaissent ici « A valider ».
+            </p>
+        </field>
+    </record>
+
+</odoo>

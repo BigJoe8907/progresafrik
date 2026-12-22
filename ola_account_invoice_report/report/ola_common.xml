@@ -1,0 +1,131 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Format A4 portrait partagé (facture / devis / bon de commande) -->
+    <record id="paperformat_ola" model="report.paperformat">
+        <field name="name">OLA A4 (documents)</field>
+        <field name="format">A4</field>
+        <field name="orientation">Portrait</field>
+        <field name="margin_top">5</field>
+        <field name="margin_bottom">5</field>
+        <field name="margin_left">5</field>
+        <field name="margin_right">5</field>
+        <field name="header_line" eval="False"/>
+        <field name="header_spacing">0</field>
+        <field name="dpi">96</field>
+    </record>
+
+    <!-- Styles partagés du design OLA -->
+    <template id="ola_styles">
+        <style>
+            /* wkhtmltopdf rend les dimensions du rapport à environ 80 %.
+               358 mm donnent donc les 287 mm imprimables d'un A4 avec les
+               marges haute et basse de 5 mm définies dans le paperformat.
+               Le devis et le bon de commande, documents d'une page, gardent
+               ce réglage ; la facture le redéfinit pour son cadre en trois
+               parties (voir invoice_report.xml). */
+            .ola-inv { position: relative; min-height: 358mm;
+                box-sizing: border-box;
+                font-family: Helvetica, Arial, sans-serif; color: #1a1a1a;
+                font-size: 12px; }
+            .ola-frame { position: absolute; top: 0; left: 0; right: 0;
+                bottom: 0; border: 1.5px solid #CFCFCF; border-radius: 24px; }
+            .ola-corner-tl { position: absolute; top: 0; left: 0;
+                width: 150px; height: 56px; background: #DCDCDC;
+                border-top-left-radius: 24px; border-bottom-right-radius: 34px; }
+            .ola-corner-br { position: absolute; bottom: 0; right: 0;
+                width: 108px; height: 92px; background: #B4B4B4;
+                border-bottom-right-radius: 24px; border-top-left-radius: 34px;
+                z-index: 1; }
+            .ola-body { position: relative; padding: 40px 44px 40px 44px;
+                z-index: 2; }
+            .ola-inv table, .ola-inv thead, .ola-inv tbody,
+            .ola-inv tr, .ola-inv th, .ola-inv td {
+                border: 0 !important; }
+            /* Le bloc règlement + totaux ne se coupe jamais entre deux pages. */
+            .ola-two { width: 100%; border-collapse: collapse;
+                page-break-inside: avoid; break-inside: avoid; }
+            .ola-two td { vertical-align: top; padding: 0; width: 50%; }
+            .ola-right { text-align: right; }
+            .ola-head-logo { vertical-align: middle; }
+            .ola-title { font-family: 'Arial Black', Helvetica, sans-serif;
+                font-weight: 800; font-size: 46px; letter-spacing: -1px;
+                line-height: 1; text-align: right; }
+            .ola-line-sep { border-top: 1.5px solid #1a1a1a; margin: 24px 0 12px 0; }
+            .ola-b { font-weight: bold; }
+            .ola-meta { margin-bottom: 24px; }
+            .ola-num { font-size: 15px; }
+            .ola-lbl { font-weight: bold; margin-bottom: 6px; }
+            .ola-parties { margin-bottom: 26px; }
+            .ola-strong { font-weight: bold; line-height: 1.5; }
+            .ola-name { font-size: 13px; }
+            .ola-table { width: 100%; border-collapse: collapse;
+                margin-bottom: 24px; }
+            /* Documents sur plusieurs pages : l'en-tête du tableau se répète
+               en haut de chaque page et aucune ligne n'est coupée en deux. */
+            .ola-table thead { display: table-header-group; }
+            .ola-table tbody tr { page-break-inside: avoid;
+                break-inside: avoid; }
+            .ola-table thead th { font-weight: bold; padding: 8px 6px;
+                border-bottom: 1.5px solid #1a1a1a !important; }
+            .ola-table tbody td { padding: 12px 6px;
+                border-bottom: 1px solid #e6e6e6 !important; }
+            .ola-l { text-align: left; }
+            .ola-r { text-align: right; }
+            .ola-c { text-align: center; }
+            .ola-tot { width: 100%; border-collapse: collapse; }
+            .ola-tot td { padding: 3px 0; }
+            .ola-tot .v { text-align: right; }
+            .ola-ttc td { font-size: 15px; font-weight: bold;
+                border-top: 1px solid #1a1a1a !important; padding-top: 6px; }
+            .ola-footer { margin-top: 18px; color: #8a8a8a; font-size: 9px;
+                line-height: 1.4; page-break-inside: avoid;
+                break-inside: avoid; }
+            .ola-dgi { margin-top: 22px; border: 1px solid #D8D8D8;
+                border-radius: 8px; padding: 10px 14px; font-size: 10px;
+                position: relative; z-index: 3; background: #FFFFFF;
+                page-break-inside: avoid; break-inside: avoid; }
+            .ola-dgi table { width: 100%; border-collapse: collapse; }
+            .ola-dgi td { vertical-align: middle; padding: 0; }
+            .ola-dgi .k { color: #666; }
+            .ola-dgi .h { font-weight: bold; font-size: 11px;
+                margin-bottom: 3px; }
+            .ola-cgv { font-size: 10px; font-weight: normal; line-height: 1.4; }
+        </style>
+    </template>
+
+    <!-- En-tête émetteur (société) réutilisable -->
+    <template id="ola_emetteur">
+        <div class="ola-lbl">ÉMETTEUR :</div>
+        <div class="ola-strong">
+            <div class="ola-name" t-field="company.name"/>
+            <div t-if="company.phone" t-field="company.phone"/>
+            <div t-if="company.email" t-field="company.email"/>
+            <div t-if="company.street" t-field="company.street"/>
+            <div><span t-field="company.city"/>
+                <span t-if="company.zip"> </span>
+                <span t-field="company.zip"/></div>
+            <div t-if="company.company_ifu">IFU :
+                <span t-field="company.company_ifu"/></div>
+            <div t-if="company.company_registry">RCCM :
+                <span t-field="company.company_registry"/></div>
+        </div>
+    </template>
+
+    <!-- Bloc destinataire (partenaire) réutilisable -->
+    <template id="ola_destinataire">
+        <div class="ola-lbl">DESTINATAIRE :</div>
+        <div class="ola-strong">
+            <div class="ola-name" t-field="partner.name"/>
+            <div t-if="partner.email" t-field="partner.email"/>
+            <div t-if="partner.street" t-field="partner.street"/>
+            <div><span t-field="partner.city"/>
+                <span t-if="partner.zip"> </span>
+                <span t-field="partner.zip"/></div>
+            <div t-if="partner.vat">IFU : <span t-field="partner.vat"/></div>
+            <div t-if="partner.company_registry">RCCM :
+                <span t-field="partner.company_registry"/></div>
+        </div>
+    </template>
+
+</odoo>

@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_avance_achat_form_approval" model="ir.ui.view">
+        <field name="name">avance.achat.form.approval.route</field>
+        <field name="model">avance.achat</field>
+        <field name="inherit_id" ref="avance_achat.view_avance_achat_form"/>
+        <field name="arch" type="xml">
+
+            <!-- Quand un circuit pilote la demande, c'est l'approbateur du
+                 moment qui voit le bouton, pas le detenteur du role. -->
+            <button name="action_approve" position="attributes">
+                <attribute name="groups"/>
+                <attribute name="invisible">state != 'to_approve' or (approval_route_id and not is_current_approver)</attribute>
+            </button>
+
+            <field name="currency_id" position="after">
+                <field name="use_approval_route" invisible="1"/>
+                <field name="is_current_approver" invisible="1"/>
+                <field name="approval_route_id"
+                       readonly="state != 'draft'"
+                       invisible="use_approval_route == 'no'"
+                       required="use_approval_route == 'required'"/>
+            </field>
+
+            <notebook position="inside">
+                <page name="approval_route" string="Circuit d'approbation"
+                      invisible="state == 'draft' or not approval_route_id">
+                    <field name="approval_route_stage_ids" readonly="1">
+                        <list>
+                            <field name="sequence" widget="handle" invisible="1"/>
+                            <field name="name"/>
+                            <field name="user_ids" widget="many2many_avatar_user"/>
+                            <field name="state"/>
+                            <field name="decisions_summary"/>
+                        </list>
+                    </field>
+                    <group>
+                        <field name="approver_names" readonly="1"
+                               invisible="not approver_names"/>
+                    </group>
+                </page>
+            </notebook>
+        </field>
+    </record>
+
+    <record id="view_avance_achat_list_approval" model="ir.ui.view">
+        <field name="name">avance.achat.list.approval.route</field>
+        <field name="model">avance.achat</field>
+        <field name="inherit_id" ref="avance_achat.view_avance_achat_list"/>
+        <field name="arch" type="xml">
+            <field name="state" position="before">
+                <field name="approver_names" string="Approuvee par"
+                       optional="hide"/>
+            </field>
+        </field>
+    </record>
+
+</odoo>

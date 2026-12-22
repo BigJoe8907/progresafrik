@@ -1,0 +1,6 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_fec_export_wizard_user,fec.export.wizard.user,model_fec_export_wizard,group_fec_user,1,1,1,1
+access_fec_import_wizard_manager,fec.import.wizard.manager,model_fec_import_wizard,group_fec_manager,1,1,1,1
+access_fec_import_log_user,fec.import.log.user,model_fec_import_log,group_fec_user,1,0,0,0
+access_fec_import_log_manager,fec.import.log.manager,model_fec_import_log,group_fec_manager,1,1,1,1
+access_fec_balance_export_wizard_user,fec.balance.export.wizard.user,model_fec_balance_export_wizard,group_fec_user,1,1,1,1

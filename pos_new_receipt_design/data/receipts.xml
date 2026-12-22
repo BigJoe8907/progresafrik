@@ -1,0 +1,1385 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+      <data noupdate="1">
+            <!-- Examples for receipt design: which can be used or modified -->
+            <record id="pos_receipt_design_1" model="pos.receipt">
+                  <field name="name">Receipt Design 1</field>
+                  <field name="design_receipt"><![CDATA[
+                  <div class="pos-receipt p-2 font-monospace text-dark" style="font-size: 14px;">
+                        <!-- Company Header -->
+                        <div class="text-center mb-3">
+                              <img t-att-src="this.props.order.config.receiptLogoUrl" alt="Logo" class="pos-receipt-logo"/>
+                              <div class="fw-bold fs-5" t-esc="this.props.order.company.name"/>
+                              <div t-if="this.props.order.company.phone"><t t-esc="this.props.order.company.phone"/></div>
+                              <div t-if="this.props.order.company.email"><t t-esc="this.props.order.company.email"/></div>
+                              <div t-if="this.props.order.company.website"><t t-esc="this.props.order.company.website"/></div>
+                              <div t-if="this.props.order.partner_id" class="text-center">
+                                    <t t-if="this.props.order.partner_id.parent_name">
+                                          <span t-esc="this.props.order.partner_id.parent_name" />,
+                                    </t>
+                                    <span t-esc="this.props.order.partner_id.name" />
+                              </div>
+                              <div t-if="this.props.order?.presetDateTime" class="pt-2 text-center">
+                                    <span>
+                                          <t t-out="this.props.order.preset_id.name"/>: <t t-out="this.props.order.presetDateTime"/>
+                                    </span>
+                              </div>
+                              <div t-if="this.props.order.config.header">
+                                    <t t-esc="this.props.order.config.header" />
+                              </div>
+                        </div>
+
+                        <!-- Receipt Info -->
+                        <div class="mb-3">
+                              <div>Date# <span t-esc="this.env.services.pos.getReceiptDate(this.props.order)"/></div>
+                              <div>Order# <span t-esc="this.props.order.pos_reference"/></div>
+                              <div t-if="this.props.order.getCashierName()">Cashier# <span t-esc="this.props.order.getCashierName()"/></div>
+                              <div t-if="this.props.order.tracking_number">Tracking# <span t-esc="this.props.order.tracking_number"/></div>
+                        </div>
+
+                        <!-- Items List -->
+                        <div class="mb-2 fw-bold border-bottom pb-1">Items</div>
+                        <ul class="list-unstyled">
+                              <t t-foreach="this.props.order.lines" t-as="line" t-key="line_index">
+                                    <li class="mb-2 border-bottom pb-2" t-attf-class="{{ line.combo_parent_id ? 'orderline-combo ms-4 fst-italic d-none' : '' }} {{ line.isSelected ? 'selected' : '' }}">
+                                          <div class="d-flex justify-content-between">
+                                                <div>
+                                                      <span><t t-esc="line.qty"/> x <t t-esc="line.orderDisplayProductName.name"/></span><br/>
+                                                      <t t-if="line.orderDisplayProductName.attributeString">
+                                                      <span class="small text-muted ps-2">
+                                                            <t t-esc="line.orderDisplayProductName.attributeString"/>
+                                                      </span>
+                                                      </t>
+                                                </div>
+                                                <span t-esc="this.env.utils.formatCurrency(line.price_subtotal)"/>
+                                          </div>
+                                          <div class="small text-muted ps-2">
+                                                <div t-if="line.unit">Unit: <t t-esc="line.product_id?.uom_id.name"/></div>
+                                                <div t-if="line.displayPriceUnit">Unit Price: <t t-esc="line.displayPriceUnit"/></div>
+                                                <div t-if="line.discount">Discount: <t t-esc="line.discount"/></div>
+                                                <div t-if="line.packLotLines.length">
+                                                      <t t-foreach="line.packLotLines" t-as="lot" t-key="lot_index">
+                                                      <t t-esc="lot"/>
+                                                      </t>
+                                                </div>
+                                                <div t-if="line.customer_note">Note: <t t-esc="line.customer_note"/></div>
+                                          </div>
+                                    </li>
+                              </t>
+                        </ul>
+
+                        <!-- Totals -->
+                        <div class="pt-2">
+                              <div class="d-flex justify-content-between fw-bold">
+                                    <span>Sub Total</span>
+                                    <span class="text-end">
+                                          <span class="small d-block">
+                                                <t t-esc="this.env.utils.formatCurrency(this.props.order.priceExcl)"/>
+                                          </span>
+                                    </span>
+                              </div>
+                              <div class="d-flex justify-content-between fw-bold">
+                                    <span>Total</span>
+                                    <span class="text-end">
+                                          <span class="small d-block">
+                                                <t t-esc="this.env.utils.formatCurrency(this.props.order.priceIncl)"/>
+                                          </span>
+                                    </span>
+                              </div>
+                              <t t-if="this.props.order.currency?.iso_numeric != '840'">
+                                    <div class="small d-flex justify-content-between">
+                                          <span>Total (USD)</span>
+                                          <span t-esc="this.env.utils.formatCurrency(this.props.order.priceIncl/1.75)"/>
+                                    </div>
+                              </t>
+                              <t t-log="this"/>
+                              <t t-set="taxTotals" t-value="this.props.order.prices.taxDetails"/>
+                              <t t-if="taxTotals and taxTotals.has_tax_groups">
+                                    <t t-foreach="taxTotals.subtotals" t-as="subtotal" t-key="subtotal.name">
+                                          <div t-foreach="subtotal.tax_groups" t-as="tax_group" t-key="tax_group.id" class="d-flex">
+                                                <span>
+                                                      <span t-esc="tax_group.group_name"/>
+                                                      <t t-if="showTaxGroupLabels">
+                                                      (<span t-if="tax_group.group_label" t-out="tax_group.group_label"/>)
+                                                      </t>
+                                                      <t id="tax_base" t-if="!taxTotals.same_tax_base">
+                                                      on
+                                                      <span t-esc="(tax_group.base_amount_currency)"/>
+                                                      </t>
+                                                </span>
+                                                <span t-out="this.env.utils.roundCurrency(tax_group.tax_amount_currency)" class="ms-auto font-monospace"/>
+                                          </div>
+                                    </t>
+                              </t>
+                              <div t-if="this.props.order.getTotalDiscount()" class="d-flex justify-content-between">
+                                    <span>Discount</span>
+                                    <span t-esc="this.props.order.getTotalDiscount()"/>
+                              </div>
+                              <div t-if="this.props.order.appliedRounding" class="d-flex justify-content-between">
+                                    <span>Rounding</span>
+                                    <span t-esc="this.props.order.appliedRounding"/>
+                              </div>
+                              <div t-if="this.props.order.change" class="d-flex justify-content-between">
+                                    <span>Change</span>
+                                    <span t-esc="this.props.order.change"/>
+                              </div>
+                              <!-- Payments -->
+                              <div class="mt-3">
+                                    <div class="fw-bold mb-1">Payments</div>
+                                    <t t-foreach="this.props.order.payment_ids" t-as="line" t-key="line_index">
+                                          <div class="d-flex justify-content-between">
+                                                <span t-esc="line.payment_method_id.name"/>
+                                                <span t-esc="line.amount"/>
+                                          </div>
+                                    </t>
+                              </div>
+                              
+                              <!-- QR + Unique Code -->
+                              <div t-if="['qr_code', 'qr_code_and_url'].includes(this.props.order.company.point_of_sale_ticket_portal_url_display_mode)" class="text-center mt-4">
+                                    <img t-att-src="this.env.services.pos.getQrCode(this.props.order)" style="height: 80px;" class="mb-2"/>
+                                    <div class="small">Code: <t t-esc="this.props.order.ticket_code"/></div>
+                                    <div t-if="['url','qr_code_and_url'].includes(this.props.order.company.point_of_sale_ticket_portal_url_display_mode)" class="portal-url text-break">
+                                          <div class="small">Portal: <t t-out="`${this.props.order.config._base_url}/pos/ticket`"/></div>
+                                    </div>
+                              </div>
+                              <!-- Footer -->
+                              <div class="text-center mt-3">
+                                    <t t-if="this.props.order.config.receipt_footer">
+                                    <pre class="mb-0" style="white-space:pre-line" t-esc="this.props.order.config.receipt_footer"/>
+                                    </t>
+                                    <div t-esc="this.props.order.name"/>
+                                    <div t-esc="this.env.services.pos.getReceiptDate(this.props.order)" />
+                              </div>
+                        </div>
+                  </div>
+                  
+                  ]]></field>
+            </record>
+
+            <record id="pos_receipt_design_2" model="pos.receipt">
+                  <field name="name">Receipt Design 2</field>
+                  <field name="design_receipt"><![CDATA[
+                        <div class="pos-receipt p-2 font-monospace text-dark" style="font-size: 14px;">
+                              <!-- Company Header -->
+                              <div class="text-center mb-2">
+                                    <img t-att-src="this.props.order.config.receiptLogoUrl" alt="Logo" class="pos-receipt-logo" />
+                                    <div class="fw-bold">
+                                          <t t-esc="this.props.order.company.name" />
+                                    </div>
+                                    <div t-if="this.props.order.company.phone">
+                                          Tel:
+                                          <t t-esc="this.props.order.company.phone" />
+                                    </div>
+                                    <div t-if="this.props.order.company.email">
+                                          <t t-esc="this.props.order.company.email" />
+                                    </div>
+                                    <div t-if="this.props.order.company.website">
+                                          <t t-esc="this.props.order.company.website" />
+                                    </div>
+                                    <div t-if="this.props.order.config.header">
+                                          <t t-esc="this.props.order.config.header" />
+                                    </div>
+                              </div>
+
+                              <!-- Receipt Info -->
+                              <div class="mb-2">
+                                    <div>Date: <span t-esc="this.env.services.pos.getReceiptDate(this.props.order)" /></div>
+                                    <div>Order: <span t-esc="this.props.order.pos_reference" /></div>
+                                    <div t-if="this.props.order.getCashierName()">
+                                          Cashier: <span t-esc="this.props.order.getCashierName()" />
+                                    </div>
+                                    <div t-if="this.props.order.tracking_number">
+                                          Tracking: <span t-esc="this.props.order.tracking_number" />
+                                    </div>
+                              </div>
+
+                              <!-- Items List -->
+                              <div class="fw-bold mb-1">Items</div>
+                              <ul class="list-unstyled border-top border-bottom pt-1 pb-1">
+                                    <t t-foreach="this.props.order.lines" t-as="line" t-key="line_index">
+                                          <li class="mb-1" t-attf-class="{{ line.combo_parent_id ? 'orderline-combo ms-4 fst-italic d-none' : '' }} {{ line.isSelected ? 'selected' : '' }}">
+                                          <div class="d-flex justify-content-between">
+                                                <div>
+                                                      <t t-esc="line.qty" /> x
+                                                      <t t-esc="line.orderDisplayProductName.name" />
+                                                      <t t-if="line.orderDisplayProductName.attributeString">
+                                                      <div class="small text-muted ps-2">
+                                                            <t t-esc="line.orderDisplayProductName.attributeString" />
+                                                      </div>
+                                                      </t>
+                                                </div>
+                                                <span t-esc="this.env.utils.formatCurrency(line.price_subtotal)" />
+                                          </div>
+
+                                          <t t-if="line.customer_note">
+                                                <div class="text-muted small">Note:
+                                                      <t t-esc="line.customer_note" />
+                                                </div>
+                                          </t>
+
+                                          <t t-foreach="line.packLotLines or []" t-as="lot" t-key="lot_index">
+                                                <div class="text-muted small">
+                                                      Lot:
+                                                      <t t-esc="lot" />
+                                                </div>
+                                          </t>
+                                          </li>
+                                    </t>
+                              </ul>
+                              <!-- Total Section -->
+                              <div class="border-bottom pt-2">
+                                    <div class="d-flex justify-content-between fw-bold">
+                                          <span>Total</span>
+                                          <span class="text-end">
+                                                <span class="small d-block">
+                                                      <t t-esc="this.env.utils.formatCurrency(this.props.order.priceIncl)"/>
+                                                </span>
+                                          </span>
+                                    </div>
+                                    <div t-if="this.props.order.appliedRounding" class="d-flex justify-content-between">
+                                          <span>Rounding</span>
+                                          <span t-esc="this.props.order.appliedRounding" />
+                                    </div>
+                                    <div t-if="this.props.order.change" class="d-flex justify-content-between">
+                                          <span>Change</span>
+                                          <span t-esc="this.env.utils.formatCurrency(this.props.order.change)" />
+                                    </div>
+                              </div>
+                              
+                              <!-- Taxes -->
+                              <t t-set="taxTotals" t-value="this.props.order.prices.taxDetails"/>
+                              <t t-if="taxTotals and taxTotals.has_tax_groups">
+                                    <t t-foreach="taxTotals.subtotals" t-as="subtotal" t-key="subtotal.name">
+                                          <div class="d-flex justify-content-between fw-bold">
+                                                <span>Sub Total</span>
+                                                <span class="text-end">
+                                                      <span class="small d-block">
+                                                            <t t-esc="this.env.utils.formatCurrency(this.props.order.priceExcl)"/>
+                                                      </span>
+                                                </span>
+                                          </div>
+                                          <div t-foreach="subtotal.tax_groups" t-as="tax_group" t-key="tax_group.id" class="d-flex">
+                                                <span>
+                                                      <span t-esc="tax_group.group_name"/>
+                                                      <t t-if="showTaxGroupLabels">
+                                                      (<span t-if="tax_group.group_label" t-out="tax_group.group_label"/>)
+                                                      </t>
+                                                      <t id="tax_base" t-if="!taxTotals.same_tax_base">
+                                                      on
+                                                      <span t-esc="tax_group.base_amount_currency)"/>
+                                                      </t>
+                                                </span>
+                                                <span t-out="this.env.utils.roundCurrency(tax_group.tax_amount_currency)" class="ms-auto font-monospace"/>
+                                          </div>
+                                    </t>
+                              </t>
+
+                              <!-- Payments -->
+                              <div class="mt-2">
+                                    <div class="fw-bold">Payment Methods</div>
+                                    <t t-foreach="this.props.order.payment_ids" t-as="line" t-key="line_index">
+                                    <div class="d-flex justify-content-between">
+                                          <span t-esc="line.payment_method_id.name"/>
+                                          <span t-esc="line.amount"/>
+                                    </div>
+                                    </t>
+                              </div>
+                              <!-- QR and Unique Code -->
+                              <t t-if="this.props.order.company.point_of_sale_use_ticket_qr_code and this.props.order.finalized">
+                                    <div t-if="['qr_code', 'qr_code_and_url'].includes(this.props.order.company.point_of_sale_ticket_portal_url_display_mode)" class="text-center mt-3">
+                                          <img t-att-src="this.env.services.pos.getQrCode(this.props.order)" class="pos-receipt-logo mb-1" style="height: 80px;"/>
+                                          <div class="small">Unique Code: <t t-esc="this.props.order.ticket_code"/></div>
+                                          <div t-if="['url','qr_code_and_url'].includes(this.props.order.company.point_of_sale_ticket_portal_url_display_mode)">
+                                          <div class="small">Portal URL: <t t-out="`${this.props.order.config._base_url}/pos/ticket`"/></div>
+                                          </div>
+                                    </div>
+                              </t>
+                              <div class="text-center mt-3">
+                                    <t t-if="this.props.order.config.receipt_footer">
+                                          <pre class="mb-0" t-esc="this.props.order.config.receipt_footer"/>
+                                    </t>
+                                    <div t-esc="this.props.order.name"/>
+                                    <div t-esc="this.env.services.pos.getReceiptDate(this.props.order)" />
+                              </div>
+                        </div>
+                  ]]></field>
+            </record>
+
+            <record id="minimal_receipt_design" model="pos.receipt">
+                  <field name="name">Minimal Receipt</field>
+                  <field name="design_receipt"><![CDATA[
+                        <div class="pos-receipt p-2">
+                              <!-- Logo and Company Info -->
+                              <img t-att-src="this.props.order.config.receiptLogoUrl" alt="Logo" class="pos-receipt-logo" />
+                              <div class="text-center">
+                                    <div t-if="this.props.order.company.name" class="fw-bold" t-esc="this.props.order.company.name"/>
+                                    <div t-if="this.props.order.company.phone">Tel: <t t-esc="this.props.order.company.phone"/></div>
+                                    <div t-if="this.props.order.company.vat" t-esc="this.env.services.pos.vatText(this.props.order)"/>
+                                    <div t-if="this.props.order.company.website" t-esc="this.props.order.company.website"/>
+                                    <div t-if="this.props.order.partner_id" class="text-center">
+                                          <t t-if="this.props.order.partner_id.parent_name">
+                                                <span t-esc="this.props.order.partner_id.parent_name" />,
+                                          </t>
+                                          <span t-esc="this.props.order.partner_id.name" />
+                                    </div>
+                                    <div t-if="this.props.order?.presetDateTime" class="pt-2 text-center">
+                                          <span>
+                                                <t t-out="this.props.order.preset_id.name"/>: <t t-out="this.props.order.presetDateTime"/>
+                                          </span>
+                                    </div>
+                                    <div t-if="this.props.order.config.header" style="white-space:pre-line"><t t-esc="this.props.order.config.header"/></div>
+                              </div>
+
+                              <hr class="my-2"/>
+
+                              <!-- Order Lines -->
+                              <div>
+                                    <t t-foreach="this.props.order.lines" t-as="line" t-key="line_index">
+                                          <div t-attf-class="{{ line.combo_parent_id ? 'orderline-combo ms-4 fst-italic d-none' : '' }} {{ line.isSelected ? 'selected' : '' }}">
+                                                <div class="d-flex justify-content-between">
+                                                      <span class="text-truncate" t-esc="line.orderDisplayProductName.name"/>
+                                                      <span t-esc="this.env.utils.formatCurrency(line.price_subtotal)"/>
+                                                </div>
+                                                <div class="text-muted small">
+                                                      <span t-esc="line.qty"/> x <t t-esc="line.displayPriceUnit"/>
+                                                      <t t-if="line.discount and line.discount !== '0'"> | -<t t-esc="line.discount"/>%</t>
+                                                </div>
+                                          </div>
+                                    </t>
+                              </div>
+
+                              <hr class="my-2"/>
+
+                              <!-- Total -->
+                              <div class="d-flex justify-content-between fw-bold fs-5">
+                                    <span>Sub Total</span>
+                                    
+                                    <span class="text-end">
+                                          <span class="small d-block">
+                                                <t t-esc="this.env.utils.formatCurrency(this.props.order.priceExcl)"/>
+                                          </span>
+                                    </span>
+                              </div>
+                              <div class="d-flex justify-content-between fw-bold fs-5">
+                                    <span>Total</span>
+                                    <span class="text-end">
+                                          <span class="small d-block">
+                                                <t t-esc="this.env.utils.formatCurrency(this.props.order.priceIncl)"/>
+                                          </span>
+                                    </span>
+                              </div>
+                              <t t-if="this.props.order.currency?.iso_numeric != '840'">
+                                    <div class="small d-flex justify-content-between">
+                                          <span>Total (USD)</span>
+                                          <span t-esc="this.env.utils.formatCurrency(this.props.order.priceIncl/1.75)"/>
+                                    </div>
+                              </t>
+                              <!-- Payment Lines -->
+                              <div class="mt-2">
+                                    <t t-foreach="this.props.order.payment_ids" t-as="line" t-key="line_index">
+                                    <div class="d-flex justify-content-between">
+                                          <span t-esc="line.payment_method_id.name"/>
+                                          <span t-esc="line.amount"/>
+                                    </div>
+                                    </t>
+                              </div>
+
+                              <!-- Change -->
+                              <t t-if="this.props.order.change">
+                                    <div class="d-flex justify-content-between fw-bold">
+                                    <span>Change</span>
+                                    <span t-esc="this.env.utils.formatCurrency(this.props.order.change)"/>
+                                    </div>
+                              </t>
+
+                              <!-- Footer -->
+                              <div class="text-center mt-3">
+                                    <t t-if="this.props.order.config.receipt_footer" t-esc="this.props.order.config.receipt_footer"/>
+                                    <div t-esc="this.props.order.name"/>
+                                    <div t-esc="this.env.services.pos.getReceiptDate(this.props.order)" />
+                              </div>
+                        </div>
+                  ]]></field>
+            </record>
+
+            <record id="classic_retail_receipt" model="pos.receipt">
+                  <field name="name">Classic Retail Receipt</field>
+                  <field name="design_receipt"><![CDATA[
+                        <div class="pos-receipt p-2 text-start">
+                              <!-- Logo and Store Name -->
+                              <img t-att-src="this.props.order.config.receiptLogoUrl" alt="Logo" class="pos-receipt-logo mb-2" />
+                              <h4 class="text-center" t-esc="this.props.order.company.name" />
+
+                              <!-- Contact Info -->
+                              <div class="text-center mb-2">
+                                    <div t-if="this.props.order.company.phone">Tel:
+                                          <t t-esc="this.props.order.company.phone" />
+                                    </div>
+                                    <div t-if="this.props.order.company.vat" t-esc="this.props.order.company.vat" />
+                                    <div t-if="this.props.order.company.website" t-esc="this.props.order.company.website" />
+                                    <div t-if="this.props.order.company.email" t-esc="this.props.order.company.email" />
+                                    <div t-if="this.props.order.config.header" style="white-space:pre-line"><t t-esc="this.props.order.config.header"/></div>
+                              </div>
+
+                              <!-- Order Meta Info -->
+                              <div class="mb-2 small">
+                                    <div t-if="this.props.order.getCashierName()">Cashier:
+                                          <t t-esc="this.props.order.getCashierName()" />
+                                    </div>
+                                    <div t-if="this.props.order.datracking_number">Ref #:
+                                          <t t-esc="this.props.order.datracking_number" />
+                                    </div>
+                              </div>
+
+                              <!-- Orderlines -->
+                              <div>
+                                    <table class="w-100 mb-2">
+                                          <thead>
+                                          <tr class="border-bottom">
+                                                <th class="text-start">Item</th>
+                                                <th class="text-center">Qty</th>
+                                                <th class="text-end">Total</th>
+                                          </tr>
+                                          </thead>
+                                          <tbody>
+                                          <t t-foreach="this.props.order.lines" t-as="line" t-key="line_index">
+                                                <tr>
+                                                      <td class="text-start" t-esc="line.orderDisplayProductName.name" t-attf-class="{{ line.combo_parent_id ? 'orderline-combo ps-4 fst-italic d-none' : '' }} {{ line.isSelected ? 'selected' : '' }}">
+                                                            <t t-if="line.orderDisplayProductName.attributeString">
+                                                                  <span class="small text-muted ps-2">
+                                                                        <t t-esc="line.orderDisplayProductName.attributeString" />
+                                                                  </span>
+                                                            </t>
+                                                            <t t-if="line.customer_note">
+                                                                  <span class="small text-muted ps-2">
+                                                                        <t t-esc="line.customer_note" />
+                                                                  </span>
+                                                            </t>
+                                                      </td>
+                                                      <td class="text-center" t-esc="line.qty" />
+                                                      <td class="text-end" t-esc="this.env.utils.formatCurrency(line.price_subtotal)" />
+                                                </tr>
+                                          </t>
+                                          </tbody>
+                                    </table>
+                              </div>
+
+                              <!-- Taxes and Totals -->
+                              <t t-set="taxTotals" t-value="this.props.order.prices.taxDetails" />
+                              <div class="border-top pt-2">
+                                    <div class="d-flex justify-content-between fw-bold fs-5">
+                                          <span>Sub Total</span>
+                                          <span class="text-end">
+                                                <span class="small d-block">
+                                                      <t t-esc="this.env.utils.formatCurrency(this.props.order.priceExcl)"/>
+                                                </span>
+                                          </span>
+                                    </div>
+                                    <div class="d-flex justify-content-between fw-bold fs-5">
+                                          <span>Total</span>
+                                          <span class="text-end">
+                                                <span class="small d-block">
+                                                      <t t-esc="this.env.utils.formatCurrency(this.props.order.priceIncl)"/>
+                                                </span>
+                                          </span>
+                                    </div>
+                                    <t t-if="this.props.order.currency?.iso_numeric != '840'">
+                                          <div class="small d-flex justify-content-between">
+                                                <span>Total (USD)</span>
+                                                <span t-esc="this.env.utils.formatCurrency(this.props.order.priceIncl/1.75)"/>
+                                          </div>
+                                    </t>
+                                    <div t-if="taxTotals and taxTotals.has_tax_groups">
+                                          <t t-foreach="taxTotals.subtotals" t-as="subtotal" t-key="subtotal.name">
+                                          
+                                          <div t-foreach="subtotal.tax_groups" t-as="tax_group" t-key="tax_group.id" class="d-flex justify-content-between">
+                                                <span>
+                                                      <span t-esc="tax_group.group_name" />
+                                                      <t t-if="showTaxGroupLabels">
+                                                      (<span t-if="tax_group.group_label" t-out="tax_group.group_label" />)
+                                                      </t>
+                                                      <t id="tax_base" t-if="!taxTotals.same_tax_base">
+                                                      on
+                                                      <span t-esc="this.env.utils.roundCurrency(tax_group.base_amount_currency)" />
+                                                      </t>
+                                                </span>
+                                                <span t-out="this.env.utils.roundCurrency(tax_group.tax_amount_currency)" class="ms-auto font-monospace" />
+                                          </div>
+                                          </t>
+                                    </div>
+
+                                    <!-- Payments -->
+                                    <div class="mt-2">
+                                          <t t-foreach="this.props.order.payment_ids" t-as="line" t-key="line_index">
+                                          <div class="d-flex justify-content-between">
+                                                <span t-esc="line.payment_method_id.name" />
+                                                <span t-esc="line.amount" />
+                                          </div>
+                                          </t>
+                                          <div t-if="this.props.order.change" class="d-flex justify-content-between fw-bold">
+                                          <span>Change</span>
+                                          <span t-esc="this.env.utils.formatCurrency(this.props.order.change)" />
+                                          </div>
+                                    </div>
+
+                                    <!-- Discounts -->
+                                    <t t-if="this.props.order.getTotalDiscount()">
+                                          <div class="d-flex justify-content-between mt-2">
+                                          <span>Discount</span>
+                                          <span t-esc="this.env.utils.formatCurrency(this.props.order.getTotalDiscount())" />
+                                          </div>
+                                    </t>
+
+                                    <!-- Delivery -->
+                                    <div t-if="this.props.order.getShippingDate()" class="mt-2 small">
+                                          Delivery:
+                                          <t t-esc="this.props.order.getShippingDate()" />
+                                    </div>
+
+                                    <!-- QR and Portal -->
+                                    <t t-if="['qr_code', 'qr_code_and_url'].includes(this.props.order.company.point_of_sale_ticket_portal_url_display_mode)">
+                                          <div class="text-center mt-2">
+                                          <img t-att-src="this.env.services.pos.getQrCode(this.props.order)" style="width:120px;height:120px" />
+                                          <div class="small mt-1">Code:
+                                                <t t-esc="this.props.order.ticket_code" />
+                                          </div>
+                                          </div>
+                                    </t>
+                                    <div t-if="['url','qr_code_and_url'].includes(this.props.order.company.point_of_sale_ticket_portal_url_display_mode)">
+                                          <div class="small text-center">Portal URL:
+                                          <t t-out="`${this.props.order.config._base_url}/pos/ticket`" />
+                                          </div>
+
+                                          <!-- Footer -->
+                                          <div t-if="this.props.order.config.footer" class="mt-3 text-center" style="white-space: pre-line;">
+                                          <t t-esc="this.props.order.config.footer" />
+                                          </div>
+
+                                          <!-- Order Info -->
+                                          <div class="mt-2 text-center small text-muted">
+                                                <div t-esc="this.props.order.name" />
+                                                <div t-if="this.props.order.date_order" t-esc="this.env.services.pos.getReceiptDate(this.props.order)" />
+                                          </div>
+                                    </div>
+                              </div>
+                        </div>
+                  ]]></field>
+            </record>
+
+            <record id="restaurantorder_receipt" model="pos.receipt">
+                  <field name="name">Restaurant Order Receipt</field>
+                  <field name="design_receipt"><![CDATA[
+                        <div class="pos-receipt p-3">
+                              <!-- Header -->
+                              <div class="text-center">
+                                    <img t-att-src="this.props.order.config.receiptLogoUrl" class="pos-receipt-logo mb-2" alt="Logo" />
+                                    <div t-if="this.props.order.company.name" class="fw-bold" t-esc="this.props.order.company.name" />
+                                    <div t-if="this.props.order.company.phone">Tel:
+                                          <t t-esc="this.props.order.company.phone" />
+                                    </div>
+                                    <div t-if="this.props.order.company.email" t-esc="this.props.order.company.email" />
+                                    <div t-if="this.props.order.partner_id" class="text-center">
+                                          <t t-if="this.props.order.partner_id.parent_name">
+                                                <span t-esc="this.props.order.partner_id.parent_name" />,
+                                          </t>
+                                          <span t-esc="this.props.order.partner_id.name" />
+                                    </div>
+                                    <div t-if="this.props.order.config.header" style="white-space:pre-line;" t-esc="this.props.order.config.header" />
+                              </div>
+
+                              <!-- Order Info -->
+                              <div class="mt-3">
+                                    <div t-if="this.props.order.preset_id">
+                                          <strong>Service:</strong>
+                                          <t t-esc="this.props.order.preset_id?.name"/>
+                                    </div>
+                                    <div t-if="this.props.order.tracking_number">
+                                          <strong>Tracking:</strong>
+                                          <t t-esc="this.props.order.tracking_number" />
+                                    </div>
+                                    <div t-if="this.env.services.pos.tableName(this.props.order)">
+                                          <strong>Table:</strong>
+                                          <t t-esc="this.env.services.pos.tableName(this.props.order)" />
+                                    </div>
+                                    <div t-if="this.props.order.getCashierName()">
+                                          <strong>Served By:</strong>
+                                          <t t-esc="this.props.order.getCashierName()" />
+                                    </div>
+                                    <div t-if="this.props.order.date_order">
+                                          <strong>Date:</strong>
+                                          <t t-esc="this.env.services.pos.getReceiptDate(this.props.order)" />
+                                    </div>
+                              </div>
+
+                              <!-- Order Lines -->
+                              <hr />
+                              <div t-foreach="this.props.order.lines" t-as="line" t-key="line_index" class="mb-2">
+                                    <div class="d-flex justify-content-between">
+                                          <span class="fw-bold text-wrap" t-esc="line.orderDisplayProductName.name" />
+                                          <span t-esc="this.env.utils.formatCurrency(line.price_subtotal)" />
+                                    </div>
+                                    <div class="small">
+                                          <t t-if="line.qty">Qty:
+                                          <t t-esc="line.qty" />
+                                          </t>
+                                          <t t-if="line.displayPriceUnit"> @
+                                          <t t-esc="line.displayPriceUnit" />
+                                          </t>
+                                          <t t-if="line.product_id?.uom_id">
+                                          <t t-esc="line.product_id?.uom_id.name" />
+                                          </t>
+                                    </div>
+                                    <t t-if="line.discount and line.discount !== '0'">
+                                          <div class="text-danger small">Discount:
+                                          <t t-esc="line.discount" />%
+                                          </div>
+                                    </t>
+                                    <t t-if="line.customer_note">
+                                          <div class="text-bg-warning bg-opacity-25 rounded p-1 small mt-1" t-esc="line.customer_note" />
+                                    </t>
+                              </div>
+                              <hr />
+
+                              <!-- Totals -->
+                              <div class="d-flex justify-content-between fw-bold fs-5">
+                                    <span>Sub Total</span>
+                                    <span class="text-end">
+                                          <span class="small d-block">
+                                                <t t-esc="this.env.utils.formatCurrency(this.props.order.priceExcl)"/>
+                                          </span>
+                                    </span>
+                              </div>
+                              <div class="d-flex justify-content-between fw-bold fs-5">
+                                    <span>Total</span>
+                                    <span class="text-end">
+                                          <span class="small d-block">
+                                                <t t-esc="this.env.utils.formatCurrency(this.props.order.priceIncl)"/>
+                                          </span>
+                                    </span>
+                              </div>
+                              <!-- Rounding & To Pay -->
+                              <t t-if="this.props.order.appliedRounding">
+                                    <div class="d-flex justify-content-between">
+                                          <span>Rounding:</span>
+                                          <span t-esc="this.props.order.appliedRounding" />
+                                    </div>
+                              </t>
+                              <div class="fw-bold d-flex justify-content-between">
+                                    <span>To Pay:</span>
+                                    <span t-esc="this.props.order.currencyDisplayPriceIncl" />
+                              </div>
+                              <!-- Payments -->
+                              <t t-if="this.props.order.payment_ids.length > 0">
+                                    <hr />
+                                    <div class="fw-bold">Payment</div>
+                                    <t t-foreach="this.props.order.payment_ids" t-as="line" t-key="line_index">
+                                          <div class="d-flex justify-content-between">
+                                          <span t-esc="line.payment_method_id.name" />
+                                          <span t-esc="line.amount" />
+                                          </div>
+                                    </t>
+                              </t>
+
+                              <!-- Change -->
+                              <t t-if="this.props.order.change">
+                                    <div class="d-flex justify-content-between">
+                                          <span>Change:</span>
+                                          <span t-esc="this.env.utils.formatCurrency(this.props.order.change)" />
+                                    </div>
+                              </t>
+
+                              <!-- Normalization Information -->
+                              <t t-if="this.props.order.is_normalized">
+                                    <div class="mt-3 text-center small">
+                                          <div><strong>Informations de Normalisation</strong></div>
+                                          <div>Code MECEF: <t t-esc="this.props.order.secu_codemecefdgi" /></div>
+                                          <div>NIM: <t t-esc="this.props.order.secu_nim" /></div>
+                                          <div>Date de Normalisation: <t t-esc="this.props.order.normalization_date" /></div>
+                                          <div>Compteur: <t t-esc="this.props.order.secu_counters" /></div>
+                                          <div>Date et Heure MECEF: <t t-esc="this.props.order.secu_datetime" /></div>
+                                    </div>
+                              </t>
+
+                              <!-- Footer -->
+                              <hr />
+                              <div class="text-center">
+                                    <div t-esc="this.props.order.name"/>
+                                    <div t-esc="this.env.services.pos.getReceiptDate(this.props.order)"/>
+                                    <p>Thank you for dining with us!</p>
+                              </div>
+                        </div>
+                  ]]></field>
+            </record>
+
+            <record id="detailed_invoice_receipt" model="pos.receipt">
+                  <field name="name">Detailed Invoice Receipt</field>
+                  <field name="design_receipt"><![CDATA[
+                        <div class="pos-receipt p-3 border border-dark rounded-3 fs-6">
+                              <!-- Company Header -->
+                              <div class="text-center mb-2">
+                                    <img
+                                          t-att-src="this.props.order.config.receiptLogoUrl"
+                                          class="pos-receipt-logo mb-2" alt="Logo" style="max-height: 80px;" />
+                                    <h4 class="mb-0" t-esc="this.props.order.company.name" />
+                                    <small t-if="this.props.order.company.address"
+                                          t-esc="this.props.order.company.address" />
+                                    <div t-if="this.props.order.company.phone">Phone: <t
+                                          t-esc="this.props.order.company.phone" /></div>
+                                    <div t-if="this.props.order.company.email">Email: <t
+                                          t-esc="this.props.order.company.email" /></div>
+                                    <div t-if="this.props.order.company.website">Website: <t
+                                          t-esc="this.props.order.company.website" /></div>
+                                    <div t-if="this.props.order.company.vat">VAT: <t
+                                          t-esc="this.props.order.company.vat" /></div>
+                                    <div t-if="this.props.order.partner_id" class="text-center">
+                                          <t t-if="this.props.order.partner_id.parent_name">
+                                                <span t-esc="this.props.order.partner_id.parent_name" />,
+                                          </t>
+                                          <span t-esc="this.props.order.partner_id.name" />
+                                    </div>
+                                    <div t-if="this.props.order?.presetDateTime" class="pt-2 text-center">
+                                          <span>
+                                                <t t-out="this.props.order.preset_id.name"/>: <t t-out="this.props.order.presetDateTime"/>
+                                          </span>
+                                    </div>
+                                    <div t-if="this.props.order.config.header">
+                                          <t t-esc="this.props.order.config.header" />
+                                    </div>
+                              </div>
+
+                              <hr />
+
+                              <!-- Invoice Info -->
+                              <div class="mb-2">
+                                    <div>
+                                          <strong>Receipt: </strong>
+                                          <t t-esc="this.props.order.name" />
+                                    </div>
+                                    <div>
+                                          <strong>Date: </strong>
+                                          <t t-esc="this.env.services.pos.getReceiptDate(this.props.order)" />
+                                    </div>
+                                    <div t-if="this.props.order.getCashierName()">
+                                          <strong>Cashier: </strong>
+                                          <t t-esc="this.props.order.getCashierName()" />
+                                    </div>
+                                    <div t-if="this.props.order.tracking_number">
+                                          <strong>Tracking: </strong>
+                                          <t t-esc="this.props.order.tracking_number" />
+                                    </div>
+                              </div>
+
+                              <!-- Customer Info -->
+                              <div t-if="this.props.order.getPartner()" class="mb-2">
+                                    <div>
+                                          <strong>Customer: </strong>
+                                          <t t-esc="this.props.order.getPartner().name" />
+                                    </div>
+                                    <div t-if="this.props.order.getPartner().vat">VAT: <t t-esc="this.props.order.getPartner().vat" /></div>
+                              </div>
+
+                              <hr />
+
+                              <!-- Order Lines -->
+                              <table class="w-100 mb-2">
+                                    <thead>
+                                          <tr>
+                                          <th class="text-start">Item</th>
+                                          <th class="text-end">Qty</th>
+                                          <th class="text-end">Unit Price</th>
+                                          <th class="text-end">Total</th>
+                                          </tr>
+                                    </thead>
+                                    <tbody>
+                                          <t t-foreach="this.props.order.lines" t-as="line" t-key="line_index">
+                                          <tr>
+                                                <td t-attf-class="{{ line.combo_parent_id ? 'orderline-combo ps-4 fst-italic d-none' : '' }} {{ line.isSelected ? 'selected' : '' }}">
+                                                      <t t-esc="line.orderDisplayProductName.name" />
+                                                </td>
+                                                <td class="text-end">
+                                                      <t t-esc="line.qty" />
+                                                </td>
+                                                <td class="text-end">
+                                                      <t t-esc="line.displayPriceUnit" />
+                                                </td>
+                                                <td class="text-end">
+                                                      <t t-esc="this.env.utils.formatCurrency(line.price_subtotal)" />
+                                                </td>
+                                          </tr>
+                                          <tr t-if="line.discount and line.discount !== '0'">
+                                                <td colspan="4" class="text-warning small">Discount: <t t-esc="line.discount" />
+                                                      %</td>
+                                          </tr>
+                                          </t>
+                                    </tbody>
+                              </table>
+
+                              <!-- Tax Summary -->
+                              <div t-if="this.props.order.prices.taxDetails and this.props.order.prices.taxDetails.has_tax_groups" class="mb-2">
+                                    <strong>Tax Breakdown:</strong>
+                                    <t t-set="taxTotals" t-value="this.props.order.prices.taxDetails"/>
+                                    <t t-if="taxTotals and taxTotals.has_tax_groups">
+                                          <t t-foreach="taxTotals.subtotals" t-as="subtotal" t-key="subtotal.name">
+                                          <div t-foreach="subtotal.tax_groups" t-as="tax_group" t-key="tax_group.id" class="d-flex">
+                                                <span>
+                                                      <span t-esc="tax_group.group_name"/>
+                                                      <t t-if="showTaxGroupLabels">
+                                                      (<span t-if="tax_group.group_label" t-out="tax_group.group_label"/>)
+                                                      </t>
+                                                      <t id="tax_base" t-if="!taxTotals.same_tax_base">
+                                                      on
+                                                      <span t-esc="this.env.utils.formatCurrency(tax_group.base_amount_currency)"/>
+                                                      </t>
+                                                </span>
+                                                <span t-out="this.env.utils.roundCurrency(tax_group.tax_amount_currency)" class="ms-auto font-monospace"/>
+                                          </div>
+                                          </t>
+                                    </t>
+                              </div>
+
+                              <!-- Totals -->
+                              <hr />
+                              <div class="d-flex justify-content-between fw-bold fs-5">
+                                    <span>Sub Total</span>
+                                    <span class="text-end">
+                                          <span t-esc="this.env.utils.formatCurrency(this.props.order.priceExcl)" />
+                                    </span>
+                              </div>
+                              <div class="d-flex justify-content-between fw-bold fs-5">
+                                    <span>Total</span>
+                                    <span class="text-end">
+                                          <span t-esc="this.env.utils.formatCurrency(this.props.order.priceIncl)" />
+                                    </span>
+                              </div>
+                              <div t-if="this.props.order.appliedRounding" class="d-flex justify-content-between">
+                                    <span>Rounding:</span>
+                                    <span t-esc="this.env.utils.formatCurrency(this.props.order.appliedRounding)" />
+                              </div>
+
+                              <div class="d-flex justify-content-between fw-bold">
+                                    <span>Amount to Pay:</span>
+                                    <span t-esc="this.props.order.currencyDisplayPriceIncl"/>
+                              </div>
+
+                              <!-- Payment Lines -->
+                              <div class="mt-2">
+                                    <strong>Payments:</strong>
+                                    <t t-foreach="this.props.order.payment_ids" t-as="line" t-key="line_index">
+                                          <div class="d-flex justify-content-between">
+                                          <span t-esc="line.payment_method_id.name" />
+                                          <span t-esc="this.env.utils.formatCurrency(line.amount)" />
+                                          </div>
+                                    </t>
+                              </div>
+
+                              <!-- Change -->
+                              <div t-if="this.props.order.change" class="d-flex justify-content-between">
+                                    <span>Change:</span>
+                                    <span t-esc="this.env.utils.formatCurrency(this.props.order.change)" />
+                              </div>
+
+                              <!-- Discount -->
+                              <div t-if="this.props.order.getTotalDiscount()" class="d-flex justify-content-between text-danger">
+                                    <span>Discount:</span>
+                                    <span t-esc="this.env.utils.formatCurrency(this.props.order.getTotalDiscount())" />
+                              </div>
+
+                              <!-- QR and Portal -->
+                              <t t-if="['qr_code', 'qr_code_and_url'].includes(this.props.order.company.point_of_sale_ticket_portal_url_display_mode)">
+                                    <div class="text-center mt-2">
+                                    <img t-att-src="this.env.services.pos.getQrCode(this.props.order)" style="width:120px;height:120px" />
+                                    <div class="small mt-1">Code:
+                                          <t t-esc="this.props.order.ticket_code" />
+                                    </div>
+                                    </div>
+                              </t>
+                              <div t-if="['url','qr_code_and_url'].includes(this.props.order.company.point_of_sale_ticket_portal_url_display_mode)">
+                                    <div class="small text-center">Portal URL:
+                                          <t t-out="`${this.props.order.config._base_url}/pos/ticket`" />
+                                    </div>
+
+                                    <!-- Normalization Information -->
+                                    <t t-if="this.props.order.is_normalized">
+                                          <div class="mt-3 text-center small">
+                                                <div><strong>Informations de Normalisation</strong></div>
+                                                <div>Code MECEF: <t t-esc="this.props.order.secu_codemecefdgi" /></div>
+                                                <div>NIM: <t t-esc="this.props.order.secu_nim" /></div>
+                                                <div>Date de Normalisation: <t t-esc="this.props.order.normalization_date" /></div>
+                                                <div>Compteur: <t t-esc="this.props.order.secu_counters" /></div>
+                                                <div>Date et Heure MECEF: <t t-esc="this.props.order.secu_datetime" /></div>
+                                          </div>
+                                    </t>
+
+                                    <!-- Footer -->
+                                    <div t-if="this.props.order.config.footer" class="mt-3 text-center" style="white-space: pre-line;">
+                                          <t t-esc="this.props.order.config.footer" />
+                                    </div>
+
+                                    <!-- Order Info -->
+                                    <div class="mt-2 text-center small text-muted">
+                                          <div t-esc="this.props.order.name" />
+                                          <div t-esc="this.env.services.pos.getReceiptDate(this.props.order)" />
+                                    </div>
+                              </div>
+                        </div>
+                  ]]></field>
+            </record>
+
+            <record id="modern_receipt" model="pos.receipt">
+                  <field name="name">Modern Receipt Design</field>
+                  <field name="design_receipt"><![CDATA[
+                        <div class="pos-receipt modern p-3" style="font-family: 'Helvetica Neue', sans-serif; font-size: 14px; color: #222;">
+                              <!-- Logo & Header -->
+                              <div class="text-center mb-3">
+                                    <img t-att-src="this.props.order.config.receiptLogoUrl"
+                                          alt="Logo" style="max-height: 60px; object-fit: contain;" />
+                                    <div class="mt-2 fw-bold" style="font-size: 18px;" t-esc="this.props.order.company.name" />
+                              </div>
+
+                              <!-- Tracking Number (big or normal) -->
+                              <div t-if="this.props.order.datracking_number" class="text-center mb-2">
+                                    <div t-attf-class="{{ 1 ? 'fs-1 fw-bold' : 'fs-4 fw-bold' }}"
+                                          t-esc="this.props.order.datracking_number" />
+                              </div>
+
+                              <!-- Contact Info -->
+                              <div class="text-center text-muted small mb-3">
+                                    <div t-if="this.props.order.company.phone">📞 <t t-esc="this.props.order.company.phone" />
+                                    </div>
+                                    <div t-if="this.props.order.company.email">✉️ <t t-esc="this.props.order.company.email" />
+                                    </div>
+                                    <div t-if="this.props.order.company.website">🌐 <t t-esc="this.props.order.company.website" />
+                                    </div>
+                              </div>
+
+                              <!-- Self Order Details -->
+                              <div class="text-center mb-2">
+                                    <div t-if="this.props.order.preset_id">
+                                          <strong>Service:</strong>
+                                          <t t-esc="this.props.order.preset_id?.name" />
+                                    </div>
+                                    <div t-if="this.props.order.table_tracker">Table Tracker: <b t-esc="this.props.order.table_tracker" /></div>
+                              </div>
+
+                              <!-- Order Lines -->
+                              <div class="mb-3">
+                                    <div class="fw-bold border-bottom pb-1 mb-2">🧾 Order Summary</div>
+                                    <t t-foreach="this.props.order.lines" t-as="line" t-key="line_index">
+                                          <div class="d-flex justify-content-between align-items-start mb-2">
+                                          <div class="w-75" t-attf-class="{{ line.combo_parent_id ? 'orderline-combo ms-4 fst-italic d-none' : '' }} {{ line.isSelected ? 'selected' : '' }}">
+                                                <div class="fw-bold text-break">
+                                                      <t t-esc="line.orderDisplayProductName.name" />
+                                                </div>
+                                                <div class="text-muted small"> Qty: <t t-esc="line.qty" /> × <t
+                                                      t-esc="line.displayPriceUnit" />
+                                                                  <t t-if="line.displayPriceUnit">/ <t t-esc="line.displayPriceUnit" />
+                                                      </t>
+                                                </div>
+                                                <div t-if="line.discount and line.discount !== '0'" class="text-danger small">
+                                                      Discount: <t t-esc="line.discount" />% </div>
+                                                <div t-if="line.customer_note"
+                                                      class="bg-warning bg-opacity-25 px-2 py-1 rounded small mt-1"> 📝 <t
+                                                      t-esc="line.customer_note" />
+                                                </div>
+                                          </div>
+                                          <div class="fw-bold text-end w-25">
+                                                <t t-esc="this.env.utils.formatCurrency(line.price_subtotal)" />
+                                          </div>
+                                          </div>
+                                    </t>
+                              </div>
+
+                              <!-- Taxes -->
+                              <t t-set="taxTotals" t-value="this.props.order.prices.taxDetails" />
+                              <div t-if="taxTotals" class="mb-3">
+                                    <div class="fw-bold border-bottom pb-1 mb-2">🧾 Tax Summary</div>
+                                    <div t-if="taxTotals and taxTotals.has_tax_groups">
+                                          <t t-foreach="taxTotals.subtotals" t-as="subtotal" t-key="subtotal.name">
+                                          <div t-foreach="subtotal.tax_groups" t-as="tax_group" t-key="tax_group.id" class="d-flex justify-content-between">
+                                                <span>
+                                                      <span t-esc="tax_group.group_name" />
+                                                      <t t-if="showTaxGroupLabels">
+                                                      (<span t-if="tax_group.group_label" t-out="tax_group.group_label" />)
+                                                      </t>
+                                                      <t id="tax_base" t-if="!taxTotals.same_tax_base">
+                                                      on
+                                                      <span t-esc="this.env.uitls.roundCurrency(tax_group.base_amount_currency)" />
+                                                      </t>
+                                                </span>
+                                                <span t-out="this.env.utils.roundCurrency(tax_group.tax_amount_currency)" class="ms-auto font-monospace" />
+                                          </div>
+                                          </t>
+                                    </div>
+                              </div>
+
+                              <!-- Totals -->
+                              <div class="fw-bold fs-5 d-flex justify-content-between border-top pt-2 mb-2">
+                                    Total
+                                    <span class="text-end">
+                                          <span t-esc="this.env.utils.formatCurrency(this.props.order.priceIncl)" />
+                                    </span>
+                              </div>
+                              <div class="fw-bold fs-5 d-flex justify-content-between border-top pt-2 mb-2">
+                                    Sub Total
+                                    <span class="text-end">
+                                          <span t-esc="this.env.utils.formatCurrency(this.props.order.priceExcl)" />
+                                    </span>
+                              </div>
+                              <t t-if="this.props.order.appliedRounding">
+                                    <div class="d-flex justify-content-between">
+                                          <span>Rounding</span>
+                                          <span>
+                                          <t t-esc="this.env.utils.formatCurrency(this.props.order.appliedRounding)" />
+                                          </span>
+                                    </div>
+                                    <div class="d-flex justify-content-between fw-bold">
+                                          <span>To Pay</span>
+                                          <span>
+                                          <t t-esc="this.env.utils.formatCurrency(this.props.order.priceIncl)" />
+                                          </span>
+                                    </div>
+                              </t>
+
+                              <!-- Payments -->
+                              <div class="fw-bold mt-3">💳 Payment</div>
+                              <t t-foreach="this.props.order.payment_ids" t-as="line" t-key="line_index">
+                                    <div class="d-flex justify-content-between">
+                                          <span>
+                                          <t t-esc="line.payment_method_id.name" />
+                                          </span>
+                                          <span>
+                                          <t t-esc="this.env.utils.formatCurrency(line.amount)" />
+                                          </span>
+                                    </div>
+                              </t>
+                              <t t-if="this.props.order.change">
+                                    <div class="d-flex justify-content-between text-danger">
+                                          <span>Change</span>
+                                          <span>
+                                          <t t-esc="this.env.utils.formatCurrency(this.props.order.change)" />
+                                          </span>
+                                    </div>
+                              </t>
+                              <div t-if="this.props.order.getTotalDiscount()" class="d-flex justify-content-between text-danger">
+                                    <span>Discount:</span>
+                                    <span t-esc="this.env.utils.formatCurrency(this.props.order.getTotalDiscount())" />
+                              </div>
+
+                              <!-- QR and Portal -->
+                              <t t-if="['qr_code', 'qr_code_and_url'].includes(this.props.order.company.point_of_sale_ticket_portal_url_display_mode)">
+                                    <div class="text-center mt-2">
+                                    <img t-att-src="this.env.services.pos.getQrCode(this.props.order)" style="width:120px;height:120px" />
+                                    <div class="small mt-1">Code:
+                                          <t t-esc="this.props.order.ticket_code" />
+                                    </div>
+                                    </div>
+                              </t>
+                              <div t-if="['url','qr_code_and_url'].includes(this.props.order.company.point_of_sale_ticket_portal_url_display_mode)">
+                                    <div class="small text-center">Portal URL:
+                                    <t t-out="`${this.props.order.config._base_url}/pos/ticket`" />
+                                    </div>
+
+                              <!-- Normalization Information -->
+                              <t t-if="this.props.order.is_normalized">
+                                    <div class="mt-3 text-center small">
+                                          <div><strong>Informations de Normalisation</strong></div>
+                                          <div>Code MECEF: <t t-esc="this.props.order.secu_codemecefdgi" /></div>
+                                          <div>NIM: <t t-esc="this.props.order.secu_nim" /></div>
+                                          <div>Date de Normalisation: <t t-esc="this.props.order.normalization_date" /></div>
+                                          <div>Compteur: <t t-esc="this.props.order.secu_counters" /></div>
+                                          <div>Date et Heure MECEF: <t t-esc="this.props.order.secu_datetime" /></div>
+                                    </div>
+                              </t>
+
+                                    <!-- Footer -->
+                                    <div t-if="this.props.order.config.footer" class="mt-3 text-center" style="white-space: pre-line;">
+                                    <t t-esc="this.props.order.config.footer" />
+                                    </div>
+
+                                    <!-- Order Info -->
+                                    <div class="mt-2 text-center small text-muted">
+                                    <div t-esc="this.props.order.name" />
+                                    <div t-esc="this.props.order.date" />
+                                    <div t-esc="this.env.services.pos.getReceiptDate(this.props.order)" />
+                                    </div>
+                              </div>
+                        </div>
+                  ]]></field>
+            </record>
+            <record id="pos_receipt_design_mecef" model="pos.receipt">
+                  <field name="name">MECEF Receipt Design</field>
+                  <field name="design_receipt"><![CDATA[
+                            <div class="pos-receipt p-2 text-start">
+                                <!-- Logo and Store Name -->
+                                <img t-att-src="this.props.order.config.receiptLogoUrl" alt="Logo" class="pos-receipt-logo mb-2" />
+                                <h4 class="text-center" t-esc="this.props.order.company.name" />
+                            
+                                <!-- Contact Info -->
+                                <div class="text-center mb-2">
+                                    <t t-if="this.props.order.company.phone">
+                                        <div><span class="fw-bold">Tel:</span> <t t-esc="this.props.order.company.phone" /></div>
+                                    </t>
+                                    <t t-if="this.props.order.company.vat">
+                                        <div><span class="fw-bold">IFU:</span> <t t-esc="this.props.order.company.vat" /></div>
+                                    </t>
+                                    <t t-if="this.props.order.company.website">
+                                        <div><span class="fw-bold">Site:</span> <span t-esc="this.props.order.company.website" /></div>
+                                    </t>
+                                    <t t-if="this.props.order.company.email">
+                                        <div><span class="fw-bold">Email:</span> <t t-esc="this.props.order.company.email" /></div>
+                                    </t>
+                                    <t t-if="this.props.order.company.id">
+                                        <div><span class="fw-bold">RCCM:</span> <t t-esc="this.props.order.company.company_registry" /></div>
+                                    </t>
+                                    <t t-if="this.props.order.company.street">
+                                        <div><span class="fw-bold">Adresse:</span> <t t-esc="this.props.order.company.street" /></div>
+                                    </t>
+                                    <hr style="border-top: 1px dashed #888; margin: 6px 0;"/>
+                                    <t t-if="this.props.order.config.header">
+                                        <div style="white-space:pre-line"><t t-esc="this.props.order.config.header"/></div>
+                                    </t>
+                                </div>
+                            
+                                <!-- Order Meta Info -->
+                                <div class="mt-2 text-center small text-muted">
+                                    <div><span class="fw-bold">Date:</span> <t t-if="this.props.order.date_order" t-esc="this.env.services.pos.getReceiptDate(this.props.order)" /></div>
+                                    <div><span class="fw-bold">Référence:</span> <t t-esc="this.props.order.name" /></div>
+                                    <hr style="border-top: 1px dashed #888; margin: 6px 0;"/>
+                                </div>
+                                <div class="mb-2 small">
+                                    <t t-if="this.env.services.pos.getCashier()">
+                                        <div><span class="fw-bold">Vendeur:</span> <t t-esc="this.env.services.pos.getCashier().name" /> (ID: <t t-esc="this.env.services.pos.getCashier().id" />)</div>
+                                    </t>
+                                </div>
+                            
+                                <!-- Client Info -->
+                                <div class="mb-2 small">
+                                    <t t-if="this.props.order.partner_id">
+                                        <div>
+                                            <span class="fw-bold">Client:</span> <t t-esc="this.props.order.partner_id.name" /><br/>
+                                            <t t-if="this.props.order.partner_id.street">
+                                                <span class="fw-bold">Adresse:</span> <t t-esc="this.props.order.partner_id.street" /><br/>
+                                            </t>
+                                            <t t-if="this.props.order.partner_id.vat">
+                                                <span class="fw-bold">IFU:</span> <t t-esc="this.props.order.partner_id.vat" /><br/>
+                                            </t>
+                                            <t t-if="this.props.order.partner_id.phone">
+                                                <span class="fw-bold">Téléphone:</span> <t t-esc="this.props.order.partner_id.phone" /><br/>
+                                            </t>
+                                            <t t-if="this.props.order.partner_id.email">
+                                                <span class="fw-bold">Email:</span> <t t-esc="this.props.order.partner_id.email" /><br/>
+                                            </t>
+                                            <t t-if="this.props.order.partner_id.property_account_position_id">
+                                                <span class="fw-bold">Monnaie:</span> <t t-esc="this.props.order.partner_id.property_account_position_id.currency_id.name" />
+                                            </t>
+                                        </div>
+                                    </t>
+                                </div>
+                            
+                                <!-- Orderlines -->
+                                <div class="mt-3">
+                                    <table class="w-100" style="font-size: 11px; border-collapse: collapse;">
+                                        <!-- En-tête -->
+                                        <thead>
+                                            <tr style="background-color: #e9ecef; font-weight: bold; text-transform: uppercase;">
+                                                <th class="text-start ps-1" style="width: 45%;">Produit</th>
+                                                <th class="text-center" style="width: 10%;">Taxe</th>
+                                                <th class="text-center" style="width: 10%;">Qté</th>
+                                                <th class="text-end" style="width: 15%;">PU TTC</th>
+                                                <th class="text-end pe-1" style="width: 20%; background-color: #f1f3f5;">Total</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <t t-foreach="this.props.order.lines" t-as="line" t-key="line_index">
+                                                <tr style="border-top: 1px dashed #ccc;">
+                                                    <td class="text-start ps-1 py-1"
+                                                        t-attf-class="{{ line.combo_parent_id ? 'orderline-combo ps-4 fst-italic text-muted' : '' }} {{ line.isSelected ? 'fw-bold' : '' }}">
+                                                        <t t-esc="line.orderDisplayProductName.name" />
+                                                        <t t-if="line.orderDisplayProductName.attributeString">
+                                                            <div class="small text-muted">
+                                                                <t t-esc="line.orderDisplayProductName.attributeString" />
+                                                            </div>
+                                                        </t>
+                                                        <t t-if="line.customer_note">
+                                                            <div class="small text-muted">
+                                                                <t t-esc="line.customer_note" />
+                                                            </div>
+                                                        </t>
+                                                    </td>
+                                                    <td class="text-center py-1">
+                                                        <t t-if="!line.combo_parent_id">
+                                                            <!-- Affiche le(s) nom(s) de taxe si disponibles, puis le groupe fiscal -->
+                                                            <t t-if="line.tax_ids_after_fiscal_position &amp;&amp; line.tax_ids_after_fiscal_position.length">
+                                                                <t t-foreach="line.tax_ids_after_fiscal_position" t-as="tax" t-key="tax.id">
+                                                                    <div class="small">
+                                                                        <t t-if="tax.name">
+                                                                            <t t-esc="tax.name" />
+                                                                        </t>
+                                                                        <t t-elif="tax.amount">
+                                                                            <t t-esc="tax.amount + '%'" />
+                                                                        </t>
+                                                                    </div>
+                                                                </t>
+                                                                <div class="small text-muted">Groupe: <t t-esc="line.taxgroup or 'B'"/></div>
+                                                            </t>
+                                                            <t t-elif="line.taxgroup">
+                                                                <t t-esc="line.taxgroup"/>
+                                                            </t>
+                                                            <t t-else="">
+                                                                <t t-esc="'B'"/>
+                                                            </t>
+                                                        </t>
+                                                    </td>
+                                                    <td class="text-center py-1 fw-bold">
+                                                        <t t-esc="line.qty" />
+                                                    </td>
+                                                    <td class="text-end py-1">
+                                                        <t t-if="!line.combo_parent_id">
+                                                            <t t-esc="this.env.utils.formatCurrency(line.price_unit)" />
+                                                        </t>
+                                                    </td>
+                                                    <td class="text-end pe-1 py-1 fw-bold" style="background-color: #f8f9fa;">
+                                                        <t t-if="!line.combo_parent_id">
+                                                            <t t-esc="this.env.utils.formatCurrency(line.price_subtotal_incl)" />
+                                                        </t>
+                                                    </td>
+                                                </tr>
+                                            </t>
+                                        </tbody>
+                                    </table>
+                                </div>        
+                            
+                                <!-- Totaux : HT + AIB + TTC -->
+                                <div class="border-top pt-2">
+                                    <!-- Utilisation des getters corrects du modèle PosOrder pour éviter le crash -->
+                                    <t t-set="total_ht_lines" t-value="this.props.order.priceExcl" />
+                                    <t t-set="total_ttc_lines" t-value="this.props.order.priceIncl" />
+                                    <t t-set="aib_calcule" t-value="Math.round(total_ttc_lines - total_ht_lines)" />
+                                
+                                    <!-- Total HT -->
+                                    <div class="d-flex justify-content-between fw-bold">
+                                        <span>Total HT</span>
+                                        <span class="text-end">
+                                            <t t-esc="this.env.utils.formatCurrency(total_ht_lines)" />
+                                        </span>
+                                    </div>
+                                
+                                    <!-- AIB 1% (ou TVA) affiché même si négatif (remboursement) -->
+                                    <t t-if="aib_calcule != 0">
+                                        <div class="d-flex justify-content-between fw-bold">
+                                            <span>TVA 18%</span>
+                                            <span class="text-end">
+                                                <t t-esc="this.env.utils.formatCurrency(aib_calcule)" />
+                                            </span>
+                                        </div>
+                                    </t>
+                                
+                                    <!-- Total TTC -->
+                                    <div class="d-flex justify-content-between fw-bold fs-4 mt-2 pt-2 border-top border-dark">
+                                        <span>Total</span>
+                                        <span class="text-end">
+                                            <t t-esc="this.env.utils.formatCurrency(total_ttc_lines)" />
+                                        </span>
+                                    </div>
+                                </div>
+                            
+                                <!-- Payments -->
+                                <div class="mt-2">
+                                    <t t-set="total_paid" t-value="this.props.order.payment_ids.reduce((s, p) => s + (p.amount || 0), 0)" />
+                        
+                                    <t t-if="this.props.order.payment_ids &amp;&amp; this.props.order.payment_ids.length">
+                                        <!-- Liste détaillée des paiements: méthode et montant -->
+                                        <t t-foreach="this.props.order.payment_ids" t-as="line" t-key="line_index">
+                                            <div class="d-flex justify-content-between">
+                                                <span>
+                                                    <t t-if="line.amount &lt; 0">
+                                                        RENDU
+                                                    </t>
+                                                    <t t-else="">
+                                                        <t t-if="line.payment_method_id">
+                                                            <t t-esc="line.payment_method_id.name"/>
+                                                        </t>
+                                                        <t t-if="!line.payment_method_id">
+                                                            <t t-esc="line.name"/>
+                                                        </t>
+                                                    </t>
+                                                </span>
+                                                <span t-esc="this.env.utils.formatCurrency(line.amount &lt; 0 ? -line.amount : line.amount)"/>
+                                            </div>
+                                        </t>
+
+                                        <div class="d-flex justify-content-between mt-1">
+                                            <span>Montant reçu</span>
+                                            <span t-esc="this.env.utils.formatCurrency(total_paid)" />
+                                        </div>
+                                        <t t-set="remaining" t-value="Math.max(0, total_ttc_lines - total_paid)" />
+                                        <t t-if="remaining &gt; 0">
+                                            <div class="d-flex justify-content-between fw-bold">
+                                                <span>Montant restant</span>
+                                                <span t-esc="this.env.utils.formatCurrency(remaining)" />
+                                            </div>
+                                        </t>
+                                    </t>
+                                </div>
+                            
+                                <!-- Discounts -->
+                                <t t-if="this.props.order.getTotalDiscount() > 0">
+                                    <div class="d-flex justify-content-between mt-2">
+                                        <span>Remise</span>
+                                        <span t-esc="this.env.utils.formatCurrency(this.props.order.getTotalDiscount())" />
+                                    </div>
+                                </t>
+                            
+                                <!-- Delivery -->
+                                <t t-if="this.props.order.getShippingDate()">
+                                    <div class="mt-2 small">
+                                        Livraison: <t t-esc="this.props.order.getShippingDate()" />
+                                    </div>
+                                </t>
+                            
+                                <!-- Informations de Normalisation MECEF -->
+                                <!-- Informations de Normalisation MECEF - Design identique à la facture A4 -->
+                                <t t-if="this.props.order.is_normalized">
+                                    <div class="text-center mt-4" style="border-top: 2px dashed #000; padding-top: 15px;">
+                                        <div style="display: inline-block; width: 90%; max-width: 350px;">
+                                            <table style="width: 100%; border: 1px solid #000; border-collapse: collapse; font-size: 12px;">
+                                                <tr style="background-color: #f1f1f1; text-align: center;">
+                                                    <td colspan="2" style="padding: 6px; font-weight: bold;">
+                                                        <strong>MECEF Code / DGI</strong>
+                                                    </td>
+                                                </tr>
+                                                <tr style="background-color: #f9f9f9;">
+                                                    <td colspan="2" style="padding: 6px; text-align: center; font-weight: bold; font-size: 13px;">
+                                                        <t t-esc="this.props.order.secu_codemecefdgi" />
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td style="width: 60%; padding: 6px; border-top: 1px solid #000; vertical-align: top;">
+                                                        <div style="margin-bottom: 8px;">
+                                                            <strong>MECEF NIM :</strong> <t t-esc="this.props.order.secu_nim" />
+                                                        </div>
+                                                        <div style="border-top: 1px solid #000; padding-top: 8px;">
+                                                            <strong>MECEF Compteur :</strong> <t t-esc="this.props.order.secu_counters" />
+                                                        </div>
+                                                        <div style="border-top: 1px solid #000; padding-top: 8px;">
+                                                            <strong>MECEF Heure :</strong> <t t-esc="this.props.order.secu_datetime" />
+                                                        </div>
+                                                    </td>
+                                                    <td style="width: 40%; padding: 6px; border-left: 1px solid #000; border-top: 1px solid #000; text-align: center;">
+                                                        <t t-if="this.props.order.qr_code_image">
+                                                            <img t-att-src="'/web/image/pos.order/' + this.props.order.id + '/qr_code_image'"
+                                                                 style="max-width: 100px; max-height: 100px; border: 1px solid #000; padding: 5px;" />
+                                                        </t>
+                                                    </td>
+                                                </tr>
+                                            </table>
+                                        </div>
+                                    </div>
+                                </t>
+                            
+                            </div>
+                            <div class="text-center mt-3 fw-bold" style="font-size: 13px;">Merci pour votre commande !!! </div>
+                  ]]></field>
+            </record>
+      </data>
+</odoo>

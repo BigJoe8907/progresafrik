@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_avance_refuse_wizard_form" model="ir.ui.view">
+        <field name="name">avance.achat.refuse.wizard.form</field>
+        <field name="model">avance.achat.refuse.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Motif du refus">
+                <group>
+                    <field name="avance_id" invisible="1"/>
+                    <field name="reason" nolabel="1"
+                           placeholder="Pourquoi cette demande est-elle refusee ?"/>
+                </group>
+                <footer>
+                    <button name="action_confirm" type="object"
+                            string="Refuser" class="btn-primary"/>
+                    <button string="Annuler" class="btn-secondary"
+                            special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+</odoo>

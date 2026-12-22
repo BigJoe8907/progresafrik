@@ -1,0 +1,206 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!--
+        Écran « Ordre de virement » (maquette du 22/10/2026) : le lot de paie vu depuis
+        Banques Employés › Ordres de virement. Carte principale (boutons, frise du lot,
+        bandeau et chiffres clés, salariés écartés, configuration et totaux par banque,
+        onglets) et colonne de droite (contrôles avant l'envoi, documents, discussion).
+        Vue à part : le formulaire du lot dans l'application Paie ne change pas.
+    -->
+    <record id="hr_payslip_run_view_list_ordre_virement_ecran" model="ir.ui.view">
+        <field name="name">hr.payslip.run.list.ordre.virement.ecran</field>
+        <field name="model">hr.payslip.run</field>
+        <field name="priority">100</field>
+        <field name="arch" type="xml">
+            <list string="Ordres de virement" create="0" delete="0">
+                <field name="name" string="Lot de paie"/>
+                <field name="date_start"/>
+                <field name="date_end"/>
+                <field name="payslip_count" string="Bulletins"/>
+                <field name="vf_ov_net_lot" sum="Total"/>
+                <field name="currency_id" column_invisible="1"/>
+                <field name="state" widget="badge"
+                       decoration-info="state in ('draft', 'verify')"
+                       decoration-success="state == 'close'"
+                       decoration-primary="state == 'paid'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="hr_payslip_run_view_form_ordre_virement_ecran" model="ir.ui.view">
+        <field name="name">hr.payslip.run.form.ordre.virement.ecran</field>
+        <field name="model">hr.payslip.run</field>
+        <field name="priority">100</field>
+        <field name="arch" type="xml">
+            <form string="Ordre de virement" class="vf_page vf_chatter_aside vf_ov" create="0" delete="0">
+                <field name="currency_id" invisible="1"/>
+                <field name="virement_ordre_ids" invisible="1"/>
+                <sheet>
+                    <div class="vf_layout">
+                        <div class="vf_main">
+                            <div class="vf_top">
+                                <div class="vf_top_buttons">
+                                    <button name="action_generate_virement" string="Générer Ordre de virement"
+                                            type="object" icon="fa-money" class="oe_highlight"/>
+                                    <button name="action_exporter_virements_excel" string="Export Excel des virements"
+                                            type="object" icon="fa-file-excel-o" class="btn-secondary"/>
+                                    <button name="action_imprimer_ordres_virement" string="Imprimer"
+                                            type="object" icon="fa-print" class="btn-secondary"
+                                            invisible="not virement_ordre_ids"/>
+                                </div>
+                                <field name="state" widget="statusbar" readonly="1"
+                                       statusbar_visible="draft,verify,close,paid"/>
+                            </div>
+
+                            <!-- Bandeau : les ordres du lot et les chiffres clés -->
+                            <div class="vf_band">
+                                <div class="vf_band_who">
+                                    <span class="vf_icon_box"><i class="fa fa-university" title="Ordre de virement"/></span>
+                                    <div class="vf_band_text">
+                                        <div class="vf_band_kicker">
+                                            <field name="vf_ov_etat" widget="badge" class="vf_ov_etat"
+                                                   decoration-success="vf_ov_etat == 'genere'"
+                                                   decoration-warning="vf_ov_etat == 'a_generer'"/>
+                                            <field name="vf_ov_kicker"/>
+                                        </div>
+                                        <field name="vf_ov_titre" class="vf_band_title"/>
+                                        <div class="vf_band_meta">
+                                            <span>Banque Source :</span>
+                                            <field name="vf_ov_banque_source" class="vf_strong" invisible="not vf_ov_banque_source"/>
+                                            <span invisible="vf_ov_banque_source">à choisir</span>
+                                            <span>· Origine :</span>
+                                            <field name="name" readonly="1"/>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="vf_kpis">
+                                    <div class="vf_kpi vf_kpi_primary">
+                                        <span class="vf_kpi_label">Montant Total (Net)</span>
+                                        <span class="vf_kpi_value"><field name="vf_ov_total" options="{'no_symbol': True}" digits="[16, 0]"/><small>FCFA</small></span>
+                                    </div>
+                                    <div class="vf_kpi">
+                                        <span class="vf_kpi_label">Bénéficiaires</span>
+                                        <span class="vf_kpi_value"><field name="vf_ov_nb_beneficiaires"/><small>· <field name="vf_ov_nb_banques"/> banque(s)</small></span>
+                                    </div>
+                                    <div class="vf_kpi vf_kpi_danger" invisible="not vf_ov_nb_ecartes">
+                                        <span class="vf_kpi_label">Écartés</span>
+                                        <span class="vf_kpi_value"><field name="vf_ov_nb_ecartes"/><small>sans compte</small></span>
+                                    </div>
+                                    <div class="vf_kpi" invisible="vf_ov_nb_ecartes">
+                                        <span class="vf_kpi_label">Écartés</span>
+                                        <span class="vf_kpi_value">0<small>sans compte</small></span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="vf_alerts vf_alerts_spaced">
+                                <div class="alert alert-warning vf_ov_alert" role="alert" invisible="not vf_ov_nb_ecartes">
+                                    <i class="fa fa-exclamation-triangle" title="Salariés écartés"/>
+                                    <field name="vf_ov_alerte_html" nolabel="1" readonly="1"/>
+                                    <button name="action_voir_salaries_ecartes" type="object"
+                                            string="Voir les salariés écartés" class="btn-secondary vf_ov_alert_btn"/>
+                                </div>
+                            </div>
+
+                            <div class="vf_cols vf_ov_cols">
+                                <div class="vf_col">
+                                    <div class="vf_section"><i class="fa fa-cog" title="Configuration"/> Configuration Virement</div>
+                                    <div class="vf_rows">
+                                        <div class="vf_row">
+                                            <label for="bank_id"/>
+                                            <field name="bank_id" placeholder="Banque de l'entreprise qui paie"
+                                                   options="{'no_create': True}"/>
+                                        </div>
+                                        <div class="vf_row">
+                                            <label for="vf_ov_objet"/>
+                                            <field name="vf_ov_objet"/>
+                                        </div>
+                                        <div class="vf_row">
+                                            <label for="name" string="Origine"/>
+                                            <field name="name" readonly="1"/>
+                                        </div>
+                                        <div class="vf_row">
+                                            <label for="vf_ov_lot_label"/>
+                                            <button name="action_open_payslips" type="object" class="btn btn-link vf_ov_lot_link">
+                                                <field name="vf_ov_lot_label"/>
+                                            </button>
+                                        </div>
+                                        <div class="vf_row">
+                                            <label for="company_id" string="Société"/>
+                                            <field name="company_id" readonly="1" options="{'no_open': True}"/>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="vf_col vf_col_wide">
+                                    <div class="vf_section vf_ov_section_end">
+                                        <i class="fa fa-bar-chart" title="Totaux par banque"/> Totaux par banque
+                                        <small>Bénéf. · Montant (Net)</small>
+                                    </div>
+                                    <field name="vf_ov_banques_html" nolabel="1" readonly="1"/>
+                                </div>
+                            </div>
+
+                            <notebook class="vf_tabs">
+                                <page string="Lignes de distribution" name="lignes" class="vf_count__vf_ov_nb_beneficiaires">
+                                    <field name="vf_ov_line_ids" readonly="1" nolabel="1" class="vf_ov_lines">
+                                        <list limit="20">
+                                            <field name="employee_id" string="Employé" options="{'no_open': True}"/>
+                                            <field name="target_bank_id" string="Banque Destination" options="{'no_open': True}"/>
+                                            <field name="vf_compte_masque" string="Numéro de Compte / IBAN" width="190px"/>
+                                            <field name="amount" string="Montant Net à Virer" sum="Total général" digits="[16, 0]" width="170px"/>
+                                        </list>
+                                    </field>
+                                </page>
+                                <page string="Salariés écartés" name="ecartes" class="vf_count__vf_ov_nb_ecartes vf_count_danger">
+                                    <field name="vf_ov_ecartes_html" nolabel="1" readonly="1"/>
+                                </page>
+                            </notebook>
+                        </div>
+
+                        <div class="vf_aside">
+                            <div class="vf_card">
+                                <span class="vf_card_title">Avant l'envoi à la banque</span>
+                                <field name="vf_ov_controles_html" nolabel="1" readonly="1"/>
+                            </div>
+                            <div class="vf_card" invisible="not virement_ordre_ids">
+                                <span class="vf_card_title">Documents à signer</span>
+                                <button name="action_imprimer_ordres_virement" type="object" class="btn btn-link vf_ov_doc">
+                                    <span>Ordres de virement et fiches de distribution (<field name="vf_ov_nb_banques"/> banque(s))</span>
+                                    <span class="vf_ov_pdf">PDF ›</span>
+                                </button>
+                            </div>
+                            <div class="vf_card">
+                                <span class="vf_card_title">Pour la banque</span>
+                                <button name="action_exporter_virements_excel" type="object" class="btn btn-link vf_ov_doc">
+                                    <span>Liste des virements : matricule, nom, banque, compte ou RIB, montant, libellé</span>
+                                    <span class="vf_ov_pdf">Excel ›</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_ordre_virement_ecran" model="ir.actions.act_window">
+        <field name="name">Ordres de virement</field>
+        <field name="res_model">hr.payslip.run</field>
+        <field name="view_mode">list,form</field>
+        <field name="view_ids" eval="[(5, 0, 0),
+            (0, 0, {'view_mode': 'list', 'view_id': ref('hr_payslip_run_view_list_ordre_virement_ecran')}),
+            (0, 0, {'view_mode': 'form', 'view_id': ref('hr_payslip_run_view_form_ordre_virement_ecran')})]"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Aucun lot de paie</p>
+            <p>Les ordres de virement se génèrent depuis un lot de paie créé dans l'application Paie.</p>
+        </field>
+    </record>
+
+    <menuitem id="menu_ordre_virement_ecran"
+              name="Ordres de virement"
+              parent="menu_hr_bank_paie"
+              action="action_ordre_virement_ecran"
+              groups="hr_payroll.group_hr_payroll_user"
+              sequence="20"/>
+</odoo>

@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="production_delivery_return_view_form" model="ir.ui.view">
+        <field name="name">production.delivery.return.form</field>
+        <field name="model">production.delivery.return</field>
+        <field name="arch" type="xml">
+            <form string="Retour d'écart de réception">
+                <header>
+                    <button name="action_confirm" type="object"
+                            string="Confirmer le retour" class="btn-primary"
+                            invisible="state != 'to_confirm'"/>
+                    <button name="action_cancel" type="object" string="Annuler"
+                            invisible="state in ('confirmed', 'cancel')"/>
+                    <field name="state" widget="statusbar"
+                           statusbar_visible="to_confirm,confirmed"/>
+                </header>
+                <sheet>
+                    <widget name="web_ribbon" title="Confirmé" bg_color="text-bg-success"
+                            invisible="state != 'confirmed'"/>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name" readonly="1"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="source_warehouse_id" readonly="1"/>
+                            <field name="boutique_warehouse_id" readonly="1"/>
+                        </group>
+                        <group>
+                            <field name="date" readonly="1"/>
+                            <field name="delivery_id" readonly="1"/>
+                            <field name="confirmed_by_id" invisible="state != 'confirmed'"/>
+                            <field name="confirm_date" invisible="state != 'confirmed'"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page name="lines" string="Écarts">
+                            <field name="line_ids" readonly="1">
+                                <list>
+                                    <field name="product_id"/>
+                                    <field name="quantity_sent"/>
+                                    <field name="quantity_received"/>
+                                    <field name="quantity"/>
+                                    <field name="product_uom_id"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="production_delivery_return_view_list" model="ir.ui.view">
+        <field name="name">production.delivery.return.list</field>
+        <field name="model">production.delivery.return</field>
+        <field name="arch" type="xml">
+            <list string="Retours d'écart"
+                  decoration-muted="state == 'cancel'"
+                  decoration-warning="state == 'to_confirm'"
+                  decoration-success="state == 'confirmed'">
+                <field name="name"/>
+                <field name="date"/>
+                <field name="source_warehouse_id"/>
+                <field name="delivery_id"/>
+                <field name="state" widget="badge"
+                       decoration-warning="state == 'to_confirm'"
+                       decoration-success="state == 'confirmed'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="production_delivery_return_view_search" model="ir.ui.view">
+        <field name="name">production.delivery.return.search</field>
+        <field name="model">production.delivery.return</field>
+        <field name="arch" type="xml">
+            <search string="Retours d'écart">
+                <field name="name"/>
+                <field name="source_warehouse_id"/>
+                <field name="delivery_id"/>
+                <filter name="state_to_confirm" string="À confirmer"
+                        domain="[('state', '=', 'to_confirm')]"/>
+                <filter name="state_confirmed" string="Confirmés"
+                        domain="[('state', '=', 'confirmed')]"/>
+                <group name="group_by">
+                    <filter name="group_source" string="Atelier"
+                            context="{'group_by': 'source_warehouse_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_production_delivery_return" model="ir.actions.act_window">
+        <field name="name">Retours d'écart (atelier)</field>
+        <field name="res_model">production.delivery.return</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="production_delivery_return_view_search"/>
+        <field name="context">{'search_default_state_to_confirm': 1}</field>
+    </record>
+
+    <menuitem id="menu_production_delivery_return" name="Retours d'écart (atelier)"
+              parent="menu_production_delivery_root"
+              action="action_production_delivery_return" sequence="25"/>
+
+</odoo>

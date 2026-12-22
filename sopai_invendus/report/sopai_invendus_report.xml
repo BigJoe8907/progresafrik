@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="action_report_sopai_invendus" model="ir.actions.report">
+        <field name="name">Invendus (PDF)</field>
+        <field name="model">sopai.invendus</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">sopai_invendus.report_sopai_invendus</field>
+        <field name="report_file">sopai_invendus.report_sopai_invendus</field>
+        <field name="binding_model_id" ref="model_sopai_invendus"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <template id="report_sopai_invendus_document">
+        <t t-call="web.external_layout">
+            <div class="page">
+                <h2 class="text-center">Rapport d'invendus</h2>
+                <h4 class="text-center text-muted" t-out="o.name"/>
+                <div class="row mt-3 mb-2">
+                    <div class="col-6">
+                        <div><strong>Date : </strong>
+                            <span t-out="o.date" t-options='{"widget": "date"}'/></div>
+                        <div><strong>Emplacement : </strong>
+                            <span t-out="o.location_id.display_name"/></div>
+                    </div>
+                    <div class="col-6 text-end">
+                        <div><strong>Statut : </strong>
+                            <span t-out="dict(o._fields['state'].selection).get(o.state)"/></div>
+                    </div>
+                </div>
+                <table class="table table-sm table-bordered" style="font-size: 11px;">
+                    <thead style="display: table-header-group;">
+                        <tr style="background-color: #dfe4ea; font-weight: bold;">
+                            <th style="font-weight:bold;">Produit</th>
+                            <th style="font-weight:bold;">Catégorie</th>
+                            <th class="text-end" style="font-weight:bold;">Stock théorique</th>
+                            <th class="text-end" style="font-weight:bold;">Invendu physique</th>
+                            <th class="text-end" style="font-weight:bold;">Écart</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr t-foreach="o.line_ids" t-as="l">
+                            <td t-out="l.product_id.display_name"/>
+                            <td t-out="l.category_id.display_name"/>
+                            <td class="text-end" t-out="l.stock_theorique"
+                                t-options='{"widget": "float", "precision": 2}'/>
+                            <td class="text-end" t-out="l.qty_physique"
+                                t-options='{"widget": "float", "precision": 2}'/>
+                            <td class="text-end"
+                                t-att-style="(l.ecart &gt; 0.001 or l.ecart &lt; -0.001) and 'color:#b00020;font-weight:bold;' or ''"
+                                t-out="l.ecart" t-options='{"widget": "float", "precision": 2}'/>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </t>
+    </template>
+
+    <template id="report_sopai_invendus">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="sopai_invendus.report_sopai_invendus_document"/>
+            </t>
+        </t>
+    </template>
+
+</odoo>

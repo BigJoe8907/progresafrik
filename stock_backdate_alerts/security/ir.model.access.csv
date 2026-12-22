@@ -1,0 +1,6 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_fill_date_backdating_user,fill.date.backdating user,model_fill_date_backdating,stock.group_stock_user,1,1,1,1
+access_stock_alert_line_user,stock.alert.line user,model_stock_alert_line,stock.group_stock_user,1,1,1,1
+access_stock_alert_line_manager,stock.alert.line manager,model_stock_alert_line,stock.group_stock_manager,1,1,1,1
+access_stock_at_date_wizard_user,stock.at.date.report.wizard user,model_stock_at_date_report_wizard,stock.group_stock_user,1,1,1,1
+access_stock_at_date_line_user,stock.at.date.report.line user,model_stock_at_date_report_line,stock.group_stock_user,1,1,1,1

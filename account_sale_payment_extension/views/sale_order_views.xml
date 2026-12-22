@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_sale_order_form_inherit_payment" model="ir.ui.view">
+        <field name="name">sale.order.form.inherit.payment</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_order_form"/>
+        <field name="arch" type="xml">
+            <!-- Ajouter le bouton Payer dans la section header -->
+            <xpath expr="//header" position="inside">
+                <button name="action_register_payment"
+                        type="object"
+                        string="Payer"
+                        class="oe_highlight"
+                        data-hotkey="g"
+                        groups="account.group_account_invoice"
+                        invisible="state != 'sale' or not invoice_ids or not has_payable_invoices"
+                        context="{'dont_redirect_to_payments': True, 'display_account_trust': True}"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_sale_order_form_inherit_print" model="ir.ui.view">
+        <field name="name">sale.order.form.inherit.print</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_order_form"/>
+        <field name="arch" type="xml">
+            <!-- Ajouter les boutons Imprimer dans la section header -->
+            <xpath expr="//header" position="inside">
+                <!-- Bouton Imprimer pour les transferts à l'état 'assigned' -->
+                <button name="action_print_picking"
+                        type="object"
+                        string="Imprimer Transfert"
+                        groups="stock.group_stock_user"
+                        invisible="state != 'sale' or not has_assigned_pickings"
+                        data-hotkey="o"/>
+                <!-- Bouton Imprimer pour les transferts à l'état 'done' -->
+                <button name="action_print_picking_report"
+                        type="object"
+                        string="Imprimer Bon de Livraison"
+                        groups="base.group_user"
+                        invisible="state != 'sale' or not has_done_pickings"
+                        data-hotkey="p"/>
+                <!-- Bouton Imprimer pour les factures postées -->
+                <button name="action_print_invoice"
+                        type="object"
+                        string="Imprimer Facture"
+                        class="oe_highlight"
+                        groups="account.group_account_invoice"
+                        invisible="state != 'sale' or not invoice_ids or not has_posted_invoices"
+                        data-hotkey="i"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates>
+    <t t-name="rapport_ca.PivotView.Buttons" t-inherit="web.PivotView.Buttons" t-inherit-mode="extension">
+        <xpath expr="//div[hasclass('o_pivot_buttons')]" position="inside">
+            <button type="button" class="btn btn-secondary ms-2" 
+                    t-on-click="() => env.services.action.doAction({
+                        name: 'Générer Rapport CA',
+                        type: 'ir.actions.act_window',
+                        res_model: 'rapport.ca.wizard',
+                        view_mode: 'form',
+                        views: [[false, 'form']],
+                        target: 'new'
+                    })" 
+                    t-if="env.searchModel.resModel === 'report.pos.order'">
+                Rapport CA
+            </button>
+        </xpath>
+    </t>
+</templates>

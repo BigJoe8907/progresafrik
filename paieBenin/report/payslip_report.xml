@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Imprimable à l'unité comme en lot : l'action accepte plusieurs
+         bulletins, il suffit de les sélectionner dans la liste du lot. -->
+    <record id="action_report_bulletin_bj" model="ir.actions.report">
+        <field name="name">Bulletin de paie (Bénin)</field>
+        <field name="model">hr.payslip</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">paieBenin.report_bulletin_bj</field>
+        <field name="report_file">paieBenin.report_bulletin_bj</field>
+        <field name="paperformat_id" ref="paperformat_bulletin_bj"/>
+        <field name="print_report_name">
+            'Bulletin %s - %s' % (object.employee_id.name, object.date_to.strftime('%m-%Y'))
+        </field>
+        <field name="binding_model_id" ref="hr_payroll.model_hr_payslip"/>
+        <field name="binding_type">report</field>
+    </record>
+</odoo>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Client action — backed by the Owl 3 component registered under
+         the 'nc_access_dashboard' tag in dashboard.js. -->
+    <record id="nc_dashboard_action" model="ir.actions.client">
+        <field name="name">NC Access Dashboard</field>
+        <field name="tag">nc_access_dashboard</field>
+    </record>
+
+</odoo>

@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Workflow « Dépassement de seuil » sur le paiement fournisseur :
+         quand le paiement espèces dépasse le plafond journalier ou
+         hebdomadaire, un bouton « Soumettre dépassement de seuil » permet
+         de demander la double approbation des validateurs. -->
+    <record id="view_account_payment_form_sf" model="ir.ui.view">
+        <field name="name">account.payment.form.separation.fonctions</field>
+        <field name="model">account.payment</field>
+        <field name="inherit_id" ref="account.view_account_payment_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header" position="inside">
+                <field name="sf_enabled" invisible="1"/>
+                <field name="sf_over_needed" invisible="1"/>
+                <field name="sf_over_state" invisible="1"/>
+                <field name="sf_over_can_approve" invisible="1"/>
+                <button name="action_sf_over_submit" type="object"
+                        string="Soumettre dépassement de seuil"
+                        class="btn-warning"
+                        invisible="not sf_enabled or state != 'draft' or not sf_over_needed or sf_over_state != 'none'"/>
+                <button name="action_sf_over_approve" type="object"
+                        string="Approuver le dépassement" class="btn-primary"
+                        invisible="not sf_over_can_approve"/>
+                <button name="action_sf_over_refuse" type="object"
+                        string="Refuser le dépassement"
+                        invisible="not sf_over_can_approve"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Assistant « Payer » (popup) : avertissement + bouton pour soumettre
+         le dépassement de seuil (crée le paiement en brouillon). -->
+    <record id="view_account_payment_register_form_sf" model="ir.ui.view">
+        <field name="name">account.payment.register.form.separation.fonctions</field>
+        <field name="model">account.payment.register</field>
+        <field name="inherit_id" ref="account.view_account_payment_register_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//footer" position="before">
+                <field name="sf_over_needed" invisible="1"/>
+                <div class="alert alert-warning" role="alert"
+                     invisible="not sf_over_needed">
+                    <strong>⛔ Plafond espèces dépassé.</strong>
+                    Ce paiement en espèces dépasse le plafond journalier ou
+                    hebdomadaire : il ne peut pas être validé directement.
+                    Cliquez sur <b>« Soumettre dépassement de seuil »</b> :
+                    le paiement sera créé en brouillon et soumis aux deux
+                    validateurs ; une fois approuvé, il pourra être confirmé
+                    (la facture sera lettrée automatiquement).
+                </div>
+            </xpath>
+            <xpath expr="//footer" position="inside">
+                <button name="action_sf_over_submit" type="object"
+                        string="Soumettre dépassement de seuil"
+                        class="btn-warning"
+                        invisible="not sf_over_needed"/>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

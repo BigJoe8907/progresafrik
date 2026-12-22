@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Le resume disait combien il faut engager. Il dit maintenant quelle
+         part de ce montant porte sur des references qui ne rapportent pas. -->
+    <template id="reappro_report_email_marge"
+              inherit_id="reappro_pos.reappro_report_email">
+        <xpath expr="//p[@t-if=&quot;block['no_seller']&quot;]" position="before">
+
+            <p t-if="block['stop_count']" style="margin:6px 0 0 0;">
+                <strong style="color:#b42318;">
+                    <t t-out="block['stop_count']"/> reference(s) ne meritent
+                    pas d'etre reapprovisionnees</strong> : marge sous le seuil
+                et faible poids economique. Ne pas les commander libere
+                <strong>
+                    <t t-out="block['stop_amount']"/>
+                    <t t-out="company.currency_id.symbol"/>
+                </strong>.
+                <t t-if="block['stop_names']">
+                    <em t-out="block['stop_names']"/>.
+                </t>
+            </p>
+
+            <p t-if="block['flag_count']" style="margin:6px 0 0 0;">
+                <t t-out="block['flag_count']"/> reference(s) sont sous le
+                seuil de marge mais pesent trop pour qu'on les coupe
+                (<t t-out="block['flag_amount']"/>
+                <t t-out="company.currency_id.symbol"/> engages).
+                <strong>Le prix d'achat est a renegocier</strong>, ou le prix
+                de vente a revoir : chaque point gagne se retrouve
+                entierement au resultat.
+            </p>
+
+            <p t-if="block['fix_count']" style="margin:6px 0 0 0;
+                     color:#b54708;">
+                <t t-out="block['fix_count']"/> reference(s) n'ont pas de cout
+                d'achat exploitable : leur rentabilite est inconnue et aucune
+                decision les concernant ne tient tant que la fiche n'est pas
+                corrigee.
+            </p>
+
+            <p t-if="block['risk_daily'] != '0'" style="margin:6px 0 0 0;">
+                Sur les references urgentes, la rupture coute
+                <strong>
+                    <t t-out="block['risk_daily']"/>
+                    <t t-out="company.currency_id.symbol"/> de marge par jour
+                </strong>
+                tant qu'elles manquent. La commande en rapportera
+                <t t-out="block['margin_expected']"/>
+                <t t-out="company.currency_id.symbol"/>.
+            </p>
+
+        </xpath>
+    </template>
+
+</odoo>

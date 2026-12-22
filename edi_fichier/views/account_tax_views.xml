@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Ajoute un onglet « Fichier EDI » sur la fiche taxe -->
+    <record id="view_account_tax_form_edi" model="ir.ui.view">
+        <field name="name">account.tax.form.edi</field>
+        <field name="model">account.tax</field>
+        <field name="inherit_id" ref="account.view_tax_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//notebook" position="inside">
+                <page name="edi" string="Fichier EDI">
+                    <group>
+                        <field name="edi_tax_category"/>
+                        <field name="edi_nature"
+                               invisible="edi_tax_category not in ('tva', 'aib', 'aib_payment')"/>
+                        <field name="edi_prorata"
+                               invisible="edi_tax_category != 'tva'"/>
+                        <field name="aib_payable_account_id"
+                               invisible="edi_tax_category not in ('aib_payment', 'tvate', 'prnr', 'rirf')"
+                               required="edi_tax_category in ('aib_payment', 'tvate', 'prnr', 'rirf')"/>
+                        <field name="aib_receivable_account_id"
+                               invisible="edi_tax_category not in ('aib_payment', 'tvate', 'prnr', 'rirf')"/>
+                        <field name="aib_payment_journal_id"
+                               invisible="edi_tax_category not in ('aib_payment', 'tvate', 'prnr', 'rirf')"
+                               options="{'no_create': True}"/>
+                    </group>
+                    <div class="text-muted">
+                        Ces paramètres sont utilisés par le module
+                        « Fichier EDI » lors de la génération des
+                        annexes AIB, TVA, TVATE, PRNR et RIRF. Pour les
+                        retenues PRNR et RIRF, le taux de la taxe est
+                        repris comme taux de retenue. Le prorata TVA est calculé
+                        automatiquement à partir de la répartition de
+                        la taxe. Les catégories « AIB retenu au
+                        paiement », TVATE, PRNR et RIRF sont proposées
+                        dans le champ « Taxe retenue » des factures
+                        fournisseurs : la retenue est prélevée au
+                        paiement (au prorata si paiement partiel) et
+                        créditée sur le compte de retenue à reverser.
+                    </div>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

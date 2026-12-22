@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Templates menu under NC Access > Configuration -->
+    <menuitem id="menu_nc_access_pack_templates"
+              name="Pack Templates"
+              parent="nc_odoo_access_managment.menu_nc_config"
+              action="nc_access_pack_template_action"
+              sequence="20"
+              groups="nc_odoo_access_managment.group_nc_access_admin"/>
+
+</odoo>

@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="res_config_settings_marge" model="ir.ui.view">
+        <field name="name">res.config.settings.marge</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="point_of_sale.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <!-- La page de parametres du point de vente est rattachee a une caisse.
+                 Les seuils ci-dessous valent au contraire pour toute la societe :
+                 le titre du bloc le dit explicitement pour eviter le malentendu. -->
+            <xpath expr="//block[@id='pos_bills_and_receipts_section']" position="after">
+                <block title="Analyse des marges (parametres de la societe)"
+                       id="marge_block">
+                    <setting string="Taux de marque minimal"
+                             help="Seuil en dessous duquel un article est signale en rouge. Le taux de marque rapporte la marge au prix de vente hors taxes.">
+                        <field name="marge_target_rate"/> %
+                    </setting>
+                    <setting string="Haut de la zone de vigilance"
+                             help="Entre le seuil minimal et cette valeur, l'article est signale en orange : la marge est atteinte mais sans reserve.">
+                        <field name="marge_vigilance_rate"/> %
+                    </setting>
+                    <setting string="Base du taux de marque"
+                             help="Prix reellement pratique : moyenne issue des tickets de caisse, remises comprises. Prix catalogue : prix de la fiche produit, retraite des taxes incluses dans le prix.">
+                        <field name="marge_basis"/>
+                    </setting>
+                    <setting string="Periode analysee"
+                             help="Profondeur d'historique retenue pour les volumes, le prix reellement pratique et la couverture de stock.">
+                        <field name="marge_period_days"/> jours
+                    </setting>
+                    <setting string="Seuil de stock dormant"
+                             help="Un article en stock qui n'a rien vendu sur cette duree immobilise de la tresorerie sans contrepartie.">
+                        <field name="marge_dormant_days"/> jours
+                    </setting>
+                    <setting string="Couverture excessive"
+                             help="Au-dela de cette couverture, le stock est juge disproportionne au regard des ventes reelles.">
+                        <field name="marge_coverage_alert_days"/> jours
+                    </setting>
+                    <setting string="Automatisation"
+                             help="Planifie un recalcul hebdomadaire de l'analyse des marges.">
+                        <field name="marge_cron_active"/>
+                        <span class="ms-1">Recalcul automatique hebdomadaire</span>
+                    </setting>
+                </block>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

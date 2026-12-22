@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="res_config_settings_view_form_circuit_commande" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.circuit.commande.achat</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="purchase.res_config_settings_view_form_purchase"/>
+        <field name="arch" type="xml">
+            <xpath expr="//setting[@id='po_order_approval']" position="after">
+                <setting id="circuit_commande_achat" company_dependent="1"
+                         help="Préparation par l'acheteur, contrôle, puis approbation qui confirme la commande. Les achats directs sont encadrés.">
+                    <field name="circuit_achat_enabled"/>
+                    <div class="content-group" invisible="not circuit_achat_enabled">
+                        <div class="row mt16">
+                            <field name="company_id" invisible="1"/>
+                            <label for="circuit_achat_route_id" string="Circuit"
+                                   class="col-lg-4 o_light_label"/>
+                            <field name="circuit_achat_route_id"
+                                   required="circuit_achat_enabled"
+                                   domain="[('model', '=', 'purchase.order'), ('company_id', '=', company_id)]"
+                                   options="{'no_create': True}"/>
+                        </div>
+                    </div>
+                </setting>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

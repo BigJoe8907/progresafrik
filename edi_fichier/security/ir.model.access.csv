@@ -1,0 +1,12 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_edi_declaration_user,edi.declaration.user,model_edi_declaration,group_edi_user,1,1,1,0
+access_edi_declaration_manager,edi.declaration.manager,model_edi_declaration,group_edi_manager,1,1,1,1
+access_edi_declaration_line_user,edi.declaration.line.user,model_edi_declaration_line,group_edi_user,1,1,1,1
+access_edi_declaration_line_manager,edi.declaration.line.manager,model_edi_declaration_line,group_edi_manager,1,1,1,1
+access_edi_template_user,edi.template.user,model_edi_template,group_edi_user,1,0,0,0
+access_edi_template_manager,edi.template.manager,model_edi_template,group_edi_manager,1,1,1,1
+access_edi_export_wizard_user,edi.export.wizard.user,model_edi_export_wizard,group_edi_user,1,1,1,1
+access_aib_manual_process_wizard_user,aib.manual.process.wizard.user,model_aib_manual_process_wizard,base.group_user,1,1,1,1
+access_edi_aib_withholding_invoice,edi.aib.withholding.invoice,model_edi_aib_withholding,account.group_account_invoice,1,1,1,1
+access_edi_aib_withholding_readonly,edi.aib.withholding.readonly,model_edi_aib_withholding,account.group_account_readonly,1,0,0,0
+access_edi_aib_withholding_edi_user,edi.aib.withholding.edi.user,model_edi_aib_withholding,group_edi_user,1,0,0,0

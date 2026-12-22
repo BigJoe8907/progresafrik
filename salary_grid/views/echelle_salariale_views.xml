@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="echelle_salariale_list_view" model="ir.ui.view">
+        <field name="name">salary_grid.echelle_salariale.list</field>
+        <field name="model">salary_grid.echelle_salariale</field>
+        <field name="arch" type="xml">
+            <list string="Échelles salariales" default_order="num_ordre"
+                  decoration-muted="not grille_ids">
+                <field name="num_ordre" optional="hide"/>
+                <field name="code"/>
+                <field name="name" optional="hide"/>
+                <field name="categorie_id"/>
+                <field name="grille_ids" widget="many2many_tags" invisible="1"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="echelle_salariale_form_view" model="ir.ui.view">
+        <field name="name">salary_grid.echelle_salariale.form</field>
+        <field name="model">salary_grid.echelle_salariale</field>
+        <field name="arch" type="xml">
+            <form string="Échelle salariale">
+                <sheet>
+                    <div class="oe_title">
+                        <label for="code" string="Échelle"/>
+                        <h1><field name="code" placeholder="A1"/></h1>
+                    </div>
+                    <group>
+                        <group string="Rattachement">
+                            <field name="categorie_id"/>
+                            <field name="name"/>
+                        </group>
+                        <group string="Classement">
+                            <field name="num_ordre"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Salaires par échelon" name="grilles">
+                            <field name="grille_ids" nolabel="1" readonly="1">
+                                <list default_order="num_ordre">
+                                    <field name="ech_id" string="Échelon"/>
+                                    <field name="indice" sum="—"/>
+                                    <field name="montant" sum="Total"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="echelle_salariale_action_view" model="ir.actions.act_window">
+        <field name="name">Échelles salariales</field>
+        <field name="res_model">salary_grid.echelle_salariale</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <menuitem id="menu_param_grille_salariale_echelle"
+              name="Échelles"
+              parent="menu_param_grille_salariale"
+              action="echelle_salariale_action_view"
+              sequence="6"/>
+
+</odoo>

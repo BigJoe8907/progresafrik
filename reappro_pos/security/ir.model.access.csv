@@ -1,0 +1,4 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_reappro_analysis_user,reappro.analysis.user,model_reappro_analysis,group_reappro_user,1,0,0,0
+access_reappro_analysis_manager,reappro.analysis.manager,model_reappro_analysis,group_reappro_manager,1,1,1,1
+access_reappro_compute_wizard,reappro.compute.wizard,model_reappro_compute_wizard,group_reappro_manager,1,1,1,1

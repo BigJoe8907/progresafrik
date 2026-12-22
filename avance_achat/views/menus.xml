@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <menuitem id="menu_avance_root" name="Achats directs"
+              sequence="82"
+              web_icon="avance_achat,static/description/icon.png"
+              groups="avance_achat.group_avance_user,avance_achat.group_avance_controller"/>
+
+    <menuitem id="menu_avance_operations" name="Demandes"
+              parent="menu_avance_root" sequence="10"/>
+
+    <menuitem id="menu_avance_all" name="Toutes les demandes"
+              parent="menu_avance_operations" action="action_avance_achat"
+              sequence="10"/>
+
+    <menuitem id="menu_avance_unsettled" name="A receptionner"
+              parent="menu_avance_operations"
+              action="action_avance_achat_unsettled" sequence="20"/>
+
+    <menuitem id="menu_avance_reporting" name="Analyse"
+              parent="menu_avance_root" sequence="20"/>
+
+    <menuitem id="menu_avance_report" name="Analyse des demandes"
+              parent="menu_avance_reporting" action="action_avance_report"
+              sequence="10"/>
+
+    <menuitem id="menu_avance_config" name="Configuration"
+              parent="menu_avance_root" sequence="90"
+              groups="avance_achat.group_avance_approver"/>
+
+    <menuitem id="menu_avance_nature" name="Natures d'achat direct"
+              parent="menu_avance_config" action="action_avance_nature"
+              sequence="20"/>
+
+</odoo>

@@ -1,0 +1,156 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Indicateurs de prix sur la fiche article -->
+    <record id="view_product_template_form_revue" model="ir.ui.view">
+        <field name="name">product.template.form.revue.achats</field>
+        <field name="model">product.template</field>
+        <field name="inherit_id" ref="product.product_template_form_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_view_price_history" type="object"
+                        class="oe_stat_button" icon="fa-line-chart"
+                        invisible="not purchase_ok">
+                    <div class="o_stat_info">
+                        <span class="o_stat_text">Historique</span>
+                        <span class="o_stat_text">des prix</span>
+                    </div>
+                </button>
+            </xpath>
+            <xpath expr="//notebook" position="inside">
+                <page name="purchase_price_review" string="Prix d'achat"
+                      invisible="not purchase_ok">
+                    <group>
+                        <group string="Dernier achat">
+                            <field name="last_purchase_price"/>
+                            <field name="last_purchase_date"/>
+                            <field name="last_purchase_partner_id"/>
+                        </group>
+                        <group string="Sur la periode de reference">
+                            <field name="avg_purchase_price"/>
+                            <field name="purchase_price_variation"/>
+                            <field name="purchase_supplier_count"/>
+                        </group>
+                    </group>
+                    <p class="text-muted">
+                        Prix moyen pondere par les quantites sur les douze
+                        derniers mois, bons de commande et achats directs
+                        confondus. Toute variation inhabituelle doit etre
+                        expliquee.
+                    </p>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Revue des fournisseurs -->
+    <record id="view_partner_list_revue" model="ir.ui.view">
+        <field name="name">res.partner.list.revue.achats</field>
+        <field name="model">res.partner</field>
+        <field name="arch" type="xml">
+            <list string="Fournisseurs" create="false">
+                <field name="display_name" string="Fournisseur"/>
+                <field name="vat" string="IFU" optional="show"/>
+                <field name="supplier_validation_state" widget="badge"
+                       optional="show"/>
+                <field name="create_date" string="Cree le" optional="show"/>
+                <field name="create_uid" string="Cree par" optional="show"/>
+                <field name="purchase_last_date"/>
+                <field name="purchase_amount_period" sum="Achats"/>
+                <field name="purchase_line_count_period" optional="hide"/>
+                <field name="currency_id" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_supplier_review" model="ir.actions.act_window">
+        <field name="name">Revue des fournisseurs</field>
+        <field name="res_model">res.partner</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('supplier_rank', '&gt;', 0)]</field>
+        <field name="context">{'res_partner_search_mode': 'supplier'}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Aucun fournisseur</p>
+            <p>
+                Revue periodique : principaux fournisseurs, nouveaux
+                fournisseurs, fournisseurs inactifs, doublons, evolution des
+                prix et concentration des achats.
+            </p>
+        </field>
+    </record>
+
+    <record id="action_supplier_review_list" model="ir.actions.act_window.view">
+        <field name="sequence">1</field>
+        <field name="view_mode">list</field>
+        <field name="view_id" ref="view_partner_list_revue"/>
+        <field name="act_window_id" ref="action_supplier_review"/>
+    </record>
+
+    <record id="action_supplier_new" model="ir.actions.act_window">
+        <field name="name">Nouveaux fournisseurs</field>
+        <field name="res_model">res.partner</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('supplier_rank', '&gt;', 0), ('create_date', '&gt;=', (context_today() - relativedelta(months=3)).strftime('%Y-%m-%d'))]</field>
+        <field name="context">{'res_partner_search_mode': 'supplier'}</field>
+    </record>
+
+    <record id="action_supplier_new_list" model="ir.actions.act_window.view">
+        <field name="sequence">1</field>
+        <field name="view_mode">list</field>
+        <field name="view_id" ref="view_partner_list_revue"/>
+        <field name="act_window_id" ref="action_supplier_new"/>
+    </record>
+
+    <record id="action_supplier_inactive" model="ir.actions.act_window">
+        <field name="name">Fournisseurs inactifs</field>
+        <field name="res_model">res.partner</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('supplier_rank', '&gt;', 0), ('purchase_last_date', '&lt;', (context_today() - relativedelta(months=12)).strftime('%Y-%m-%d'))]</field>
+        <field name="context">{'res_partner_search_mode': 'supplier'}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Aucun fournisseur inactif</p>
+            <p>
+                Fournisseurs sans aucun achat depuis douze mois. Une fiche
+                qui dort est une fiche qui peut resservir a autre chose :
+                archiver celles qui n'ont plus lieu d'etre.
+            </p>
+        </field>
+    </record>
+
+    <record id="action_supplier_inactive_list" model="ir.actions.act_window.view">
+        <field name="sequence">1</field>
+        <field name="view_mode">list</field>
+        <field name="view_id" ref="view_partner_list_revue"/>
+        <field name="act_window_id" ref="action_supplier_inactive"/>
+    </record>
+
+    <!-- Points de revue adosses aux alertes -->
+    <record id="action_review_duplicates" model="ir.actions.act_window">
+        <field name="name">Doublons de fournisseurs</field>
+        <field name="res_model">purchase.alert</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('alert_type', '=', 'supplier_duplicate')]</field>
+    </record>
+
+    <record id="action_review_bank_changes" model="ir.actions.act_window">
+        <field name="name">Changements de coordonnees bancaires</field>
+        <field name="res_model">purchase.alert</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('alert_type', '=', 'supplier_bank_change')]</field>
+    </record>
+
+    <record id="action_review_created_paid" model="ir.actions.act_window">
+        <field name="name">Fournisseurs crees puis payes</field>
+        <field name="res_model">purchase.alert</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('alert_type', '=', 'supplier_created_paid_fast')]</field>
+    </record>
+
+    <record id="action_review_single_source" model="ir.actions.act_window">
+        <field name="name">Recours a un fournisseur unique</field>
+        <field name="res_model">purchase.alert</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('alert_type', '=', 'supplier_single_source')]</field>
+    </record>
+
+</odoo>

@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_stock_inventory_import_wizard_form" model="ir.ui.view">
+        <field name="name">stock.inventory.import.wizard.form</field>
+        <field name="model">stock.inventory.import.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Import d'inventaire physique">
+
+                <!-- ============ Configuration ============ -->
+                <group invisible="state == 'done'">
+                    <group string="Destination">
+                        <field name="state" invisible="1"/>
+                        <field name="allowed_location_ids" invisible="1"/>
+                        <field name="warehouse_id" options="{'no_create': True}"/>
+                        <field name="location_id" options="{'no_create': True}"/>
+                    </group>
+                    <group string="Fichier de comptage">
+                        <field name="file_data" filename="file_name"
+                               widget="binary" nolabel="0"/>
+                        <field name="file_name" invisible="1"/>
+                        <field name="match_by"/>
+                    </group>
+                </group>
+
+                <group string="Options" invisible="state == 'done'">
+                    <group>
+                        <field name="aggregate_duplicates"/>
+                        <field name="skip_zero"/>
+                    </group>
+                    <group>
+                        <field name="auto_apply"/>
+                    </group>
+                </group>
+
+                <div class="alert alert-info" role="alert" invisible="state == 'done'">
+                    <p class="mb-1">
+                        <strong>Colonnes attendues.</strong>
+                        La ligne d'en-tête est détectée automatiquement dans les 10 premières
+                        lignes de chaque feuille. Les libellés suivants sont reconnus,
+                        accents et casse indifférents :
+                    </p>
+                    <ul class="mb-1">
+                        <li><strong>Identification</strong> (obligatoire) :
+                            REFERENCE, REF, CODE, DEFAULT_CODE, CODE BARRE, NOM, PRODUIT…</li>
+                        <li><strong>Quantité</strong> (obligatoire) :
+                            COMPTAGE, QUANTITE, QTE, QTY, QUANTITY…</li>
+                        <li><strong>Emplacement</strong> (facultatif) :
+                            EMPLACEMENT, LOCATION — à défaut, l'emplacement par défaut
+                            ci-dessus est appliqué.</li>
+                        <li><strong>Lot / série</strong> (facultatif) :
+                            LOT, N° LOT, SERIE, SERIAL.</li>
+                    </ul>
+                    <p class="mb-0">
+                        Un libellé de la forme <code>[REF0001] Nom du produit</code> est accepté :
+                        la référence est extraite des crochets.
+                        Formats de fichier : <strong>.xlsx</strong> ou <strong>.csv</strong>.
+                    </p>
+                </div>
+
+                <!-- ============ Résultat ============ -->
+                <div invisible="state != 'done'">
+                    <group>
+                        <group>
+                            <field name="count_ok"/>
+                            <field name="count_warning"/>
+                            <field name="count_error"/>
+                        </group>
+                        <group>
+                            <field name="summary" nolabel="1" colspan="2"/>
+                        </group>
+                    </group>
+                    <field name="quant_ids" invisible="1"/>
+                    <separator string="Rapport d'import"/>
+                    <field name="line_ids" nolabel="1">
+                        <list create="false" delete="false" edit="false"
+                              decoration-danger="state == 'error'"
+                              decoration-warning="state == 'warning'"
+                              decoration-muted="state == 'ok'">
+                            <field name="source"/>
+                            <field name="row_number"/>
+                            <field name="raw_code"/>
+                            <field name="raw_name"/>
+                            <field name="product_id"/>
+                            <field name="location_id"/>
+                            <field name="quantity"/>
+                            <field name="state"/>
+                            <field name="message"/>
+                        </list>
+                    </field>
+                </div>
+
+                <footer>
+                    <button name="action_import" type="object" string="Importer"
+                            class="btn-primary" invisible="state == 'done'"/>
+                    <button name="action_open_quants" type="object"
+                            string="Ouvrir les quants importés"
+                            class="btn-primary" invisible="state != 'done'"/>
+                    <button string="Fermer" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_stock_inventory_import_wizard" model="ir.actions.act_window">
+        <field name="name">Import d'inventaire</field>
+        <field name="res_model">stock.inventory.import.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+    <menuitem id="menu_stock_inventory_import"
+              name="Import d'inventaire"
+              parent="stock.menu_stock_warehouse_mgmt"
+              action="action_stock_inventory_import_wizard"
+              groups="stock.group_stock_user"
+              sequence="95"/>
+
+</odoo>

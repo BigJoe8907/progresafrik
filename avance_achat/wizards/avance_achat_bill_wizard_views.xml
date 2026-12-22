@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_avance_bill_wizard_form" model="ir.ui.view">
+        <field name="name">avance.achat.bill.wizard.form</field>
+        <field name="model">avance.achat.bill.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Charger une facture fournisseur">
+                <p class="text-muted">
+                    La facture ne portera que les quantites <b>recues et non
+                    encore facturees</b> de ce fournisseur. Rechargez ensuite
+                    pour le fournisseur suivant.
+                </p>
+                <group>
+                    <field name="avance_id" invisible="1"/>
+                    <field name="available_partner_ids" invisible="1"
+                           widget="many2many_tags"/>
+                    <field name="currency_id" invisible="1"/>
+                    <field name="partner_id" options="{'no_create': True}"/>
+                    <field name="line_count" invisible="not partner_id"/>
+                    <field name="amount_total" invisible="not partner_id"/>
+                </group>
+                <footer>
+                    <button name="action_load_bill" type="object"
+                            string="Charger la facture" class="btn-primary"/>
+                    <button string="Annuler" class="btn-secondary"
+                            special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+</odoo>

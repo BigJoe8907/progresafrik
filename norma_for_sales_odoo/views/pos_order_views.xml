@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="pos_order_inherit_form_view" model="ir.ui.view">
+        <field name="name">pos_order_inherit.inherit_form_view</field>
+        <field name="model">pos.order</field>
+        <field name="inherit_id" ref="point_of_sale.view_pos_pos_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//sheet" position="inside">
+                <group string="Normalisation">
+                    <field name="account_move" readonly="1"/>
+                    <field name="is_normalized" readonly="1" string="Normalisé"/>
+                    <field name="normalization_date" readonly="1" string="Date de normalisation"/>
+                    <field name="normalizer_id" readonly="1" string="Normalisé par"/>
+                    <button name="action_normalize_invoice" string="Normaliser" type="object" class="btn-primary" attrs="{'invisible': [('is_normalized', '=', True)]}"/>
+                </group>
+            </xpath>
+        </field>
+    </record>
+</odoo>

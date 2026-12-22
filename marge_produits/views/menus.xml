@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <menuitem id="menu_marge_root" name="Marges et rentabilite"
+              parent="point_of_sale.menu_point_root" sequence="95"
+              groups="marge_produits.group_marge_user"/>
+
+    <menuitem id="menu_marge_insufficient" name="Marges insuffisantes"
+              parent="menu_marge_root" action="action_marge_insufficient"
+              sequence="10"/>
+
+    <menuitem id="menu_marge_anomalies" name="Anomalies a corriger"
+              parent="menu_marge_root" action="action_marge_anomalies"
+              sequence="20"/>
+
+    <menuitem id="menu_marge_cash" name="Tresorerie immobilisee"
+              parent="menu_marge_root" action="action_marge_cash"
+              sequence="30"/>
+
+    <menuitem id="menu_marge_contribution" name="Contribution au resultat"
+              parent="menu_marge_root" action="action_marge_contribution"
+              sequence="40"/>
+
+    <menuitem id="menu_marge_analysis" name="Analyse complete"
+              parent="menu_marge_root" action="action_marge_analysis"
+              sequence="50"/>
+
+    <menuitem id="menu_marge_compute" name="Calculer l'analyse"
+              parent="menu_marge_root" action="action_marge_compute_wizard"
+              sequence="60" groups="marge_produits.group_marge_manager"/>
+
+</odoo>

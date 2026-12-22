@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="res_config_settings_view_form_scan_ia" model="ir.ui.view">
+        <field name="name">res.config.settings.form.scan.ia</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="account.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//block[@id='account_digitalization']" position="after">
+                <block title="Scan des factures et des depenses (IA)" id="facture_scan_ia_container">
+                    <setting id="facture_scan_ia_moteur" string="Lecture par IA"
+                             help="Le fichier de la facture ou du justificatif est transmis a l'API Anthropic pour la lecture. Sans cle propre, celle de l'import de releves bancaires (IA) est utilisee.">
+                        <div class="content-group mt16">
+                            <div class="row">
+                                <label for="scan_ia_cle_api" class="col-lg-4 o_light_label"/>
+                                <field name="scan_ia_cle_api" password="True"/>
+                            </div>
+                            <div class="row">
+                                <label for="scan_ia_modele" class="col-lg-4 o_light_label"/>
+                                <field name="scan_ia_modele"/>
+                            </div>
+                            <div class="row">
+                                <label for="scan_ia_effort" class="col-lg-4 o_light_label"/>
+                                <field name="scan_ia_effort"/>
+                            </div>
+                        </div>
+                    </setting>
+                    <setting id="facture_scan_ia_email" string="Reception par e-mail"
+                             help="Les documents envoyes a ces adresses sont lus par l'IA en tache de fond, sans passer par l'OCR d'Odoo.">
+                        <div class="content-group mt16">
+                            <div>
+                                <field name="scan_ia_email_factures"/>
+                                <label for="scan_ia_email_factures" class="o_light_label"/>
+                            </div>
+                            <div class="text-muted ms-4" invisible="not scan_ia_email_factures">
+                                <span invisible="not scan_ia_adresses_factures">Adresse : <field name="scan_ia_adresses_factures" class="fw-bold"/>.</span>
+                                <span invisible="scan_ia_adresses_factures">Aucune adresse : renseignez l'alias du journal d'achat.</span>
+                                Factures en PDF : les images jointes a un e-mail de facture sont ignorees par Odoo (logos de signature).
+                            </div>
+                            <div class="mt8">
+                                <field name="scan_ia_email_depenses"/>
+                                <label for="scan_ia_email_depenses" class="o_light_label"/>
+                            </div>
+                            <div class="text-muted ms-4" invisible="not scan_ia_email_depenses">
+                                <span invisible="not scan_ia_adresse_depenses">Adresse : <field name="scan_ia_adresse_depenses" class="fw-bold"/>.</span>
+                                <span invisible="scan_ia_adresse_depenses">Aucune adresse : activez « Notes de frais par e-mail » dans les parametres des notes de frais.</span>
+                                PDF ou photo, envoye depuis l'adresse e-mail de l'employe.
+                            </div>
+                        </div>
+                    </setting>
+                    <setting id="facture_scan_ia_fournisseur"
+                             help="Fournisseur introuvable (IFU, e-mail, nom) : la fiche est creee avec les informations lues sur la facture.">
+                        <field name="scan_ia_creer_fournisseur"/>
+                    </setting>
+                    <setting id="facture_scan_ia_comptes" string="Comptes proposes par l'IA"
+                             help="Limite le plan comptable envoye a l'IA. Les regles du scan IA restent prioritaires.">
+                        <div class="content-group mt16">
+                            <div class="row">
+                                <label for="scan_ia_prefixes_comptes" class="col-lg-4 o_light_label"/>
+                                <field name="scan_ia_prefixes_comptes" placeholder="2,60,61,62,63,64,65"/>
+                            </div>
+                        </div>
+                        <div class="mt8">
+                            <field name="scan_ia_decouper_pdf"/>
+                            <label for="scan_ia_decouper_pdf" class="o_light_label"/>
+                        </div>
+                        <div class="mt8">
+                            <field name="scan_ia_verification_dgi"/>
+                            <label for="scan_ia_verification_dgi" class="o_light_label"/>
+                            <div class="text-muted">
+                                Plateforme SyGMEF : sans confirmation de la DGI, une facture
+                                portant un code MECeF ne peut pas etre validee.
+                            </div>
+                        </div>
+                        <div class="mt8">
+                            <field name="scan_ia_apprentissage"/>
+                            <label for="scan_ia_apprentissage" class="o_light_label"/>
+                        </div>
+                        <div class="mt8">
+                            <button name="%(facture_scan_ia.action_facture_scan_regle)d" type="action"
+                                    string="Regles d'imputation" class="btn-link" icon="oi-arrow-right"/>
+                        </div>
+                        <div>
+                            <button name="%(facture_scan_ia.action_facture_scan_lecture)d" type="action"
+                                    string="Tableau de bord" class="btn-link" icon="oi-arrow-right"
+                                    groups="account.group_account_manager"/>
+                        </div>
+                    </setting>
+                </block>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

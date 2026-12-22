@@ -1,0 +1,151 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_releve_import_ia_form" model="ir.ui.view">
+        <field name="name">releve.import.ia.form</field>
+        <field name="model">releve.import.ia</field>
+        <field name="arch" type="xml">
+            <form string="Import de releve bancaire">
+                <header>
+                    <button name="action_lire" type="object" string="Lire le fichier"
+                            class="oe_highlight" invisible="state != 'brouillon'"/>
+                    <button name="action_generer" type="object"
+                            string="Generer le releve bancaire"
+                            class="oe_highlight"
+                            invisible="state != 'extrait' or not controle_ok"/>
+                    <button name="action_generer" type="object"
+                            string="Generer le releve bancaire"
+                            invisible="state != 'extrait' or controle_ok"
+                            help="Les controles ne passent pas : corrigez les lignes en anomalie."/>
+                    <button name="action_reinitialiser" type="object"
+                            string="Recommencer" invisible="state != 'extrait'"/>
+                    <field name="state" widget="statusbar"
+                           statusbar_visible="brouillon,extrait,valide"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_voir_statement" type="object"
+                                class="oe_stat_button" icon="fa-book"
+                                invisible="not statement_id">
+                            <span class="o_stat_text">Releve genere</span>
+                        </button>
+                    </div>
+                    <div class="oe_title">
+                        <h1><field name="name" readonly="1" placeholder="Deposez un fichier"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="fichier" filename="nom_fichier"
+                                   readonly="state != 'brouillon'"/>
+                            <field name="nom_fichier" invisible="1"/>
+                            <field name="journal_id" readonly="state == 'valide'"/>
+                            <field name="moteur" invisible="state == 'brouillon'"/>
+                            <field name="company_id" invisible="1"/>
+                            <field name="currency_id" invisible="1"/>
+                            <field name="statement_id" invisible="1"/>
+                        </group>
+                        <group invisible="state == 'brouillon'">
+                            <field name="solde_initial"/>
+                            <field name="soldes_disponibles"/>
+                            <field name="solde_final_declare"/>
+                            <field name="solde_final_calcule"/>
+                            <field name="controle_ok" invisible="1"/>
+                            <field name="nb_anomalies" invisible="1"/>
+                        </group>
+                    </group>
+
+                    <div class="alert alert-success" role="status"
+                         invisible="state == 'brouillon' or not controle_ok">
+                        <strong>Controles passes.</strong>
+                        <field name="controle_message" nolabel="1" readonly="1"/>
+                    </div>
+                    <div class="alert alert-danger" role="alert"
+                         invisible="state == 'brouillon' or controle_ok">
+                        <strong>Les chiffres ne bouclent pas — verification requise.</strong>
+                        <field name="controle_message" nolabel="1" readonly="1"/>
+                    </div>
+
+                    <notebook invisible="state == 'brouillon'">
+                        <page string="Operations" name="operations">
+                            <field name="line_ids" readonly="state == 'valide'">
+                                <list editable="bottom"
+                                      decoration-danger="anomalie"
+                                      default_order="sequence">
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="date"/>
+                                    <field name="date_valeur" optional="hide"/>
+                                    <field name="libelle"/>
+                                    <field name="reference" optional="hide"/>
+                                    <field name="numero_cheque" optional="show"/>
+                                    <field name="partner_id" optional="hide"/>
+                                    <field name="montant" sum="Total"/>
+                                    <field name="solde"/>
+                                    <field name="solde_calcule" readonly="1"/>
+                                    <field name="ecart" readonly="1" optional="show"/>
+                                    <field name="anomalie" optional="hide"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Totaux du releve" name="totaux">
+                            <group>
+                                <group string="Imprimes sur le releve">
+                                    <field name="total_debits_declare"/>
+                                    <field name="total_credits_declare"/>
+                                </group>
+                                <group string="Calcules a partir des lignes">
+                                    <field name="total_debits_calcule"/>
+                                    <field name="total_credits_calcule"/>
+                                </group>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_releve_import_ia_list" model="ir.ui.view">
+        <field name="name">releve.import.ia.list</field>
+        <field name="model">releve.import.ia</field>
+        <field name="arch" type="xml">
+            <list string="Imports de releves">
+                <field name="create_date" string="Depose le"/>
+                <field name="name"/>
+                <field name="journal_id"/>
+                <field name="moteur"/>
+                <field name="nb_anomalies" decoration-danger="nb_anomalies &gt; 0"/>
+                <field name="state" widget="badge"
+                       decoration-success="state == 'valide'"
+                       decoration-warning="state == 'extrait'"/>
+                <field name="statement_id" optional="show"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_releve_import_ia" model="ir.actions.act_window">
+        <field name="name">Importer un releve (IA)</field>
+        <field name="res_model">releve.import.ia</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Importer un releve bancaire</p>
+            <p>
+                Deposez le releve (PDF ou image), choisissez le journal de banque,
+                puis verifiez les operations avant de generer le releve Odoo.
+            </p>
+        </field>
+    </record>
+
+    <!-- Comptabilite > Comptabilite > Importer un releve (IA).
+         Restreint au groupe « Bookkeeper » : c'est le premier niveau qui a les
+         droits sur le modele (cf. security/ir.model.access.csv). Sans cette
+         restriction, un utilisateur « Invoicing » verrait le menu et
+         tomberait sur une erreur de droits. -->
+    <menuitem id="menu_releve_import_ia"
+              name="Importer un releve (IA)"
+              parent="account.menu_finance_entries"
+              action="action_releve_import_ia"
+              groups="account.group_account_user"
+              sequence="25"/>
+
+</odoo>

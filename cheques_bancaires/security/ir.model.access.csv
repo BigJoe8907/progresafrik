@@ -1,0 +1,10 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_cheque_carnet_consultation,cheque.carnet consultation,model_cheque_carnet,cheques_bancaires.group_cheque_consultation,1,0,0,0
+access_cheque_carnet_facturation,cheque.carnet facturation,model_cheque_carnet,account.group_account_invoice,1,0,0,0
+access_cheque_carnet_comptable,cheque.carnet comptable,model_cheque_carnet,account.group_account_user,1,1,1,0
+access_cheque_carnet_responsable,cheque.carnet responsable,model_cheque_carnet,account.group_account_manager,1,1,1,1
+access_cheque_bancaire_consultation,cheque.bancaire consultation,model_cheque_bancaire,cheques_bancaires.group_cheque_consultation,1,0,0,0
+access_cheque_bancaire_facturation,cheque.bancaire facturation,model_cheque_bancaire,account.group_account_invoice,1,1,1,0
+access_cheque_bancaire_comptable,cheque.bancaire comptable,model_cheque_bancaire,account.group_account_user,1,1,1,0
+access_cheque_bancaire_responsable,cheque.bancaire responsable,model_cheque_bancaire,account.group_account_manager,1,1,1,1
+access_cheque_annulation_wizard_responsable,cheque.annulation.wizard responsable,model_cheque_annulation_wizard,cheques_bancaires.group_cheque_responsable,1,1,1,1

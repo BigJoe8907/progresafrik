@@ -1,0 +1,334 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="report_ca_template">
+        <t t-call="web.html_container">
+            <t t-call="web.basic_layout">
+                <style>
+                    .report-title {
+                        font-size: 18px;
+                        font-weight: 800;
+                        text-align: center;
+                        margin-bottom: 25px;
+                        margin-top: 15px;
+                        text-transform: uppercase;
+                        color: #1e3a8a;
+                        letter-spacing: 0.5px;
+                    }
+                    /* Wrapper pour arrondir les angles du tableau */
+                    .table-wrapper {
+                        border: 1px solid #cbd5e1;
+                        border-radius: 6px;
+                        overflow: hidden;
+                        margin-bottom: 25px;
+                        background: white;
+                    }
+                    .table-ca {
+                        width: 100%;
+                        border-collapse: collapse;
+                        font-size: 12px;
+                        border-style: hidden; /* Cacher les bordures externes du tableau pour laisser le wrapper visible */
+                    }
+                    .table-ca th, .table-ca td {
+                        border: 1px solid #e5e7eb;
+                        padding: 6px 8px;
+                        text-align: right;
+                    }
+                    .table-ca th {
+                        background-color: #1e3a8a;
+                        color: #ffffff;
+                        font-weight: bold;
+                        text-align: center;
+                        text-transform: uppercase;
+                        font-size: 11px;
+                        padding: 8px;
+                    }
+                    .table-ca td.text-left { text-align: left; }
+                    .table-ca td.text-center { text-align: center; }
+                    
+                    /* Marge conditionnelle */
+                    .marge-positive { color: #166534; font-weight: bold; }
+                    .marge-negative { color: #dc2626; font-weight: bold; }
+
+                    /* Cashier Group Header */
+                    .row-cashier td {
+                        background-color: #eff6ff;
+                        font-weight: 800 !important;
+                        text-align: left !important;
+                        font-size: 13px;
+                        color: #1e40af;
+                        border-top: 2px solid #bfdbfe;
+                        border-bottom: 2px solid #bfdbfe;
+                        padding-top: 8px;
+                        padding-bottom: 8px;
+                    }
+                    
+                    /* Data row */
+                    .data-row {
+                        background-color: #ffffff;
+                    }
+                    .data-row:nth-child(even) {
+                        background-color: #f8fafc;
+                    }
+                    
+                    /* Subtotals */
+                    .row-total td {
+                        font-weight: bold !important;
+                        background-color: #f1f5f9;
+                        color: #334155;
+                    }
+                    .row-total-main td {
+                        font-weight: 800 !important;
+                        background-color: #e2e8f0;
+                        color: #0f172a;
+                        border-top: 2px solid #cbd5e1;
+                    }
+
+                    /* Final Recap Table */
+                    .table-recap {
+                        margin-top: 15px;
+                        box-shadow: none;
+                    }
+                    .table-recap th {
+                        background-color: #0f172a;
+                        color: #ffffff;
+                        padding: 10px;
+                        font-size: 12px;
+                    }
+                    .table-recap td {
+                        padding: 8px;
+                        font-weight: bold !important;
+                        color: #1e293b;
+                    }
+                    .table-recap tr:nth-child(even) td {
+                        background-color: #f8fafc;
+                    }
+                </style>
+                
+                <!-- Watermark en arrière plan -->
+                <div t-if="env.company.logo" style="position: absolute; opacity: 0.05; z-index: -1000; top: 400px; left: 0; right: 0; text-align: center;">
+                    <img t-att-src="image_data_uri(env.company.logo)" style="width: 70%;" alt="Watermark"/>
+                </div>
+
+                <!-- Footer (wkhtmltopdf l'associera sur chaque page) -->
+                <div class="footer" style="font-size: 10px; text-align: center; border-top: 1px solid #e5e7eb; padding-top: 5px; color: #64748b; width: 100%;">
+                    <span>Généré par odoo</span> | 
+                    <span>Page <span class="page"/> / <span class="topage"/></span>
+                </div>
+
+                <div class="page" style="position: relative; z-index: 1;">
+                    <!-- Faux En-tête ressemblant au standard mais avec personnalisation N° IFU et TEL -->
+                    <div class="row" style="margin-bottom: 20px;">
+                        <div class="col-4">
+                            <img t-if="env.company.logo" t-att-src="image_data_uri(env.company.logo)" style="max-height: 65px;" alt="Logo"/>
+                        </div>
+                        <div class="col-8 text-end" style="margin-top: 10px;">
+                            <h4 class="fw-bold mb-1"><span t-esc="env.company.name"/></h4>
+                            <div style="font-size: 14px;"><strong>N° IFU :</strong> <span t-esc="env.company.vat"/></div>
+                            <div style="font-size: 14px;"><strong>TEL :</strong> <span t-esc="env.company.phone"/></div>
+                        </div>
+                    </div>
+                    <div class="row zero_min_height" style="margin-bottom: 20px;">
+                        <div class="col-12">
+                            <div style="border-bottom: 1px solid black;"/>
+                        </div>
+                    </div>
+
+                    <div style="font-size: 11px; font-style: italic; font-weight: bold;">
+                        <i class="fa fa-print me-1"/> imprimé le <span t-esc="print_time"/>
+                    </div>
+                    
+                    <div class="report-title">
+                        Chiffres d'affaires des articles par caissier(ère) et par famille de produit 
+                        du <span t-esc="date_start" t-options='{"widget": "date"}'/> 
+                        au <span t-esc="date_end" t-options='{"widget": "date"}'/>
+                        <div style="font-size: 12px; font-weight: 600; text-transform: none; color: #475569; margin-top: 4px;">
+                            (filtre <span t-esc="filter_label"/>)
+                        </div>
+                    </div>
+
+                    <t t-if="not cashiers_data">
+                        <div class="alert alert-info text-center"><i class="fa fa-info-circle me-1"/> Aucune commande trouvée pour cette période.</div>
+                    </t>
+
+                    <t t-if="cashiers_data">
+                        <div class="table-wrapper">
+                            <table class="table-ca">
+                                <thead>
+                                    <tr>
+                                        <th>Code Famille</th>
+                                        <th>Designation</th>
+                                        <th>CA Net HT</th>
+                                        <th>Montant TVA</th>
+                                        <th>CA Net TTC</th>
+                                        <th>Qtés Vendues</th>
+                                        <th>Marge</th>
+                                        <th>% marge sur CA</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <t t-foreach="cashiers_data" t-as="c_data">
+                                        <tr class="row-cashier">
+                                            <td colspan="8" class="text-left">
+                                                <i class="fa fa-user-circle me-1"/> Caissier <span t-esc="c_data['name'].upper()"/>
+                                            </td>
+                                        </tr>
+                                        <t t-foreach="c_data['categories']" t-as="cat">
+                                            <tr class="data-row">
+                                                <td class="text-center"><span t-esc="cat['code_famille']"/></td>
+                                                <td class="text-left"><span t-esc="cat['name'].upper()"/></td>
+                                                <td>
+                                                    <span t-esc="cat['ca_ht']" t-options='{"widget": "float", "precision": 0}'/>
+                                                </td>
+                                                <td>
+                                                    <span t-esc="cat['tva']" t-options='{"widget": "float", "precision": 0}'/>
+                                                </td>
+                                                <td>
+                                                    <span t-esc="cat['ca_ttc']" t-options='{"widget": "float", "precision": 0}'/>
+                                                </td>
+                                                <td class="text-center">
+                                                    <span t-esc="cat['qty']" t-options='{"widget": "float", "precision": 0}'/>
+                                                </td>
+                                                <td>
+                                                    <t t-set="mClass" t-value="'marge-positive' if cat['marge'] &gt;= 0 else 'marge-negative'"/>
+                                                    <span t-att-class="mClass" t-esc="cat['marge']" t-options='{"widget": "float", "precision": 0}'/>
+                                                </td>
+                                                <td class="text-center">
+                                                    <t t-set="pctClass" t-value="'marge-positive' if cat['pourcentage_marge'] &gt;= 0 else 'marge-negative'"/>
+                                                    <span t-att-class="pctClass" t-esc="cat['pourcentage_marge']" t-options='{"widget": "float", "precision": 0}'/>
+                                                </td>
+                                            </tr>
+                                        </t>
+                                        
+                                        <!-- Total Ventes -->
+                                        <tr class="row-total">
+                                            <td colspan="2" class="text-left"><i class="fa fa-shopping-cart fa-fw me-1"/> Total Ventes</td>
+                                            <td>
+                                                <span t-esc="c_data['total_ventes']['ca_ht']" t-options='{"widget": "float", "precision": 0}'/>
+                                            </td>
+                                            <td>
+                                                <span t-esc="c_data['total_ventes']['tva']" t-options='{"widget": "float", "precision": 0}'/>
+                                            </td>
+                                            <td>
+                                                <span t-esc="c_data['total_ventes']['ca_ttc']" t-options='{"widget": "float", "precision": 0}'/>
+                                            </td>
+                                            <td class="text-center">
+                                                <span t-esc="c_data['total_ventes']['qty']" t-options='{"widget": "float", "precision": 0}'/>
+                                            </td>
+                                            <td>
+                                                <span t-esc="c_data['total_ventes']['marge']" t-options='{"widget": "float", "precision": 0}'/>
+                                            </td>
+                                            <td class="text-center">
+                                                <span t-esc="c_data['total_ventes']['pourcentage_marge']" t-options='{"widget": "float", "precision": 0}'/>
+                                            </td>
+                                        </tr>
+
+                                        <!-- Total Avoirs -->
+                                        <tr class="row-total">
+                                            <td colspan="2" class="text-left"><i class="fa fa-undo fa-fw me-1" style="color: #dc2626;"/> Total Avoirs</td>
+                                            <td>
+                                                <span t-esc="c_data['total_avoirs']['ca_ht']" t-options='{"widget": "float", "precision": 0}'/>
+                                            </td>
+                                            <td>
+                                                <span t-esc="c_data['total_avoirs']['tva']" t-options='{"widget": "float", "precision": 0}'/>
+                                            </td>
+                                            <td>
+                                                <span t-esc="c_data['total_avoirs']['ca_ttc']" t-options='{"widget": "float", "precision": 0}'/>
+                                            </td>
+                                            <td class="text-center">
+                                                <span t-esc="c_data['total_avoirs']['qty']" t-options='{"widget": "float", "precision": 0}'/>
+                                            </td>
+                                            <td>
+                                                <span t-esc="c_data['total_avoirs']['marge']" t-options='{"widget": "float", "precision": 0}'/>
+                                            </td>
+                                            <td class="text-center">
+                                                <span t-esc="c_data['total_avoirs']['pourcentage_marge']" t-options='{"widget": "float", "precision": 0}'/>
+                                            </td>
+                                        </tr>
+
+                                        <!-- Total Caissier -->
+                                        <tr class="row-total-main">
+                                            <td colspan="2" class="text-left"><i class="fa fa-calculator fa-fw me-1" style="color: #2563eb;"/> TOTAL CAISSIER <span t-esc="c_data['name'].upper()"/></td>
+                                            <td>
+                                                <span t-esc="c_data['total_general']['ca_ht']" t-options='{"widget": "float", "precision": 0}'/>
+                                            </td>
+                                            <td>
+                                                <span t-esc="c_data['total_general']['tva']" t-options='{"widget": "float", "precision": 0}'/>
+                                            </td>
+                                            <td>
+                                                <span t-esc="c_data['total_general']['ca_ttc']" t-options='{"widget": "float", "precision": 0}'/>
+                                            </td>
+                                            <td class="text-center">
+                                                <span t-esc="c_data['total_general']['qty']" t-options='{"widget": "float", "precision": 0}'/>
+                                            </td>
+                                            <td>
+                                                <t t-set="mainMClass" t-value="'marge-positive' if c_data['total_general']['marge'] &gt;= 0 else 'marge-negative'"/>
+                                                <span t-att-class="mainMClass" t-esc="c_data['total_general']['marge']" t-options='{"widget": "float", "precision": 0}'/>
+                                            </td>
+                                            <td class="text-center">
+                                                <span t-esc="c_data['total_general']['pourcentage_marge']" t-options='{"widget": "float", "precision": 0}'/>
+                                            </td>
+                                        </tr>
+                                    </t>
+                                </tbody>
+                            </table>
+                        </div>
+                        
+                        <!-- RECAPITULATIF GLOBAL -->
+                        <div style="page-break-inside: avoid;">
+                            <h3 style="color: #0f172a; font-weight: 800; font-size: 16px; margin-bottom: 10px; margin-top: 10px;">
+                                <i class="fa fa-bar-chart me-2"/> RÉCAPITULATIF GLOBAL
+                            </h3>
+                            <div class="table-wrapper">
+                                <table class="table-ca table-recap" style="border-style: hidden;">
+                                    <thead>
+                                        <tr>
+                                            <th style="width: 25%; text-align: left;">MÉTRIQUE</th>
+                                            <th style="width: 25%;"><i class="fa fa-shopping-cart fa-fw"/> TOTAL VENTES</th>
+                                            <th style="width: 25%;"><i class="fa fa-undo fa-fw"/> TOTAL AVOIR</th>
+                                            <th style="width: 25%;"><i class="fa fa-bullseye fa-fw"/> CA NET</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr class="data-row">
+                                            <td class="text-left">TOTAL HT</td>
+                                            <td class="text-center"><span t-esc="global_totals['ventes']['ca_ht']" t-options='{"widget": "float", "precision": 0}'/></td>
+                                            <td class="text-center"><span t-esc="global_totals['avoirs']['ca_ht']" t-options='{"widget": "float", "precision": 0}'/></td>
+                                            <td class="text-center"><span t-esc="global_totals['net']['ca_ht']" t-options='{"widget": "float", "precision": 0}'/></td>
+                                        </tr>
+                                        <tr class="data-row">
+                                            <td class="text-left">TOTAL TVA</td>
+                                            <td class="text-center"><span t-esc="global_totals['ventes']['tva']" t-options='{"widget": "float", "precision": 0}'/></td>
+                                            <td class="text-center"><span t-esc="global_totals['avoirs']['tva']" t-options='{"widget": "float", "precision": 0}'/></td>
+                                            <td class="text-center"><span t-esc="global_totals['net']['tva']" t-options='{"widget": "float", "precision": 0}'/></td>
+                                        </tr>
+                                        <tr class="data-row">
+                                            <td class="text-left">TOTAL TTC</td>
+                                            <td class="text-center"><span t-esc="global_totals['ventes']['ca_ttc']" t-options='{"widget": "float", "precision": 0}'/></td>
+                                            <td class="text-center"><span t-esc="global_totals['avoirs']['ca_ttc']" t-options='{"widget": "float", "precision": 0}'/></td>
+                                            <td class="text-center"><span t-esc="global_totals['net']['ca_ttc']" t-options='{"widget": "float", "precision": 0}'/></td>
+                                        </tr>
+                                        <tr class="data-row">
+                                            <td class="text-left">QUANTITÉ</td>
+                                            <td class="text-center"><span t-esc="global_totals['ventes']['qty']" t-options='{"widget": "float", "precision": 0}'/></td>
+                                            <td class="text-center"><span t-esc="global_totals['avoirs']['qty']" t-options='{"widget": "float", "precision": 0}'/></td>
+                                            <td class="text-center"><span t-esc="global_totals['net']['qty']" t-options='{"widget": "float", "precision": 0}'/></td>
+                                        </tr>
+                                        <tr class="data-row">
+                                            <td class="text-left">MARGE</td>
+                                            <td class="text-center"><span t-esc="global_totals['ventes']['marge']" t-options='{"widget": "float", "precision": 0}'/></td>
+                                            <td class="text-center">-</td>
+                                            <td class="text-center">
+                                                <t t-set="netMClass" t-value="'marge-positive' if global_totals['net']['marge'] &gt;= 0 else 'marge-negative'"/>
+                                                <span t-att-class="netMClass" t-esc="global_totals['net']['marge']" t-options='{"widget": "float", "precision": 0}'/>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </t>
+                </div>
+            </t>
+        </t>
+    </template>
+</odoo>

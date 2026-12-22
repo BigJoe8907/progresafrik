@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="module_category_supplier_validation" model="ir.module.category">
+        <field name="name">Validation Fournisseur</field>
+        <field name="description">Gestion du circuit de validation des fournisseurs.</field>
+        <field name="sequence">20</field>
+    </record>
+
+    <record id="privilege_supplier_validation" model="res.groups.privilege">
+        <field name="name">Validation Fournisseur</field>
+        <field name="category_id" ref="module_category_supplier_validation"/>
+        <field name="description">Roles du circuit de referencement des fournisseurs.</field>
+        <field name="sequence">20</field>
+    </record>
+
+    <!-- Les trois roles sont hierarchiques : chaque niveau contient le
+         precedent. On choisit UN niveau par utilisateur. -->
+
+    <record id="group_supplier_submitter" model="res.groups">
+        <field name="name">Soumissionnaire</field>
+        <field name="privilege_id" ref="privilege_supplier_validation"/>
+        <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+        <field name="comment">Cree les fiches fournisseurs et leurs comptes bancaires, joint les pieces et les soumet a validation. Ne valide jamais.</field>
+    </record>
+
+    <record id="group_supplier_validator_director" model="res.groups">
+        <field name="name">Directeur</field>
+        <field name="privilege_id" ref="privilege_supplier_validation"/>
+        <field name="implied_ids" eval="[(4, ref('supplier_validation.group_supplier_submitter'))]"/>
+        <field name="comment">Valide ou refuse les fournisseurs et verifie les comptes bancaires. Ne peut pas valider ce qu'il a lui-meme cree ou soumis.</field>
+    </record>
+
+    <record id="group_supplier_admin" model="res.groups">
+        <field name="name">Administrateur du module</field>
+        <field name="privilege_id" ref="privilege_supplier_validation"/>
+        <field name="implied_ids" eval="[(4, ref('supplier_validation.group_supplier_validator_director'))]"/>
+        <field name="comment">Cumule tous les roles : cree, soumet ET valide, y compris ses propres saisies. La separation des fonctions ne s'applique pas a lui. A reserver a une ou deux personnes.</field>
+    </record>
+
+</odoo>

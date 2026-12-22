@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+
+        <!-- Le standard ne connait le cheque que dans le sens sortant, pour
+             l'impression. L'encaissement d'un cheque client passait donc par
+             la methode « Manuel », indistinguable d'un virement. -->
+        <record id="account_payment_method_cheque_recu" model="account.payment.method">
+            <field name="name">Cheque recu</field>
+            <field name="code">cheque_recu</field>
+            <field name="payment_type">inbound</field>
+        </record>
+
+    </data>
+</odoo>

@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="action_report_fec_balance" model="ir.actions.report">
+        <field name="name">Balance générale</field>
+        <field name="model">fec.balance.export.wizard</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">fec.report_fec_balance</field>
+        <field name="report_file">fec.report_fec_balance</field>
+        <field name="paperformat_id" ref="base.paperformat_euro"/>
+    </record>
+
+    <template id="report_fec_balance">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="doc">
+                <t t-call="web.external_layout">
+                    <t t-set="balance" t-value="doc._compute_balance()"/>
+                    <div class="page">
+                        <h2 class="text-center" style="margin-bottom:2px">
+                            Balance générale
+                        </h2>
+                        <div class="text-center" style="margin-bottom:12px">
+                            <strong t-out="doc.company_id.name"/><br/>
+                            <span>Période du
+                                <span t-out="doc.date_from"
+                                      t-options='{"widget": "date"}'/>
+                                au
+                                <span t-out="doc.date_to"
+                                      t-options='{"widget": "date"}'/>
+                            </span>
+                            <span t-if="doc.journal_ids">
+                                — Journaux :
+                                <span t-out="', '.join(doc.journal_ids.mapped('code'))"/>
+                            </span>
+                        </div>
+
+                        <table class="table table-sm table-bordered"
+                               style="font-size:9px">
+                            <thead>
+                                <tr style="background-color:#1F4E78;color:#fff">
+                                    <th rowspan="2" class="align-middle">Réf.</th>
+                                    <th rowspan="2" class="align-middle">Libellé</th>
+                                    <th colspan="2" class="text-center">Soldes d'ouverture</th>
+                                    <th colspan="2" class="text-center">Mouvements</th>
+                                    <th colspan="2" class="text-center">Soldes finaux</th>
+                                </tr>
+                                <tr style="background-color:#1F4E78;color:#fff">
+                                    <th class="text-end">Débit</th>
+                                    <th class="text-end">Crédit</th>
+                                    <th class="text-end">Débit</th>
+                                    <th class="text-end">Crédit</th>
+                                    <th class="text-end">Débit</th>
+                                    <th class="text-end">Crédit</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr t-foreach="balance['comptes']" t-as="c">
+                                    <td t-out="c['code']"/>
+                                    <td t-out="c['lib']"/>
+                                    <td class="text-end" t-out="doc._fmt(c['ouv_d'])"/>
+                                    <td class="text-end" t-out="doc._fmt(c['ouv_c'])"/>
+                                    <td class="text-end" t-out="doc._fmt(c['mvt_d'])"/>
+                                    <td class="text-end" t-out="doc._fmt(c['mvt_c'])"/>
+                                    <td class="text-end" t-out="doc._fmt(c['sld_d'])"/>
+                                    <td class="text-end" t-out="doc._fmt(c['sld_c'])"/>
+                                </tr>
+                            </tbody>
+                            <tfoot>
+                                <tr style="background-color:#D9E1F2;font-weight:bold">
+                                    <td colspan="2">TOTAL</td>
+                                    <td class="text-end" t-out="doc._fmt(balance['total_ouv_d'])"/>
+                                    <td class="text-end" t-out="doc._fmt(balance['total_ouv_c'])"/>
+                                    <td class="text-end" t-out="doc._fmt(balance['total_mvt_d'])"/>
+                                    <td class="text-end" t-out="doc._fmt(balance['total_mvt_c'])"/>
+                                    <td class="text-end" t-out="doc._fmt(balance['total_sld_d'])"/>
+                                    <td class="text-end" t-out="doc._fmt(balance['total_sld_c'])"/>
+                                </tr>
+                            </tfoot>
+                        </table>
+
+                        <p style="font-size:8px;color:#595959;margin-top:6px">
+                            Convention : un seul des deux côtés rempli par compte
+                            (le net soldé), comme dans une balance Sage.
+                            <span t-out="len(balance['comptes'])"/> comptes.
+                        </p>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+
+</odoo>

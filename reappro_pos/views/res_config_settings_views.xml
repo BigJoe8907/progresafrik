@@ -1,0 +1,158 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="res_config_settings_reappro" model="ir.ui.view">
+        <field name="name">res.config.settings.reappro</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="stock.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//block[@name='operations_setting_container']" position="after">
+                <block title="Reapprovisionnement pilote par les ventes"
+                       id="reappro_block">
+                    <setting string="Source de la demande par entrepot"
+                             help="Chaque entrepot mesure sa demande a sa maniere : une superette sur les tickets de caisse, un magasin de matieres premieres sur ce qui part vers les ateliers. Reglez-le ici une fois pour toutes, le calcul respectera ce choix.">
+                        <button name="%(reappro_pos.action_reappro_warehouses)d"
+                                type="action" class="btn-primary"
+                                icon="fa-building-o"
+                                string="Regler chaque entrepot"/>
+                        <div class="mt-3">
+                            <label for="reappro_source"
+                                   string="Source par defaut"/>
+                            <field name="reappro_source" class="ms-2"/>
+                            <div class="text-muted">
+                                Utilisee uniquement par les entrepots restes
+                                sur « Reglage de la societe ».
+                            </div>
+                        </div>
+                    </setting>
+                    <setting string="N'analyser que les articles achetes"
+                             help="Ne retient que les articles ayant au moins un fournisseur reference. C'est le discriminant le plus fiable pour ecarter les produits finis fabriques sur place, qui n'ont pas de fournisseur.">
+                        <field name="reappro_purchased_only"/>
+                    </setting>
+                    <setting string="Deduire les commandes en cours"
+                             help="Retranche du stock disponible les quantites deja commandees et non encore recues. Sans cela, une reference commandee mais pas livree se fait recommander a chaque analyse.">
+                        <field name="reappro_deduct_incoming"/>
+                    </setting>
+                    <setting string="Neutraliser les jours de rupture"
+                             help="Un jour sans stock enregistre zero vente : ce zero n'est pas une absence de demande mais une demande empechee. Le compter abaisse la moyenne, donc le point de commande, donc provoque la rupture suivante.">
+                        <field name="reappro_ignore_stockout_days"/>
+                    </setting>
+                    <setting string="Tenir compte du jour de la semaine"
+                             help="Applique un coefficient par jour de semaine calcule sur l'historique. Un samedi de superette n'a rien a voir avec un mardi.">
+                        <field name="reappro_use_dow_profile"/>
+                        <div class="mt-2">
+                            Jours de vente minimum pour un profil propre :
+                            <field name="reappro_dow_min_days"/>
+                        </div>
+                    </setting>
+                    <setting string="Plafonner la couverture par la duree de vie"
+                             help="Sur un produit peremptible, couvrir plus longtemps que sa duree de conservation fabrique de l'invendu.">
+                        <field name="reappro_cap_cover_by_shelf_life"/>
+                    </setting>
+                    <setting string="Respecter les contraintes fournisseur"
+                             help="Arrondit la quantite proposee a la quantite minimale de commande et au conditionnement du fournisseur.">
+                        <field name="reappro_respect_supplier_moq"/>
+                    </setting>
+                    <setting string="Rapport periodique au directeur"
+                             help="Envoie la liste des references passees sous leur point de commande, avec leur niveau de stock et la quantite proposee. La frequence se regle sur l'action planifiee « Reapprovisionnement - Rapport des articles a commander ».">
+                        <field name="reappro_report_active"/>
+                        <div class="mt-2" invisible="not reappro_report_active">
+                            <label for="reappro_report_partner_ids"
+                                   string="Destinataires"/>
+                            <field name="reappro_report_partner_ids"
+                                   widget="many2many_tags"
+                                   options="{'no_create': True}"/>
+                            <div class="mt-2">
+                                <field name="reappro_report_include_alerts"/>
+                                <span class="ms-1">Signaler dans le resume les references deja a zero et celles qui ont deja manque</span>
+                            </div>
+                            <div>
+                                <field name="reappro_report_skip_if_empty"/>
+                                <span class="ms-1">Ne rien envoyer s'il n'y a rien a commander</span>
+                            </div>
+                            <div class="text-muted mt-2">
+                                Le detail complet part en classeur joint :
+                                une feuille par magasin avec toutes les
+                                donnees de chaque article, et une feuille
+                                d'analyse reprenant l'evolution du stock et
+                                les ruptures prevues.
+                            </div>
+                            <button name="action_reappro_download_report"
+                                    type="object" class="btn-link ps-0 mt-2"
+                                    icon="fa-file-excel-o"
+                                    string="Telecharger le classeur"/>
+                            <button name="action_reappro_send_report_now"
+                                    type="object" class="btn-link ps-0 mt-2"
+                                    icon="fa-paper-plane"
+                                    string="Envoyer le rapport maintenant"/>
+                        </div>
+                    </setting>
+                    <setting string="Categories exclues de l'analyse"
+                             help="Categories de produits a ne pas analyser, sous-categories comprises. A utiliser pour les produits finis fabriques sur place : leur reapprovisionnement se pilote sur les matieres premieres, pas sur le produit fini.">
+                        <field name="reappro_excluded_categ_ids" widget="many2many_tags"
+                               options="{'no_create': True}"/>
+                    </setting>
+                    <setting string="Historique analyse"
+                             help="Profondeur d'historique retenue. Trop court, les calculs sont instables ; trop long, ils sont en retard sur la demande actuelle.">
+                        <field name="reappro_period_days"/> jours
+                    </setting>
+                    <setting string="Delai fournisseur par defaut"
+                             help="Delai entre la commande et la reception. C'est le parametre le plus sensible du calcul.">
+                        <field name="reappro_lead_days"/> jours
+                        <div class="mt-2">
+                            <field name="reappro_use_supplier_delay"/>
+                            <span class="ms-1">Utiliser en priorite le delai de la fiche fournisseur</span>
+                        </div>
+                    </setting>
+                    <setting string="Coefficient de service (Z)"
+                             help="1,28 = 90% de service | 1,65 = 95% | 2,05 = 98% | 2,33 = 99%. Plus il est eleve, plus le stock de securite est important.">
+                        <field name="reappro_service_z"/>
+                    </setting>
+                    <setting string="Couverture entre 2 commandes"
+                             help="Frequence de passation des commandes. 7 = commande hebdomadaire.">
+                        <field name="reappro_cover_days"/> jours
+                    </setting>
+                    <setting string="Fenetre de tendance"
+                             help="Sur combien de jours recents on mesure l'acceleration ou le ralentissement de la demande.">
+                        <field name="reappro_recent_days"/> jours
+                    </setting>
+                    <setting string="Seuil de rupture probable"
+                             help="Nombre de jours sans vente a partir duquel une reference habituellement reguliere est signalee en rupture.">
+                        <field name="reappro_rupture_days"/> jours
+                        <div class="mt-2">
+                            Taux de presence minimum : <field name="reappro_presence_min"/>
+                        </div>
+                    </setting>
+                    <setting string="Seuil de dormance"
+                             help="Au-dela, la reference est consideree dormante : stock immobilise a arbitrer.">
+                        <field name="reappro_dormant_days"/> jours
+                    </setting>
+                    <setting string="Seuil de rotation tres faible"
+                             help="En dessous de ce nombre de jours avec vente, la reference sort trop peu pour justifier un stock permanent.">
+                        <field name="reappro_low_rotation_days"/> jours de vente
+                    </setting>
+                    <setting string="Seuils de tendance"
+                             help="Ratio consommation recente / consommation moyenne declenchant les alertes de hausse et de baisse.">
+                        Hausse a partir de <field name="reappro_trend_up"/>
+                        <div class="mt-2">Baisse en dessous de <field name="reappro_trend_down"/></div>
+                    </setting>
+                    <setting string="Classification de la demande"
+                             help="ADI : nombre moyen de jours entre deux ventes. CV2 : variabilite des quantites vendues. Au-dela de ces seuils la demande devient intermittente ou sporadique.">
+                        ADI <field name="reappro_adi_max"/>
+                        <div class="mt-2">CV2 <field name="reappro_cv2_max"/></div>
+                    </setting>
+                    <setting string="Automatisation"
+                             help="Reporte les points de commande calcules dans les regles de reapprovisionnement natives, et planifie un recalcul hebdomadaire.">
+                        <field name="reappro_auto_orderpoint"/>
+                        <span class="ms-1">Reporter dans les regles de reapprovisionnement</span>
+                        <div class="mt-2">
+                            <field name="reappro_cron_active"/>
+                            <span class="ms-1">Recalcul automatique hebdomadaire</span>
+                        </div>
+                    </setting>
+                </block>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

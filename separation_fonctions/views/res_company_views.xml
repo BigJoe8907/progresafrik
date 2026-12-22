@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Paramètres « Séparation des fonctions » sur la fiche société :
+         validateurs des paiements + plafonds espèces. -->
+    <record id="view_company_form_sf" model="ir.ui.view">
+        <field name="name">res.company.form.separation.fonctions</field>
+        <field name="model">res.company</field>
+        <field name="inherit_id" ref="base.view_company_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//notebook" position="inside">
+                <page string="Séparation des fonctions" name="sf_page">
+                    <group>
+                        <field name="sf_enabled"/>
+                    </group>
+                    <group invisible="not sf_enabled">
+                        <group string="Validateurs des paiements fournisseurs">
+                            <field name="sf_payment_validator1_id"/>
+                            <field name="sf_payment_validator2_id"/>
+                        </group>
+                        <group string="Plafonds paiements espèces (fournisseurs)">
+                            <field name="sf_cash_daily_limit"/>
+                            <field name="sf_cash_weekly_limit"/>
+                        </group>
+                    </group>
+                    <p class="text-muted">
+                        Le bouton « Payer » d'une facture fournisseur reste
+                        caché jusqu'à l'échéance ; à l'échéance, la facture
+                        est <b>soumise pour paiement</b> puis validée par les
+                        <b>deux validateurs</b> ci-dessus. Les plafonds
+                        s'appliquent uniquement aux paiements en
+                        <b>espèces</b> (journal de type caisse) : cumul par
+                        jour et par semaine (lundi → dimanche).
+                    </p>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="stock_receipt_vendor_bill.ReceiptBillUploader">
+        <t t-if="isBillable">
+            <button type="button" class="btn btn-primary o_receipt_bill_upload"
+                    t-att-disabled="state.busy" t-on-click="onClick">
+                <span t-if="state.busy" class="fa fa-circle-o-notch fa-spin me-1"/>
+                <t t-esc="label"/>
+            </button>
+            <input type="file" class="d-none" t-ref="fileInput"
+                   t-att-accept="accept"
+                   multiple="multiple" t-on-change="onFileChange"/>
+        </t>
+    </t>
+
+</templates>

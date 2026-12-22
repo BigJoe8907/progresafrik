@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="hr_virement_wizard_view_form" model="ir.ui.view">
+        <field name="name">hr.virement.wizard.view.form</field>
+        <field name="model">hr.virement.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Générer Ordre de virement">
+                <group>
+                    <field name="payslip_run_id" readonly="1" options="{'no_create': True}"/>
+                    <field name="source_bank_id"/>
+                </group>
+                <footer>
+                    <button name="action_generate" string="Générer PDF" type="object" class="btn-primary"/>
+                    <button string="Annuler" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_hr_virement_wizard" model="ir.actions.act_window">
+        <field name="name">Générer Ordre de virement</field>
+        <field name="res_model">hr.virement.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+</odoo>

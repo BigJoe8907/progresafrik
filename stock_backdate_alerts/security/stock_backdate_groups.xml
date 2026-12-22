@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="group_stock_backdate" model="res.groups">
+        <field name="name">Stock / Antidatage</field>
+        <field name="implied_ids" eval="[(4, ref('stock.group_stock_user'))]"/>
+        <field name="comment">Permet de saisir une date d'effet anterieure pour les operations de stock (receptions, livraisons, transferts, inventaires).</field>
+    </record>
+
+</odoo>

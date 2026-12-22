@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <menuitem id="menu_tresorerie_root" name="Tresorerie" sequence="45"
+              web_icon="plan_tresorerie,static/description/icon.png"
+              groups="group_tresorerie_lecture"/>
+
+    <menuitem id="menu_tresorerie_tableau_bord" name="Tableau de bord" parent="menu_tresorerie_root"
+              action="action_tresorerie_tableau_bord" sequence="5"/>
+    <menuitem id="menu_tresorerie_plan" name="Plan de tresorerie" parent="menu_tresorerie_root"
+              action="action_tresorerie_plan_courant" sequence="10"/>
+    <menuitem id="menu_tresorerie_soldes" name="Soldes par compte" parent="menu_tresorerie_root"
+              action="action_tresorerie_compte_soldes" sequence="20"/>
+    <menuitem id="menu_tresorerie_flux" name="Flux du plan" parent="menu_tresorerie_root"
+              action="action_tresorerie_flux_courant" sequence="30"/>
+    <menuitem id="menu_tresorerie_arbitrage" name="Arbitrage des paiements" parent="menu_tresorerie_root"
+              action="action_tresorerie_arbitrage" sequence="35"/>
+
+    <menuitem id="menu_tresorerie_saisies_root" name="Saisies" parent="menu_tresorerie_root" sequence="40"/>
+    <menuitem id="menu_tresorerie_saisie" name="Saisies exceptionnelles" parent="menu_tresorerie_saisies_root"
+              action="action_tresorerie_saisie" sequence="10"/>
+    <menuitem id="menu_tresorerie_recurrent" name="Depenses recurrentes" parent="menu_tresorerie_saisies_root"
+              action="action_tresorerie_recurrent" sequence="20"/>
+    <menuitem id="menu_tresorerie_achat_famille" name="Achats courants"
+              parent="menu_tresorerie_saisies_root"
+              action="action_tresorerie_achat_famille" sequence="30"/>
+
+    <menuitem id="menu_tresorerie_historique" name="Historique" parent="menu_tresorerie_root"
+              action="action_tresorerie_plan_historique" sequence="50"/>
+
+    <menuitem id="menu_tresorerie_analyse_root" name="Analyse" parent="menu_tresorerie_root" sequence="60"/>
+    <menuitem id="menu_tresorerie_ecart" name="Ecarts prevu / reel" parent="menu_tresorerie_analyse_root"
+              action="action_tresorerie_ecart" sequence="10"/>
+    <menuitem id="menu_tresorerie_scenario" name="Scenarios" parent="menu_tresorerie_analyse_root"
+              action="action_tresorerie_scenario" sequence="20"/>
+    <menuitem id="menu_tresorerie_consolidation" name="Consolidation groupe" parent="menu_tresorerie_analyse_root"
+              action="action_tresorerie_consolidation" sequence="30" groups="base.group_multi_company"/>
+    <menuitem id="menu_tresorerie_classement" name="Mouvements non classes" parent="menu_tresorerie_analyse_root"
+              action="action_tresorerie_classement" sequence="40" groups="group_tresorerie_raf"/>
+
+    <menuitem id="menu_tresorerie_config_root" name="Configuration" parent="menu_tresorerie_root" sequence="90"/>
+    <menuitem id="menu_tresorerie_config" name="Parametres" parent="menu_tresorerie_config_root"
+              action="action_tresorerie_config" sequence="10"/>
+    <menuitem id="menu_tresorerie_compte" name="Comptes de tresorerie" parent="menu_tresorerie_config_root"
+              action="action_tresorerie_compte" sequence="20"/>
+    <menuitem id="menu_tresorerie_compte_init" name="Initialiser depuis les journaux" parent="menu_tresorerie_config_root"
+              action="action_tresorerie_compte_initialiser" sequence="25" groups="group_tresorerie_raf"/>
+    <menuitem id="menu_tresorerie_rubrique" name="Rubriques" parent="menu_tresorerie_config_root"
+              action="action_tresorerie_rubrique" sequence="30"/>
+    <menuitem id="menu_tresorerie_jour_special" name="Fermetures et dates atypiques" parent="menu_tresorerie_config_root"
+              action="action_tresorerie_jour_special" sequence="40"/>
+    <menuitem id="menu_tresorerie_coef" name="Coefficients saisonniers" parent="menu_tresorerie_config_root"
+              action="action_tresorerie_coef" sequence="50"/>
+    <menuitem id="menu_tresorerie_regle_priorite" name="Regles de priorite" parent="menu_tresorerie_config_root"
+              action="action_tresorerie_regle_priorite" sequence="60"/>
+    <menuitem id="menu_tresorerie_delegation" name="Delegations de validation" parent="menu_tresorerie_config_root"
+              action="action_tresorerie_delegation" sequence="70"/>
+    <menuitem id="menu_tresorerie_habilitation" name="Roles par societe"
+              parent="menu_tresorerie_config_root"
+              action="action_tresorerie_habilitation" sequence="80"
+              groups="group_tresorerie_direction"/>
+    <!-- Memes roles, pour l'administrateur qui n'a pas de role ici. -->
+    <menuitem id="menu_users_tresorerie_habilitation"
+              name="Roles de tresorerie par societe"
+              parent="base.menu_users" action="action_tresorerie_habilitation"
+              sequence="50" groups="base.group_erp_manager"/>
+
+</odoo>

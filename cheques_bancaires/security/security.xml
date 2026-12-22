@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Trois niveaux sous un meme privilege : Odoo les presente alors comme
+         un choix unique dans la fiche utilisateur (aucun / consultation /
+         gestion / responsable), et non comme des cases independantes. -->
+    <record id="privilege_cheques" model="res.groups.privilege">
+        <field name="name">Cheques</field>
+        <field name="category_id" ref="base.module_category_accounting_accounting"/>
+        <field name="description">Registre des cheques, selection du numero au paiement et rapprochement par numero de cheque.</field>
+        <field name="sequence">30</field>
+    </record>
+
+    <record id="group_cheque_consultation" model="res.groups">
+        <field name="name">Consultation des cheques</field>
+        <field name="privilege_id" ref="privilege_cheques"/>
+        <field name="comment">Lit les carnets et le registre des cheques (etats, beneficiaires, montants). Ne saisit rien.</field>
+    </record>
+
+    <record id="group_cheque_utilisateur" model="res.groups">
+        <field name="name">Gestion des cheques</field>
+        <field name="privilege_id" ref="privilege_cheques"/>
+        <field name="implied_ids" eval="[(4, ref('group_cheque_consultation'))]"/>
+        <field name="comment">Enregistre les cheques recus, choisit le numero au moment du paiement, saisit le numero sur les lignes de releve et lance le rapprochement. NE cree PAS les carnets, n'annule pas et ne rejette pas un cheque.</field>
+    </record>
+
+    <record id="group_cheque_responsable" model="res.groups">
+        <field name="name">Responsable cheques</field>
+        <field name="privilege_id" ref="privilege_cheques"/>
+        <field name="implied_ids" eval="[(4, ref('group_cheque_utilisateur'))]"/>
+        <field name="comment">Tout ce que fait la gestion des cheques, plus : enregistrer les carnets recus de la banque et generer les cheques, annuler ou rejeter un cheque et le remplacer, le supprimer.</field>
+    </record>
+
+    <!-- Continuite : personne ne perd l'acces qu'il avait le jour de la mise
+         a jour. La restriction se fait ensuite en retirant le droit aux
+         utilisateurs qui n'ont pas a toucher aux moyens de paiement. -->
+    <record id="account.group_account_user" model="res.groups">
+        <field name="implied_ids" eval="[(4, ref('cheques_bancaires.group_cheque_utilisateur'))]"/>
+    </record>
+
+    <record id="account.group_account_manager" model="res.groups">
+        <field name="implied_ids" eval="[(4, ref('cheques_bancaires.group_cheque_responsable'))]"/>
+    </record>
+
+    <!-- Multi-societe : chaque societe ne voit que les carnets et cheques de
+         ses journaux. Un cheque recu sans journal reste visible de tous. -->
+    <record id="rule_cheque_carnet_societe" model="ir.rule">
+        <field name="name">Carnets de cheques : societes autorisees</field>
+        <field name="model_id" ref="model_cheque_carnet"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+
+    <record id="rule_cheque_bancaire_societe" model="ir.rule">
+        <field name="name">Cheques : societes autorisees</field>
+        <field name="model_id" ref="model_cheque_bancaire"/>
+        <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+    </record>
+
+</odoo>

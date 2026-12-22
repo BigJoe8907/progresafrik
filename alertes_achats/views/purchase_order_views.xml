@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="purchase_order_form_alerts" model="ir.ui.view">
+        <field name="name">purchase.order.form.alerts</field>
+        <field name="model">purchase.order</field>
+        <field name="inherit_id" ref="purchase.purchase_order_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='partner_ref']" position="after">
+                <field name="is_initiated_by_management"
+                       readonly="state not in ('draft', 'sent')"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="purchase_order_view_search_alerts" model="ir.ui.view">
+        <field name="name">purchase.order.search.alerts</field>
+        <field name="model">purchase.order</field>
+        <field name="inherit_id" ref="purchase.view_purchase_order_filter"/>
+        <field name="arch" type="xml">
+            <xpath expr="//search" position="inside">
+                <separator/>
+                <filter name="management_initiated"
+                        string="Initie par la gerance"
+                        domain="[('is_initiated_by_management', '=', True)]"/>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

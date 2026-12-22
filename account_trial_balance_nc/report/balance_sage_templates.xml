@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="report_balance_sage">
+        <html>
+            <head>
+                <meta charset="utf-8"/>
+                <style>
+                    @page { size: A4 landscape; }
+                    body { font-family: Arial, sans-serif; font-size: 11.5px; color:#000; }
+                    .gl-title { text-align:center; margin-bottom:8px; }
+                    .gl-title span { display:inline-block; border:2px solid #000;
+                        padding:6px 44px; font-size:17px; font-weight:bold;
+                        letter-spacing:1px; box-shadow:3px 3px 0 #bbb; }
+                    .gl-head { width:100%; font-size:12px; margin-bottom:3px;
+                        border-collapse:collapse; }
+                    .gl-head td { vertical-align:top; padding:1px 0; }
+                    table.bal { width:100%; border-collapse:collapse;
+                        font-size:11.5px; table-layout:fixed; }
+                    table.bal th, table.bal td { border:1px solid #000;
+                        padding:4px 6px; word-wrap:break-word; overflow-wrap:break-word; }
+                    table.bal th { background:#fff; font-size:10.5px; text-align:center; }
+                    table.bal td.head-block { border:none; padding:0 0 5px 0; }
+                    .num { text-align:right; }
+                    /* Lignes */
+                    tr.detail td { background:#fff; }
+                    tr.sub3 td { background:#ededed; font-weight:bold; }
+                    tr.sub2 td { background:#cfcfcf; font-weight:bold; }
+                    tr.total td { background:#bdbdbd; font-weight:bold; }
+                    tr.netmvt td { background:#fff; border-top:none; }
+                    table.bal thead { display:table-header-group; }
+                    table.bal tr { page-break-inside:avoid; }
+                    .diff { text-align:right; font-weight:bold; font-size:10px;
+                        margin-top:6px; }
+                </style>
+            </head>
+            <body>
+                <table class="bal">
+                    <colgroup>
+                        <col style="width:9%"/>
+                        <col style="width:25%"/>
+                        <col style="width:11%"/>
+                        <col style="width:11%"/>
+                        <col style="width:11%"/>
+                        <col style="width:11%"/>
+                        <col style="width:11%"/>
+                        <col style="width:11%"/>
+                    </colgroup>
+                    <thead>
+                        <!-- En-tête complet, répété en haut de chaque page -->
+                        <tr>
+                            <td colspan="8" class="head-block">
+                                <div class="gl-title">
+                                    <span>BALANCE GENERALE</span>
+                                </div>
+                                <table class="gl-head">
+                                    <tr>
+                                        <td style="width:33%; font-size:13px; font-weight:bold"
+                                            t-out="company_name"/>
+                                        <td style="width:34%; text-align:center;
+                                                   font-size:12px; font-weight:bold">
+                                            [ Tous les sites ]
+                                        </td>
+                                        <td style="width:33%; text-align:right">
+                                            PAGE : <span class="page"/>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>Début exercice : <span t-out="exercice_start_s"/></td>
+                                        <td style="text-align:center">Période du
+                                            <span t-out="date_from_s"/> au
+                                            <span t-out="date_to_s"/></td>
+                                        <td style="text-align:right">Edité le :
+                                            <span t-out="edited_date"/></td>
+                                    </tr>
+                                    <tr>
+                                        <td>Fin exercice : <span t-out="exercice_end_s"/></td>
+                                        <td/>
+                                        <td style="text-align:right">Edité à :
+                                            <span t-out="edited_time"/></td>
+                                    </tr>
+                                </table>
+                            </td>
+                        </tr>
+                        <!-- En-têtes de colonnes -->
+                        <tr>
+                            <th>N° COMPTE</th>
+                            <th>LIBELLE DE COMPTE</th>
+                            <th>DEBIT OUVERTURE</th>
+                            <th>CREDIT OUVERTURE</th>
+                            <th>DEBIT MVT ANN.</th>
+                            <th>CREDIT MVT ANN.</th>
+                            <th>SOLDE DEBITEUR</th>
+                            <th>SOLDE CREDITEUR</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr t-foreach="rows" t-as="row" t-att-class="row['cls']">
+                            <td t-out="row['col_num']"/>
+                            <td t-attf-style="text-align:{{ row['lib_align'] }}"
+                                t-out="row['col_lib']"/>
+                            <td class="num" t-out="row['ouv_d_s']"/>
+                            <td class="num" t-out="row['ouv_c_s']"/>
+                            <td class="num" t-out="row['mvt_d_s']"/>
+                            <td class="num" t-out="row['mvt_c_s']"/>
+                            <td class="num" t-out="row['sld_d_s']"/>
+                            <td class="num" t-out="row['sld_c_s']"/>
+                        </tr>
+                    </tbody>
+                </table>
+                <div class="diff">Difference = <span t-out="difference_s"/></div>
+            </body>
+        </html>
+    </template>
+</odoo>

@@ -1,0 +1,2 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_supplier_validation_refuse_wizard_director,supplier.validation.refuse.wizard.director,model_supplier_validation_refuse_wizard,group_supplier_validator_director,1,1,1,1

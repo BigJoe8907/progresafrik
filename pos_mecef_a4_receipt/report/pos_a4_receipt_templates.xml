@@ -1,0 +1,144 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <template id="report_pos_a4_receipt_document">
+            <t t-call="web.html_container">
+                <t t-foreach="docs" t-as="o">
+                    <t t-call="web.external_layout">
+                        <t t-set="o" t-value="o.with_context(lang=o.partner_id.lang or 'fr_FR')" />
+                        
+                        <t t-set="address">
+                            <address class="mb-0" t-field="o.partner_id" t-options='{"widget": "contact", "fields": ["address", "name"], "no_marker": True}'/>
+                            <div t-if="o.partner_id.vat" class="mt-2 text-muted">
+                                <strong>IFU:</strong> <span t-field="o.partner_id.vat"/>
+                            </div>
+                        </t>
+
+                        <div class="page mb-4">
+                            <div class="oe_structure"></div>
+                            
+                            <h2 class="mt-4 mb-4">
+                                <span>Facture POS</span>
+                                <span t-if="o.name" t-field="o.name">SOPAI/CAISSE/1/00001</span>
+                            </h2>
+
+                            <div id="informations" class="row mt-4 mb-4 pb-3 border-bottom">
+                                <div class="col" t-if="o.date_order" name="date_order">
+                                    <strong>Date:</strong>
+                                    <div t-field="o.date_order" t-options='{"widget": "date"}'/>
+                                </div>
+                                <div class="col" t-if="o.user_id" name="vendeur">
+                                    <strong>Vendeur:</strong>
+                                    <div t-field="o.user_id.name"/>
+                                    <div class="text-muted small">ID: <span t-field="o.user_id.id"/></div>
+                                </div>
+                                <div class="col" t-if="o.pos_reference" name="pos_reference">
+                                    <strong>Réf. POS:</strong>
+                                    <div t-field="o.pos_reference"/>
+                                </div>
+                            </div>
+
+                            <table class="table table-sm o_main_table table-borderless mt-4" name="pos_line_table">
+                                <thead style="border-bottom: 2px solid #000;">
+                                    <tr>
+                                        <th name="th_description" class="text-start">Désignation</th>
+                                        <th name="th_quantity" class="text-end">Qté</th>
+                                        <th name="th_priceunit" class="text-end">P.U. TTC</th>
+                                        <th name="th_discount" class="text-end">Remise %</th>
+                                        <th name="th_taxes" class="text-center">Taxe</th>
+                                        <th name="th_subtotal" class="text-end">Total TTC</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="pos_tbody">
+                                    <t t-foreach="o.lines" t-as="line">
+                                        <tr style="border-bottom: 1px solid #dee2e6;">
+                                            <td name="td_name" class="py-2">
+                                                <span t-field="line.product_id.name"/>
+                                            </td>
+                                            <td name="td_quantity" class="text-end py-2">
+                                                <span t-field="line.qty"/>
+                                            </td>
+                                            <td name="td_priceunit" class="text-end py-2">
+                                                <span t-field="line.price_unit" t-options='{"widget": "monetary", "display_currency": o.currency_id}'/>
+                                            </td>
+                                            <td name="td_discount" class="text-end py-2">
+                                                <span t-field="line.discount"/>%
+                                            </td>
+                                            <td name="td_taxes" class="text-center py-2">
+                                                <t t-esc="line.taxgroup or 'E'"/>
+                                            </td>
+                                            <td name="td_subtotal" class="text-end py-2 fw-bold">
+                                                <span t-field="line.price_subtotal_incl" t-options='{"widget": "monetary", "display_currency": o.currency_id}'/>
+                                            </td>
+                                        </tr>
+                                    </t>
+                                </tbody>
+                            </table>
+
+                            <div class="clearfix mt-4">
+                                <div id="total" class="row">
+                                    <div class="col-7">
+                                        <!-- Bloc MECEF -->
+                                        <t t-if="o.is_normalized and o.qr_code_image">
+                                            <div class="border p-2" style="max-width: 400px; font-size: 11px; background-color: #f8f9fa;">
+                                                <div class="text-center fw-bold border-bottom mb-2 pb-1">MECEF Code / DGI</div>
+                                                <div class="text-center fw-bold mb-2" style="font-size: 12px; font-family: monospace;">
+                                                    <span t-field="o.secu_codemecefdgi"/>
+                                                </div>
+                                                <div class="row">
+                                                    <div class="col-8">
+                                                        <div class="mb-1"><strong>NIM :</strong> <span t-field="o.secu_nim"/></div>
+                                                        <div class="mb-1"><strong>Compteur :</strong> <span t-field="o.secu_counters"/></div>
+                                                        <div><strong>Heure :</strong> <span t-field="o.secu_datetime"/></div>
+                                                    </div>
+                                                    <div class="col-4 text-center">
+                                                        <img t-att-src="'data:image/png;base64,%s' % o.qr_code_image.decode('utf-8')"
+                                                             style="max-width: 75px; max-height: 75px; border: 1px solid #ddd; padding: 2px; background: #fff;"/>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </t>
+                                    </div>
+                                    <div class="col-5">
+                                        <table class="table table-sm table-borderless">
+                                            <t t-set="total_ht" t-value="sum(line.price_subtotal for line in o.lines)" />
+                                            <t t-set="total_tax" t-value="sum((line.price_subtotal_incl - line.price_subtotal) for line in o.lines)" />
+                                            <t t-set="total_ttc" t-value="total_ht + total_tax" />
+                                            
+                                            <tr class="border-bottom">
+                                                <td><strong>Total HT</strong></td>
+                                                <td class="text-end">
+                                                    <span t-esc="total_ht" t-options='{"widget": "monetary", "display_currency": o.currency_id}'/>
+                                                </td>
+                                            </tr>
+                                            <tr class="border-bottom">
+                                                <td><strong>TVA 18%</strong></td>
+                                                <td class="text-end">
+                                                    <span t-esc="total_tax" t-options='{"widget": "monetary", "display_currency": o.currency_id}'/>
+                                                </td>
+                                            </tr>
+                                            <tr class="fw-bold" style="font-size: 1.3em;">
+                                                <td>Total TTC</td>
+                                                <td class="text-end">
+                                                    <span t-esc="total_ttc" t-options='{"widget": "monetary", "display_currency": o.currency_id}'/>
+                                                </td>
+                                            </tr>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="text-center mt-5 pt-5 border-top">
+                                <p class="text-muted small">
+                                    Reçu généré automatiquement - <span t-field="o.company_id.name"/><br/>
+                                    Merci de votre visite !
+                                </p>
+                            </div>
+                            <div class="oe_structure"></div>
+                        </div>
+                    </t>
+                </t>
+            </t>
+        </template>
+    </data>
+</odoo>

@@ -1,0 +1,207 @@
+// Écran « Ordre de virement » (maquette du 22/10/2026) : complète les classes vf_* du kit
+// d'écrans. Couleurs du thème Vital si présent.
+$ov-primary: var(--cd-primary, #1f1c83);
+$ov-border: #e1e4ee;
+$ov-line: #eef0f6;
+$ov-muted: #5d6075;
+$ov-subtle: #8a8da3;
+$ov-danger: #b42318;
+
+.o_form_view.vf_page.vf_ov {
+    // Boutons, puis la frise du lot dessous
+    .vf_top {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 14px;
+    }
+    .vf_ov_frise .vf_frise {
+        margin: 0;
+    }
+
+    // Bandeau : l'état de l'ordre devant le numéro des ordres
+    .vf_band_kicker {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+    }
+    .vf_ov_etat .badge {
+        font-size: 11px;
+        font-weight: 600;
+    }
+
+    // Alerte des salariés écartés : texte à gauche, bouton à droite
+    .vf_ov_alert {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 0;
+        border-radius: 10px;
+
+        > .fa {
+            flex: none;
+            font-size: 16px;
+        }
+        > .o_field_html {
+            flex: 1;
+            min-width: 0;
+
+            p {
+                margin: 0;
+            }
+        }
+        .vf_ov_alert_btn {
+            flex: none;
+            border-color: #f79009;
+            background: #ffffff;
+            color: #b54708;
+            font-weight: 600;
+        }
+    }
+
+    .vf_ov_cols .vf_col {
+        padding-top: 18px;
+        padding-bottom: 8px;
+    }
+    .vf_ov_lot_link {
+        justify-self: start;
+        height: auto;
+        padding: 0;
+        font-weight: 600;
+        text-align: left;
+
+        .o_field_widget,
+        span {
+            color: $ov-primary;
+        }
+    }
+
+    // Titre de section avec sa légende au bout du trait
+    .vf_ov_section_end small {
+        order: 2;
+        color: $ov-subtle;
+        font-size: 12px;
+        font-weight: 400;
+    }
+
+    // Totaux par banque : nom, bénéficiaires, barre, montant
+    .vf_ov_banks {
+        display: flex;
+        flex-direction: column;
+    }
+    .vf_ov_bank {
+        display: grid;
+        grid-template-columns: minmax(0, 1.2fr) 36px minmax(50px, 0.9fr) 96px;
+        align-items: center;
+        gap: 12px;
+        min-height: 36px;
+        padding: 4px 10px;
+        border-bottom: 1px solid $ov-line;
+        font-variant-numeric: tabular-nums;
+    }
+    .vf_ov_bank_name {
+        overflow: hidden;
+        font-weight: 600;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+    .vf_ov_bank_count {
+        color: $ov-subtle;
+        font-size: 12px;
+        text-align: right;
+    }
+    .vf_ov_bank_track {
+        display: block;
+        height: 6px;
+        overflow: hidden;
+        border-radius: 999px;
+        background: $ov-line;
+    }
+    .vf_ov_bank_fill {
+        display: block;
+        height: 100%;
+        border-radius: 999px;
+    }
+    .vf_ov_bank_amount {
+        font-weight: 700;
+        text-align: right;
+    }
+    .vf_ov_bank_total {
+        margin-top: 6px;
+        border: 0;
+        border-radius: 8px;
+        background: #eeeef7;
+        box-shadow: inset 3px 0 0 $ov-primary;
+        min-height: 38px;
+
+        .vf_ov_bank_name {
+            font-weight: 700;
+        }
+    }
+
+    // Onglets : lignes de distribution, salariés écartés
+    .vf_ov_lines .o_list_table {
+        font-variant-numeric: tabular-nums;
+    }
+    .vf_ov_lines tfoot td:last-child {
+        color: $ov-danger;
+        font-weight: 800;
+    }
+    .vf_ov_note {
+        margin: 4px 0 12px;
+        color: $ov-muted;
+        font-size: 13px;
+    }
+    .vf_ov_table {
+        th {
+            color: $ov-muted;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        td {
+            padding-top: 10px;
+            padding-bottom: 10px;
+            font-variant-numeric: tabular-nums;
+        }
+        a {
+            color: $ov-primary;
+            font-weight: 600;
+        }
+    }
+    .vf_ov_empty {
+        margin: 6px 0;
+        color: $ov-muted;
+    }
+
+    // Colonne de droite : contrôles, documents à signer
+    .vf_check_danger .vf_check_code {
+        color: $ov-danger;
+        font-weight: 700;
+    }
+    .vf_ov_doc {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        width: 100%;
+        height: auto;
+        padding: 8px 10px;
+        border-radius: 8px;
+        color: inherit;
+        text-align: left;
+        text-decoration: none;
+
+        &:hover {
+            background: #f6f7fb;
+        }
+        .o_field_widget {
+            display: inline;
+        }
+    }
+    .vf_ov_pdf {
+        flex: none;
+        color: $ov-danger;
+        font-size: 12px;
+        font-weight: 700;
+    }
+}

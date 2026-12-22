@@ -1,0 +1,4 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+
+norma_access_pos_response,CRUD Pos Order Response Data,model_pos_order_response_data,norma_for_sales_odoo.norma_normalizer,1,1,1,1
+norma_access_pos_response_all,CRUD Pos Order Response Data for All,model_pos_order_response_data,,1,1,1,1

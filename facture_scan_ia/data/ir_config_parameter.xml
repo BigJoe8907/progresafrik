@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Creation des fournisseurs inconnus activee par defaut (case decochee = parametre supprime). -->
+    <data noupdate="1">
+        <!-- forcecreate="False" : une case decochee (parametre supprime) n'est pas
+             recreee a la mise a jour du module. -->
+        <record id="config_creer_fournisseur" model="ir.config_parameter" forcecreate="False">
+            <field name="key">facture_scan_ia.creer_fournisseur</field>
+            <field name="value">True</field>
+        </record>
+    </data>
+</odoo>

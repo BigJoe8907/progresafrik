@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="scan_ia_wizard_view_form" model="ir.ui.view">
+        <field name="name">scan.ia.wizard.form</field>
+        <field name="model">scan.ia.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Scanner (IA)">
+                <group>
+                    <field name="mode" widget="radio" options="{'horizontal': true}"
+                           invisible="context.get('scan_ia_masquer_mode')"/>
+                    <field name="company_id" invisible="1"/>
+                    <field name="journal_id" options="{'no_create': True}"
+                           invisible="mode == 'expense'" required="mode != 'expense'"/>
+                    <field name="employee_id" groups="hr.group_hr_user"
+                           invisible="mode != 'expense'" required="mode == 'expense'"
+                           options="{'no_create': True}"/>
+                    <field name="employee_id" groups="!hr.group_hr_user"
+                           invisible="mode != 'expense'" readonly="1" force_save="1"
+                           options="{'relation': 'hr.employee.public', 'no_open': True}"/>
+                    <field name="payment_mode" widget="radio" invisible="mode != 'expense'"/>
+                </group>
+                <field name="piece_ids" widget="many2many_binary" string="Deposer les fichiers"
+                       options="{'accepted_file_extensions': '.pdf,.png,.jpg,.jpeg,.gif,.webp'}"/>
+                <div class="text-muted small mt-3">
+                    Un fichier par facture ou justificatif. Un seul fichier est lu
+                    immediatement et ouvert rempli ; plusieurs fichiers sont lus en
+                    tache de fond (quelques secondes chacun) : les brouillons
+                    apparaissent aussitot et se remplissent au fur et a mesure.
+                    Le fichier est transmis a l'API Anthropic pour la lecture.
+                </div>
+                <footer>
+                    <button name="action_scanner" type="object" string="Scanner"
+                            class="btn-primary" data-hotkey="q"/>
+                    <button string="Annuler" special="cancel" class="btn-secondary" data-hotkey="x"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_scan_ia_wizard_facture" model="ir.actions.act_window">
+        <field name="name">Scanner des factures fournisseurs (IA)</field>
+        <field name="res_model">scan.ia.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+        <field name="context">{'default_mode': 'in_invoice'}</field>
+        <field name="group_ids" eval="[Command.link(ref('account.group_account_invoice'))]"/>
+    </record>
+
+    <record id="action_scan_ia_wizard_depense" model="ir.actions.act_window">
+        <field name="name">Scanner des justificatifs de depense (IA)</field>
+        <field name="res_model">scan.ia.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+        <field name="context">{'default_mode': 'expense', 'scan_ia_masquer_mode': True}</field>
+    </record>
+
+</odoo>

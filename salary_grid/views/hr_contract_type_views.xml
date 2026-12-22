@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="hr_contract_type_form_view_inherit_salary_grid" model="ir.ui.view">
+        <field name="name">hr.contract.type.form.salary.grid</field>
+        <field name="model">hr.contract.type</field>
+        <field name="inherit_id" ref="hr.hr_contract_type_view_form"/>
+        <field name="priority">20</field>
+        <field name="arch" type="xml">
+            <xpath expr="//form/group" position="after">
+                <group string="Grilles salariales associées">
+                    <field name="grilles_salaire"
+                           widget="many2many_tags"
+                           options="{'no_create': True}"
+                           nolabel="1"
+                           colspan="2"/>
+                </group>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

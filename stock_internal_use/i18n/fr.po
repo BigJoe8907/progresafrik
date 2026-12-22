@@ -1,0 +1,425 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* stock_internal_use
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0\n"
+"Report-Msgid-Bugs-To: \n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: fr\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+#. module: stock_internal_use
+#. odoo-python
+#: code:addons/stock_internal_use/models/stock_warehouse.py:0
+msgid "%s Sequence internal consumption"
+msgstr "%s Séquence consommation interne"
+
+#. module: stock_internal_use
+#: model:ir.model.fields,help:stock_internal_use.field_res_company__internal_use_account_id
+msgid ""
+"Account charged when the warehouse keeper consumes goods internally. It is "
+"posted on the Internal Consumption virtual location, so Odoo books the consumption "
+"on its own. The product categories involved must use automated inventory "
+"valuation, otherwise no accounting entry is generated."
+msgstr ""
+"Compte débité lorsque le magasinier consomme des produits en interne. Il est "
+"posé sur l'emplacement virtuel Consommation Interne, ce qui permet à Odoo de "
+"comptabiliser la consommation tout seul. Les catégories de produits "
+"concernées doivent être en valorisation d'inventaire automatique, sinon "
+"aucune écriture comptable n'est générée."
+
+#. module: stock_internal_use
+#: model_terms:ir.ui.view,arch_db:stock_internal_use.res_config_settings_view_form_internal_use
+msgid ""
+"Account charged when the warehouse keeper consumes goods internally. The "
+"product categories involved must use automated inventory valuation for the "
+"entry to be generated."
+msgstr ""
+"Compte débité lorsque le magasinier consomme des produits en interne. Les "
+"catégories de produits concernées doivent être en valorisation d'inventaire "
+"automatique pour que l'écriture soit générée."
+
+#. module: stock_internal_use
+#: model:ir.model.fields,field_description:stock_internal_use.field_stock_internal_use_report__company_id
+msgid "Company"
+msgstr "Société"
+
+#. module: stock_internal_use
+#: model_terms:ir.ui.view,arch_db:stock_internal_use.view_picking_form_internal_use
+msgid "Consumption"
+msgstr "Consommation"
+
+#. module: stock_internal_use
+#: model_terms:ir.ui.view,arch_db:stock_internal_use.view_stock_internal_use_report_search
+msgid "Consumption Only"
+msgstr "Consommations uniquement"
+
+#. module: stock_internal_use
+#: model:ir.model.fields,field_description:stock_internal_use.field_stock_internal_use_report__currency_id
+msgid "Currency"
+msgstr "Devise"
+
+#. module: stock_internal_use
+#: model_terms:ir.actions.act_window,help:stock_internal_use.action_stock_internal_use_report
+msgid ""
+"Every transfer validated with the <b>Internal Consumption</b> operation type shows "
+"up here, with the quantity and the value taken out of the stock."
+msgstr ""
+"Tout transfert validé avec le type d'opération <b>Consommation Interne</b> apparaît "
+"ici, avec la quantité et la valeur sorties du stock."
+
+#. module: stock_internal_use
+#: model:ir.model,name:stock_internal_use.model_stock_internal_use_report
+msgid "Internal Consumption Analysis"
+msgstr "Analyse de la consommation interne"
+
+#. module: stock_internal_use
+#. odoo-python
+#: code:addons/stock_internal_use/models/res_company.py:0
+#: code:addons/stock_internal_use/models/stock_picking.py:0
+#: code:addons/stock_internal_use/models/stock_warehouse.py:0
+#: model:ir.actions.act_window,name:stock_internal_use.action_stock_internal_use_picking
+#: model:ir.actions.act_window,name:stock_internal_use.action_stock_internal_use_report
+#: model:ir.model.fields,field_description:stock_internal_use.field_stock_picking__is_internal_use
+#: model:ir.model.fields,field_description:stock_internal_use.field_stock_picking_type__is_internal_use
+#: model:ir.module.module,shortdesc:base.module_stock_internal_use
+#: model:ir.ui.menu,name:stock_internal_use.menu_stock_internal_use_picking
+#: model:ir.ui.menu,name:stock_internal_use.menu_stock_internal_use_report
+#: model_terms:ir.ui.view,arch_db:stock_internal_use.res_config_settings_view_form_internal_use
+#: model_terms:ir.ui.view,arch_db:stock_internal_use.view_picking_internal_search_internal_use
+#: model_terms:ir.ui.view,arch_db:stock_internal_use.view_stock_internal_use_report_graph
+#: model_terms:ir.ui.view,arch_db:stock_internal_use.view_stock_internal_use_report_list
+#: model_terms:ir.ui.view,arch_db:stock_internal_use.view_stock_internal_use_report_pivot
+msgid "Internal Consumption"
+msgstr "Consommation Interne"
+
+#. module: stock_internal_use
+#: model:ir.model.fields,field_description:stock_internal_use.field_res_company__internal_use_account_id
+#: model:ir.model.fields,field_description:stock_internal_use.field_res_config_settings__internal_use_account_id
+#: model_terms:ir.ui.view,arch_db:stock_internal_use.res_config_settings_view_form_internal_use
+msgid "Internal Consumption Expense Account"
+msgstr "Compte de charge consommation interne"
+
+#. module: stock_internal_use
+#: model:ir.model.fields,field_description:stock_internal_use.field_res_company__internal_use_location_id
+#: model:ir.model.fields,field_description:stock_internal_use.field_stock_location__is_internal_use_location
+msgid "Internal Consumption Location"
+msgstr "Emplacement consommation interne"
+
+#. module: stock_internal_use
+#: model:ir.model.fields,field_description:stock_internal_use.field_stock_warehouse__internal_use_type_id
+msgid "Internal Consumption Operation Type"
+msgstr "Type d'opération consommation interne"
+
+#. module: stock_internal_use
+#: model:ir.model.fields,help:stock_internal_use.field_stock_picking__internal_use_source_id
+msgid "Internal use transfer this one puts back into stock."
+msgstr "Transfert de consommation interne que celui-ci remet en stock."
+
+#. module: stock_internal_use
+#: model_terms:ir.ui.view,arch_db:stock_internal_use.view_stock_internal_use_report_search
+msgid "Month"
+msgstr "Mois"
+
+#. module: stock_internal_use
+#: model_terms:ir.actions.act_window,help:stock_internal_use.action_stock_internal_use_report
+msgid "No internal consumption recorded yet"
+msgstr "Aucune consommation interne enregistrée pour l'instant"
+
+#. module: stock_internal_use
+#: model:ir.model.fields,field_description:stock_internal_use.field_stock_picking__internal_use_return_count
+msgid "Number of Returns"
+msgstr "Nombre de retours"
+
+#. module: stock_internal_use
+#. odoo-python
+#: code:addons/stock_internal_use/models/stock_picking.py:0
+msgid "Only an internal consumption transfer can be returned to stock."
+msgstr "Seul un transfert de consommation interne peut être retourné au stock."
+
+#. module: stock_internal_use
+#: model:ir.model.fields,field_description:stock_internal_use.field_stock_internal_use_report__picking_type_id
+msgid "Operation Type"
+msgstr "Type d'opération"
+
+#. module: stock_internal_use
+#: model:ir.model.fields,help:stock_internal_use.field_stock_picking_type__is_internal_use
+msgid ""
+"Operation type the warehouse keeper uses to take goods out of the stock for "
+"internal consumption."
+msgstr ""
+"Type d'opération utilisé par le magasinier pour sortir des produits du stock "
+"en vue d'une consommation interne."
+
+#. module: stock_internal_use
+#: model:ir.model.fields,field_description:stock_internal_use.field_stock_internal_use_report__product_id
+msgid "Product"
+msgstr "Article"
+
+#. module: stock_internal_use
+#: model:ir.model.fields,field_description:stock_internal_use.field_stock_internal_use_report__product_categ_id
+#: model_terms:ir.ui.view,arch_db:stock_internal_use.view_stock_internal_use_report_search
+msgid "Product Category"
+msgstr "Catégorie d'article"
+
+#. module: stock_internal_use
+#: model:ir.model.fields,field_description:stock_internal_use.field_stock_internal_use_report__quantity
+msgid "Quantity"
+msgstr "Quantité"
+
+#. module: stock_internal_use
+#: model:ir.model.fields,help:stock_internal_use.field_stock_internal_use_report__quantity
+msgid ""
+"Quantity consumed, in the unit of the move. A return to stock counts "
+"negatively."
+msgstr ""
+"Quantité consommée, dans l'unité du mouvement. Un retour au stock compte "
+"négativement."
+
+#. module: stock_internal_use
+#. odoo-python
+#: code:addons/stock_internal_use/models/stock_picking.py:0
+msgid "Return of %s"
+msgstr "Retour de %s"
+
+#. module: stock_internal_use
+#. odoo-python
+#: code:addons/stock_internal_use/models/stock_picking.py:0
+#: model_terms:ir.ui.view,arch_db:stock_internal_use.view_picking_form_internal_use
+msgid "Return to Stock"
+msgstr "Retour au stock"
+
+#. module: stock_internal_use
+#: model:ir.model.fields,field_description:stock_internal_use.field_stock_picking__internal_use_source_id
+msgid "Returned Consumption"
+msgstr "Consommation retournée"
+
+#. module: stock_internal_use
+#: model_terms:ir.ui.view,arch_db:stock_internal_use.view_picking_form_internal_use
+msgid "Returns"
+msgstr "Retours"
+
+#. module: stock_internal_use
+#. odoo-python
+#: code:addons/stock_internal_use/models/stock_picking.py:0
+#: model:ir.model.fields,field_description:stock_internal_use.field_stock_picking__internal_use_return_ids
+msgid "Returns to Stock"
+msgstr "Retours au stock"
+
+#. module: stock_internal_use
+#: model_terms:ir.ui.view,arch_db:stock_internal_use.view_stock_internal_use_report_search
+msgid "Returns to Stock Only"
+msgstr "Retours au stock uniquement"
+
+#. module: stock_internal_use
+#: model:ir.model.fields,field_description:stock_internal_use.field_stock_internal_use_report__location_id
+#: model_terms:ir.ui.view,arch_db:stock_internal_use.view_stock_internal_use_report_search
+msgid "Stock Location"
+msgstr "Emplacement de stock"
+
+#. module: stock_internal_use
+#. odoo-python
+#: code:addons/stock_internal_use/models/stock_picking.py:0
+msgid ""
+"The internal consumption transfer has to be validated before what it took out can be "
+"returned to stock."
+msgstr ""
+"Le transfert de consommation interne doit être validé avant que ce qu'il a sorti "
+"puisse être retourné au stock."
+
+#. module: stock_internal_use
+#. odoo-python
+#: code:addons/stock_internal_use/models/stock_picking.py:0
+msgid "There is nothing to put back into stock on this transfer."
+msgstr "Il n'y a rien à remettre en stock sur ce transfert."
+
+#. module: stock_internal_use
+#. odoo-python
+#: code:addons/stock_internal_use/models/stock_picking.py:0
+msgid "This internal consumption transfer was already returned to stock."
+msgstr "Ce transfert de consommation interne a déjà été retourné au stock."
+
+#. module: stock_internal_use
+#: model:ir.model.fields,field_description:stock_internal_use.field_stock_internal_use_report__picking_id
+msgid "Transfer"
+msgstr "Transfert"
+
+#. module: stock_internal_use
+#: model:ir.model.fields,field_description:stock_internal_use.field_stock_internal_use_report__product_uom_id
+#: model_terms:ir.ui.view,arch_db:stock_internal_use.view_stock_internal_use_report_list
+msgid "Unit"
+msgstr "Unité"
+
+#. module: stock_internal_use
+#: model:ir.model.fields,help:stock_internal_use.field_stock_internal_use_report__user_id
+msgid ""
+"Warehouse keeper named on the transfer, or the user who encoded the move "
+"when none was named."
+msgstr ""
+"Magasinier indiqué sur le transfert, ou l'utilisateur qui a saisi le "
+"mouvement lorsqu'aucun n'est indiqué."
+
+#. module: stock_internal_use
+#: model:ir.model.fields,field_description:stock_internal_use.field_stock_internal_use_report__value
+msgid "Value"
+msgstr "Valeur"
+
+#. module: stock_internal_use
+#: model:ir.model.fields,help:stock_internal_use.field_stock_internal_use_report__value
+msgid ""
+"Value taken out of the stock. A return to stock counts negatively, so the "
+"total is the net consumption."
+msgstr ""
+"Valeur sortie du stock. Un retour au stock compte négativement, si bien que "
+"le total correspond à la consommation nette."
+
+#. module: stock_internal_use
+#: model:ir.model.fields,help:stock_internal_use.field_res_company__internal_use_location_id
+msgid "Virtual location holding what the warehouse keeper consumed."
+msgstr "Emplacement virtuel qui reçoit ce que le magasinier a consommé."
+
+#. module: stock_internal_use
+#: model:ir.model.fields,help:stock_internal_use.field_stock_location__is_internal_use_location
+msgid ""
+"Virtual location receiving the goods the warehouse keeper consumes "
+"internally. The moves in and out of it feed the internal consumption report."
+msgstr ""
+"Emplacement virtuel qui reçoit les produits que le magasinier consomme en "
+"interne. Les mouvements qui y entrent et qui en sortent alimentent le "
+"rapport de consommation interne."
+
+#. module: stock_internal_use
+#: model:ir.model.fields,field_description:stock_internal_use.field_stock_internal_use_report__user_id
+#: model:ir.model.fields,field_description:stock_internal_use.field_stock_picking__internal_use_user_id
+#: model_terms:ir.ui.view,arch_db:stock_internal_use.view_stock_internal_use_report_search
+msgid "Warehouse Keeper"
+msgstr "Magasinier"
+
+#. module: stock_internal_use
+#: model:ir.module.module,summary:base.module_stock_internal_use
+msgid "Record what the warehouse keeper consumes internally and follow it"
+msgstr ""
+"Sortir du stock ce que le magasinier consomme en interne et en suivre "
+"l'historique"
+
+#. module: stock_internal_use
+#: model:ir.model.fields,help:stock_internal_use.field_stock_picking__internal_use_user_id
+msgid "User taking the goods out of the stock for internal consumption."
+msgstr ""
+"Utilisateur qui sort les produits du stock en vue d'une consommation interne."
+
+#. module: stock_internal_use
+#: model:ir.model.fields,field_description:stock_internal_use.field_stock_internal_use_report__warehouse_id
+#: model:ir.model.fields,field_description:stock_internal_use.field_stock_picking__internal_use_warehouse_id
+#: model_terms:ir.ui.view,arch_db:stock_internal_use.view_stock_internal_use_report_search
+msgid "Warehouse"
+msgstr "Entrepôt"
+
+#. module: stock_internal_use
+#: model:ir.model.fields,help:stock_internal_use.field_stock_picking__internal_use_warehouse_id
+msgid ""
+"Warehouse the goods are taken from. Picking another one switches the "
+"transfer to the Internal Consumption operation type of that warehouse, and to its "
+"stock."
+msgstr ""
+"Entrepôt d'où les produits sont sortis. En choisir un autre bascule le "
+"transfert sur le type d'opération Consommation Interne de cet entrepôt, et sur "
+"son stock."
+
+#. module: stock_internal_use
+#: model_terms:ir.actions.act_window,help:stock_internal_use.action_stock_internal_use_picking
+msgid "Record what the warehouse keeper consumes"
+msgstr "Enregistrer ce que le magasinier consomme"
+
+#. module: stock_internal_use
+#: model_terms:ir.actions.act_window,help:stock_internal_use.action_stock_internal_use_picking
+msgid ""
+"Add the products taken out of the stock for internal consumption, pick a reason and "
+"validate. What you validate here feeds the Internal Consumption report."
+msgstr ""
+"Ajoutez les produits sortis du stock pour un consommation interne, choisissez une "
+"raison et validez. Ce que vous validez ici alimente le rapport de "
+"consommation interne."
+
+#. module: stock_internal_use
+#: model:ir.model.fields,field_description:stock_internal_use.field_res_company__internal_use_warehouse_id
+#: model:ir.model.fields,field_description:stock_internal_use.field_res_config_settings__internal_use_warehouse_id
+#: model_terms:ir.ui.view,arch_db:stock_internal_use.res_config_settings_view_form_internal_use
+msgid "Default Warehouse"
+msgstr "Entrepôt par défaut"
+
+#. module: stock_internal_use
+#: model:ir.model.fields,help:stock_internal_use.field_res_company__internal_use_warehouse_id
+#: model_terms:ir.ui.view,arch_db:stock_internal_use.res_config_settings_view_form_internal_use
+msgid ""
+"Warehouse the internal consumption transfers start from. It only fills in a "
+"new transfer: the warehouse stays free to change on each of them."
+msgstr ""
+"Entrepôt d'où partent les transferts de consommation interne. Il ne fait que "
+"pré-remplir un nouveau transfert : l'entrepôt reste modifiable sur chacun "
+"d'eux."
+
+#. module: stock_internal_use
+#: model:ir.model.fields,field_description:stock_internal_use.field_stock_picking__internal_use_reason
+msgid "Reason for Consumption"
+msgstr "Raison de consommation"
+
+#. module: stock_internal_use
+#: model:ir.model.fields,help:stock_internal_use.field_stock_picking__internal_use_reason
+msgid ""
+"What the goods are consumed for, in your own words. The consumption report "
+"groups on this text, so keeping the wording steady from one transfer to the "
+"next keeps the report readable."
+msgstr ""
+"Ce pour quoi les produits sont consommés, avec vos propres mots. Le rapport "
+"de consommation regroupe sur ce texte : garder la même formulation d'un "
+"transfert à l'autre garde le rapport lisible."
+
+#. module: stock_internal_use
+#: model:ir.model.fields,field_description:stock_internal_use.field_stock_internal_use_report__recipient
+#: model:ir.model.fields,field_description:stock_internal_use.field_stock_picking__internal_use_recipient
+#: model_terms:ir.ui.view,arch_db:stock_internal_use.view_stock_internal_use_report_search
+msgid "Recipient"
+msgstr "Preneur"
+
+#. module: stock_internal_use
+#: model:ir.model.fields,help:stock_internal_use.field_stock_picking__internal_use_recipient
+msgid ""
+"Person the goods are handed over to. Free text, so it can name anyone, "
+"whether or not they have an Odoo account."
+msgstr ""
+"Personne à qui les produits sont remis. Texte libre, ce qui permet de "
+"nommer n'importe qui, qu'il ait ou non un compte Odoo."
+
+#. module: stock_internal_use
+#: model:ir.model.fields,field_description:stock_internal_use.field_stock_internal_use_report__date
+#: model:ir.model.fields,field_description:stock_internal_use.field_stock_picking__internal_use_date
+msgid "Usage Date"
+msgstr "Date d'utilisation"
+
+#. module: stock_internal_use
+#: model:ir.model.fields,help:stock_internal_use.field_stock_picking__internal_use_date
+msgid ""
+"Day the goods were actually used, which is not always the day the transfer "
+"is encoded. The consumption report is built on it rather than on the "
+"validation date."
+msgstr ""
+"Jour où les produits ont réellement été utilisés, qui n'est pas toujours "
+"celui de la saisie du transfert. Le rapport de consommation se base dessus "
+"plutôt que sur la date de validation."
+
+#. module: stock_internal_use
+#: model:ir.model.fields,help:stock_internal_use.field_stock_internal_use_report__date
+msgid ""
+"Day the goods were used, as stated on the transfer. Moves recorded before "
+"this field existed fall back on the date they were validated."
+msgstr ""
+"Jour où les produits ont été utilisés, tel qu'indiqué sur le transfert. Les "
+"mouvements enregistrés avant l'existence de ce champ retombent sur leur date "
+"de validation."

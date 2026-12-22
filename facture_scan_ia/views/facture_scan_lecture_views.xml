@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="facture_scan_lecture_view_list" model="ir.ui.view">
+        <field name="name">facture.scan.lecture.list</field>
+        <field name="model">facture.scan.lecture</field>
+        <field name="arch" type="xml">
+            <list string="Lectures du scan IA" create="false" edit="false"
+                  decoration-warning="etat == 'warning'" decoration-danger="etat == 'error'">
+                <field name="date"/>
+                <field name="res_model"/>
+                <field name="document"/>
+                <field name="partner_id"/>
+                <field name="type_facture" optional="show"/>
+                <field name="etat" widget="badge"
+                       decoration-success="etat == 'done'" decoration-warning="etat == 'warning'"
+                       decoration-danger="etat == 'error'"/>
+                <field name="nb_points" optional="show"/>
+                <field name="erreur" optional="hide"/>
+                <field name="utilisateur_id" optional="hide"/>
+                <field name="modele_ia" optional="hide"/>
+                <field name="jetons_entree" optional="hide"/>
+                <field name="jetons_cache_lu" optional="hide"/>
+                <field name="jetons_cache_ecrit" optional="hide"/>
+                <field name="jetons_sortie" optional="hide"/>
+                <field name="cout" sum="Total"/>
+                <field name="company_id" groups="base.group_multi_company" optional="show"/>
+                <button name="action_ouvrir_document" type="object" string="Ouvrir"
+                        icon="fa-external-link" class="btn-link"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="facture_scan_lecture_view_graph" model="ir.ui.view">
+        <field name="name">facture.scan.lecture.graph</field>
+        <field name="model">facture.scan.lecture</field>
+        <field name="arch" type="xml">
+            <graph string="Lectures du scan IA" type="bar" stacked="1">
+                <field name="date" interval="month"/>
+                <field name="etat"/>
+            </graph>
+        </field>
+    </record>
+
+    <record id="facture_scan_lecture_view_pivot" model="ir.ui.view">
+        <field name="name">facture.scan.lecture.pivot</field>
+        <field name="model">facture.scan.lecture</field>
+        <field name="arch" type="xml">
+            <pivot string="Lectures du scan IA">
+                <field name="date" interval="month" type="row"/>
+                <field name="etat" type="col"/>
+                <field name="cout" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="facture_scan_lecture_view_search" model="ir.ui.view">
+        <field name="name">facture.scan.lecture.search</field>
+        <field name="model">facture.scan.lecture</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="document"/>
+                <field name="partner_id"/>
+                <field name="utilisateur_id"/>
+                <filter name="factures" string="Factures fournisseurs"
+                        domain="[('res_model', '=', 'account.move')]"/>
+                <filter name="notes_de_frais" string="Notes de frais"
+                        domain="[('res_model', '=', 'hr.expense')]"/>
+                <separator/>
+                <filter name="ok" string="Controles OK" domain="[('etat', '=', 'done')]"/>
+                <filter name="a_verifier" string="A verifier" domain="[('etat', '=', 'warning')]"/>
+                <filter name="echecs" string="Echecs" domain="[('etat', '=', 'error')]"/>
+                <separator/>
+                <filter name="filtre_date" string="Date" date="date"/>
+                <group>
+                    <filter name="groupby_mois" string="Mois" context="{'group_by': 'date:month'}"/>
+                    <filter name="groupby_societe" string="Societe" context="{'group_by': 'company_id'}"
+                            groups="base.group_multi_company"/>
+                    <filter name="groupby_type" string="Type de document" context="{'group_by': 'res_model'}"/>
+                    <filter name="groupby_etat" string="Resultat" context="{'group_by': 'etat'}"/>
+                    <filter name="groupby_fournisseur" string="Fournisseur" context="{'group_by': 'partner_id'}"/>
+                    <filter name="groupby_type_depense" string="Type de depense" context="{'group_by': 'type_facture'}"/>
+                    <filter name="groupby_utilisateur" string="Lance par" context="{'group_by': 'utilisateur_id'}"/>
+                    <filter name="groupby_modele" string="Modele IA" context="{'group_by': 'modele_ia'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_facture_scan_lecture" model="ir.actions.act_window">
+        <field name="name">Tableau de bord du scan IA</field>
+        <field name="res_model">facture.scan.lecture</field>
+        <field name="view_mode">graph,pivot,list</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Aucune lecture par IA pour l'instant</p>
+            <p>
+                Chaque lecture d'une facture fournisseur ou d'une note de frais par
+                le scan IA est comptee ici : resultat des controles, jetons consommes
+                et cout estime, par mois, par societe, par fournisseur.
+            </p>
+        </field>
+    </record>
+
+</odoo>

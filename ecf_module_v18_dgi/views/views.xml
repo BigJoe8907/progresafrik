@@ -1,0 +1,281 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- ============================================================= -->
+    <!--  Configuration ECF DGI (données fixes, par société)           -->
+    <!-- ============================================================= -->
+    <record model="ir.ui.view" id="ecf_dgi_config_form">
+        <field name="name">ecf.dgi.config.form</field>
+        <field name="model">ecf.dgi.config</field>
+        <field name="arch" type="xml">
+            <form string="Configuration ECF — Identification DGI">
+                <sheet>
+                    <group>
+                        <field name="company_id" options="{'no_create': True}"/>
+                    </group>
+                    <notebook>
+                        <page string="FICHE R1 — Identification">
+                            <group>
+                                <group string="Immatriculation">
+                                    <field name="fr_greffe"/>
+                                    <field name="fr_rccm"/>
+                                    <field name="fr_num_cnss"/>
+                                    <field name="fr_code_activite"/>
+                                    <field name="fr_approuve_ag"/>
+                                </group>
+                                <group string="Personne à contacter">
+                                    <field name="fr_contact_nom"/>
+                                    <field name="fr_contact_adresse"/>
+                                    <field name="fr_contact_tel"/>
+                                    <field name="fr_contact_email"/>
+                                    <field name="fr_contact_qualite"/>
+                                </group>
+                            </group>
+                            <group>
+                                <group string="Comptable ayant établi les états">
+                                    <field name="fr_comptable_nom"/>
+                                    <field name="fr_comptable_adresse"/>
+                                    <field name="fr_comptable_tel"/>
+                                    <field name="fr_comptable_email"/>
+                                </group>
+                                <group string="Signataire">
+                                    <field name="fr_signataire_nom"/>
+                                    <field name="fr_signataire_qualite"/>
+                                </group>
+                            </group>
+                            <group string="Domiciliations bancaires">
+                                <group>
+                                    <field name="bank1_nom"/>
+                                    <field name="bank1_compte"/>
+                                </group>
+                                <group>
+                                    <field name="bank2_nom"/>
+                                    <field name="bank2_compte"/>
+                                </group>
+                            </group>
+                        </page>
+                        <page string="FICHE R2 — Activité">
+                            <group>
+                                <field name="fr2_forme_juridique"/>
+                                <field name="fr2_pays_code"/>
+                                <field name="fr2_type_controle"/>
+                                <field name="fr2_nb_etab_pays"/>
+                                <field name="fr2_nb_etab_hors"/>
+                                <field name="fr2_premiere_annee"/>
+                            </group>
+                            <group string="Activités (ventilation du CA HT)">
+                                <group string="Activité 1">
+                                    <field name="act1_designation"/>
+                                    <field name="act1_code"/>
+                                    <field name="act1_ca"/>
+                                    <field name="act1_pct"/>
+                                </group>
+                                <group string="Activité 2">
+                                    <field name="act2_designation"/>
+                                    <field name="act2_code"/>
+                                    <field name="act2_ca"/>
+                                    <field name="act2_pct"/>
+                                </group>
+                            </group>
+                        </page>
+                        <page string="FICHE R3 — Dirigeant">
+                            <group>
+                                <field name="dir_nom"/>
+                                <field name="dir_nationalite"/>
+                                <field name="dir_qualite"/>
+                                <field name="dir_ifu"/>
+                                <field name="dir_adresse"/>
+                            </group>
+                        </page>
+                        <page string="NOTE 2 — Textes de conformité">
+                            <field name="note2_conformite"/>
+                            <field name="note2_regles_methodes"/>
+                            <field name="note2_derogations"/>
+                        </page>
+                        <page string="NOTE 13 — Capital">
+                            <group>
+                                <field name="cap_nominale"/>
+                            </group>
+                            <group>
+                                <group string="Actionnaire 1">
+                                    <field name="act1_nom"/>
+                                    <field name="act1_ifu"/>
+                                    <field name="act1_nationalite"/>
+                                    <field name="act1_pays"/>
+                                    <field name="act1_nombre"/>
+                                </group>
+                                <group string="Actionnaire 2">
+                                    <field name="act2_nom"/>
+                                    <field name="act2_ifu"/>
+                                    <field name="act2_nationalite"/>
+                                    <field name="act2_pays"/>
+                                    <field name="act2_nombre"/>
+                                </group>
+                            </group>
+                        </page>
+                        <page string="NOTE 27B — Effectifs">
+                            <group>
+                                <group string="Cat.1 Cadres supérieurs">
+                                    <field name="e27_c1_em"/><field name="e27_c1_ef"/>
+                                    <field name="e27_c1_mm"/><field name="e27_c1_mf"/>
+                                </group>
+                                <group string="Cat.2 Techniciens sup./cadres moyens">
+                                    <field name="e27_c2_em"/><field name="e27_c2_ef"/>
+                                    <field name="e27_c2_mm"/><field name="e27_c2_mf"/>
+                                </group>
+                                <group string="Cat.3 Agents de maîtrise/ouvriers q.">
+                                    <field name="e27_c3_em"/><field name="e27_c3_ef"/>
+                                    <field name="e27_c3_mm"/><field name="e27_c3_mf"/>
+                                </group>
+                                <group string="Cat.4 Employés/manœuvres/apprentis">
+                                    <field name="e27_c4_em"/><field name="e27_c4_ef"/>
+                                    <field name="e27_c4_mm"/><field name="e27_c4_mf"/>
+                                </group>
+                                <group string="Personnel extérieur">
+                                    <field name="e27_ext_em"/>
+                                    <field name="e27_ext_masse"/>
+                                </group>
+                            </group>
+                        </page>
+                        <page string="NOTE 31 — Exercices N-2/N-3/N-4">
+                            <div class="alert alert-info" role="alert">
+                                Les colonnes N et N-1 sont calculées automatiquement.
+                                Saisissez ici les 3 exercices antérieurs.
+                            </div>
+                            <group>
+                                <group string="N-2">
+                                    <field name="n31_capital_n2"/><field name="n31_ca_n2"/>
+                                    <field name="n31_rao_n2"/><field name="n31_impot_n2"/>
+                                    <field name="n31_resnet_n2"/><field name="n31_eff_n2"/>
+                                    <field name="n31_masse_n2"/>
+                                </group>
+                                <group string="N-3">
+                                    <field name="n31_capital_n3"/><field name="n31_ca_n3"/>
+                                    <field name="n31_rao_n3"/><field name="n31_impot_n3"/>
+                                    <field name="n31_resnet_n3"/><field name="n31_eff_n3"/>
+                                    <field name="n31_masse_n3"/>
+                                </group>
+                                <group string="N-4">
+                                    <field name="n31_capital_n4"/><field name="n31_ca_n4"/>
+                                    <field name="n31_rao_n4"/><field name="n31_impot_n4"/>
+                                    <field name="n31_resnet_n4"/><field name="n31_eff_n4"/>
+                                    <field name="n31_masse_n4"/>
+                                </group>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record model="ir.ui.view" id="ecf_dgi_config_list">
+        <field name="name">ecf.dgi.config.list</field>
+        <field name="model">ecf.dgi.config</field>
+        <field name="arch" type="xml">
+            <list string="Configuration ECF DGI">
+                <field name="company_id"/>
+                <field name="fr_rccm"/>
+                <field name="dir_nom"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_ecf_dgi_config" model="ir.actions.act_window">
+        <field name="name">Configuration ECF DGI</field>
+        <field name="res_model">ecf.dgi.config</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Configurez l'identification DGI de votre société.</p>
+            <p>Greffe, RCCM, dirigeant, banques, activités, textes de conformité — à remplir une seule fois.</p>
+        </field>
+    </record>
+
+    <!-- ============================================================= -->
+    <!--  Wizard de génération ECF (données spécifiques à l'exercice)   -->
+    <!-- ============================================================= -->
+    <record model="ir.ui.view" id="financial_accounting_statement_form">
+        <field name="name">financial.accounting.statement.form</field>
+        <field name="model">financial.accounting.statement</field>
+        <field name="arch" type="xml">
+            <form string="Générer l'ECF — États Financiers DGI">
+                <sheet>
+                    <div class="alert alert-info" role="alert">
+                        Les données d'identification fixes (greffe, RCCM, dirigeant,
+                        banques, activités…) se règlent une seule fois dans
+                        <b>Comptabilité → Configuration → Configuration ECF DGI</b>.
+                    </div>
+                    <group string="Société">
+                        <field name="company_id" options="{'no_create': True}"/>
+                    </group>
+                    <group string="Régime fiscal">
+                        <field name="regime_fiscal"/>
+                    </group>
+                    <group string="Période">
+                        <label for="date_deb" string="Du"/>
+                        <div>
+                            <field name="date_deb" class="oe_inline"/>
+                            <span class="oe_inline"> au </span>
+                            <field name="date_fin" class="oe_inline"/>
+                        </div>
+                        <field name="fr_date_arrete"/>
+                    </group>
+                    <group string="Options">
+                        <label for="journal_ids" string="Journaux exclus"/>
+                        <div>
+                            <field name="journal_ids" widget="many2many_tags"/>
+                        </div>
+                        <label for="is_comptabilise" string="Inclure les écritures brouillons"/>
+                        <div>
+                            <field name="is_comptabilise"/>
+                        </div>
+                    </group>
+                    <group string="TFT — Ajustements opérations sur capital (optionnel)">
+                        <field name="tft_augmentation_capital"/>
+                        <field name="tft_prelevement_capital"/>
+                    </group>
+                    <group string="NOTE 2 — Informations complémentaires (cet exercice)">
+                        <field name="note2_infos_complementaires" nolabel="1"
+                               placeholder="Informations complémentaires (bilan, résultat, TFT) spécifiques à l'exercice..."/>
+                    </group>
+                </sheet>
+                <footer>
+                    <button name="generate"
+                            string="Générer l'ECF (XLSX)"
+                            type="object"
+                            class="btn-primary"
+                            data-hotkey="v"/>
+                    <button string="Annuler"
+                            special="cancel"
+                            class="btn-secondary"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_financial_accounting_statement" model="ir.actions.act_window">
+        <field name="name">Générer l'ECF</field>
+        <field name="res_model">financial.accounting.statement</field>
+        <field name="view_id" ref="financial_accounting_statement_form"/>
+        <field name="target">new</field>
+        <field name="view_mode">form</field>
+    </record>
+
+    <!-- ============================================================= -->
+    <!--  Menus                                                        -->
+    <!-- ============================================================= -->
+    <menuitem
+        id="menu_ecf_root"
+        name="ECF — États Financiers DGI"
+        parent="account.menu_finance_reports"
+        action="action_financial_accounting_statement"
+        sequence="99"/>
+
+    <menuitem
+        id="menu_ecf_config"
+        name="Configuration ECF DGI"
+        parent="account.menu_finance_configuration"
+        action="action_ecf_dgi_config"
+        sequence="99"/>
+
+</odoo>

@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Vue formulaire du wizard -->
+    <record id="view_equity_transfer_wizard_form" model="ir.ui.view">
+        <field name="name">ecf.equity.transfer.wizard.form</field>
+        <field name="model">ecf.equity.transfer.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Régularisation — Bénéfices/Pertes Non Distribués">
+                <sheet>
+                    <div class="alert alert-info" role="alert">
+                        <strong>Pourquoi cette écriture ?</strong><br/>
+                        Odoo crée automatiquement un compte interne
+                        <em>"Bénéfices/pertes non distribués"</em> sans code SYSCOHADA.
+                        Ce compte contient le résultat des exercices antérieurs non affecté.
+                        Cette écriture le transfère vers le compte SYSCOHADA approprié
+                        (généralement <strong>1301</strong>) pour équilibrer le bilan ECF.
+                    </div>
+
+                    <group string="Configuration">
+                        <field name="company_id" options="{'no_create': True}"/>
+                        <field name="date"/>
+                        <field name="journal_id" options="{'no_create': True}"/>
+                    </group>
+
+                    <group string="Comptes">
+                        <field name="source_account_id" readonly="1"
+                               string="Compte source (Odoo — sans code SYSCOHADA)"/>
+                        <field name="solde" readonly="1"
+                               string="Solde à transférer"/>
+                        <field name="target_account_id"
+                               string="Compte cible SYSCOHADA"
+                               options="{'no_create': True}"
+                               placeholder="Ex: 1301 — Résultat en instance d'affectation"/>
+                    </group>
+
+                    <group string="Détail de l'écriture">
+                        <field name="info" readonly="1" nolabel="1" widget="text"/>
+                    </group>
+
+                    <div class="alert alert-warning" role="alert">
+                        <strong>Compte SYSCOHADA recommandé :</strong><br/>
+                        Solde <strong>créditeur</strong> (bénéfice)
+                        → <strong>1301</strong> Résultat en instance d'affectation (Bénéfice)<br/>
+                        Solde <strong>débiteur</strong> (perte)
+                        → <strong>1309</strong> Résultat en instance d'affectation (Perte)<br/><br/>
+                        Après validation, relancez la génération ECF.
+                    </div>
+                </sheet>
+                <footer>
+                    <button name="action_generate_entry"
+                            string="Générer l'écriture OD"
+                            type="object"
+                            class="btn-primary"
+                            data-hotkey="v"/>
+                    <button string="Annuler"
+                            special="cancel"
+                            class="btn-secondary"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <!-- Action window -->
+    <record id="action_equity_transfer_wizard" model="ir.actions.act_window">
+        <field name="name">Régularisation Bénéfices Non Distribués</field>
+        <field name="res_model">ecf.equity.transfer.wizard</field>
+        <field name="view_id" ref="view_equity_transfer_wizard_form"/>
+        <field name="target">new</field>
+        <field name="view_mode">form</field>
+    </record>
+
+    <!-- Menu sous Comptabilité → Reporting -->
+    <menuitem
+        id="menu_equity_transfer"
+        name="Régularisation Bénéfices Non Distribués"
+        parent="account.menu_finance_reports"
+        action="action_equity_transfer_wizard"
+        sequence="100"/>
+
+</odoo>

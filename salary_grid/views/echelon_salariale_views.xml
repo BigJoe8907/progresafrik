@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="echelon_salariale_list_view" model="ir.ui.view">
+        <field name="name">salary_grid.echelon_salariale.list</field>
+        <field name="model">salary_grid.echelon_salariale</field>
+        <field name="arch" type="xml">
+            <list string="Échelons salariaux" editable="top" default_order="num_ordre">
+                <field name="num_ordre" string="Échelon"/>
+                <field name="code" optional="hide"/>
+                <field name="name"/>
+                <field name="grade" widget="badge"
+                       decoration-info="grade == 'initial'"
+                       decoration-primary="grade == 'intermediaire'"
+                       decoration-success="grade in ('terminal_normal', 'terminal_exceptionnel')"
+                       decoration-warning="grade == 'hors_classe'"/>
+                <field name="perequation" string="Péréquation (%)"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="echelon_salariale_search_view" model="ir.ui.view">
+        <field name="name">salary_grid.echelon_salariale.search</field>
+        <field name="model">salary_grid.echelon_salariale</field>
+        <field name="arch" type="xml">
+            <search string="Recherche d'échelon salarial">
+                <field name="name" string="Libellé"/>
+                <field name="code"/>
+                <field name="num_ordre"/>
+                <group name="group_by">
+                    <filter string="Grade" name="par_grade"
+                            context="{'group_by': 'grade'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="echelon_salariale_form_view" model="ir.ui.view">
+        <field name="name">salary_grid.echelon_salariale.form</field>
+        <field name="model">salary_grid.echelon_salariale</field>
+        <field name="arch" type="xml">
+            <form string="Échelon salarial">
+                <sheet>
+                    <group>
+                        <group string="Identification">
+                            <field name="name"/>
+                            <field name="code"/>
+                            <field name="grade"/>
+                            <field name="perequation"/>
+                        </group>
+                        <group string="Classement">
+                            <field name="num_ordre"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="echelon_salariale_action_view" model="ir.actions.act_window">
+        <field name="name">Échelons salariaux</field>
+        <field name="res_model">salary_grid.echelon_salariale</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <menuitem
+        id="menu_param_grille_salariale_echelon"
+        name="Échelons de grille salariale"
+        parent="menu_param_grille_salariale"
+        action="echelon_salariale_action_view"
+        sequence="6"/>
+
+</odoo>

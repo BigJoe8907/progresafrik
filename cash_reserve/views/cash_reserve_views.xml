@@ -1,0 +1,464 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- ===================== Réserve ===================== -->
+    <record id="cash_reserve_view_form" model="ir.ui.view">
+        <field name="name">cash.reserve.form</field>
+        <field name="model">cash.reserve</field>
+        <field name="arch" type="xml">
+            <form string="Réserve de monnaie">
+                <header>
+                    <button name="action_replenish" type="object"
+                            string="Se réapprovisionner" class="btn-primary"
+                            help="Prépare un échange de coupures : sortie des grosses coupures disponibles, entrée des petites coupures manquantes par rapport à la composition cible."/>
+                    <button name="action_new_movement" type="object"
+                            string="Nouveau mouvement"/>
+                    <button name="action_print_reconciliation" type="object"
+                            string="État de rapprochement"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_movements" type="object"
+                                class="oe_stat_button" icon="fa-exchange">
+                            <field name="movement_count" widget="statinfo"
+                                   string="Mouvements"/>
+                        </button>
+                        <button name="action_view_inventories" type="object"
+                                class="oe_stat_button" icon="fa-list-ol">
+                            <field name="inventory_count" widget="statinfo"
+                                   string="Inventaires"/>
+                        </button>
+                    </div>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name"/></h1>
+                    </div>
+                    <field name="alert_message" invisible="1"/>
+                    <div class="alert alert-warning" role="alert"
+                         invisible="not alert_message">
+                        <strong>Coupures à réapprovisionner</strong>
+                        <field name="alert_message" nolabel="1" readonly="1"/>
+                    </div>
+                    <group>
+                        <group string="Configuration comptable">
+                            <field name="journal_id"/>
+                            <field name="account_id"/>
+                            <field name="transit_account_id"/>
+                            <field name="pos_transfer_account_id"/>
+                            <field name="pos_transfer_auto_settle"
+                                   invisible="not pos_transfer_account_id"/>
+                            <field name="bank_journal_ids"
+                                   widget="many2many_tags"
+                                   options="{'no_create': True}"/>
+                            <field name="bceao_source"/>
+                            <field name="company_id"
+                                   groups="base.group_multi_company"/>
+                        </group>
+                        <group string="Montants">
+                            <field name="target_amount"/>
+                            <field name="theoretical_amount"/>
+                            <field name="physical_amount"/>
+                            <field name="difference_amount"/>
+                            <field name="currency_id" invisible="1"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page name="stock" string="Composition actuelle">
+                            <field name="stock_line_ids" readonly="1">
+                                <list create="0" edit="0" delete="0">
+                                    <field name="denom_value"/>
+                                    <field name="qty"
+                                           sum="Total pièces/billets"/>
+                                    <field name="amount" sum="Total"/>
+                                    <field name="qty_in" optional="show"/>
+                                    <field name="qty_out" optional="show"/>
+                                    <field name="qty_physical"
+                                           optional="show"/>
+                                    <field name="ecart_qty" optional="show"/>
+                                    <field name="currency_id"
+                                           column_invisible="1"/>
+                                </list>
+                            </field>
+                            <p class="text-muted">
+                                Billetage courant de la réserve, issu des
+                                mouvements validés (dotations, échanges de
+                                coupures en banque, constitutions de fonds,
+                                entrées et sorties de coupures). Les colonnes
+                                <b>Qté dernier inventaire</b> et
+                                <b>Écart</b> se réfèrent au dernier
+                                inventaire validé.
+                            </p>
+                        </page>
+                        <page name="target" string="Composition cible et alertes">
+                            <button name="action_generate_target_lines"
+                                    type="object" class="btn-link"
+                                    icon="fa-plus"
+                                    string="Ajouter toutes les coupures"/>
+                            <field name="target_line_ids">
+                                <list editable="bottom">
+                                    <field name="denom"/>
+                                    <field name="denom_class"/>
+                                    <field name="qty_available" readonly="1"/>
+                                    <field name="target_qty"/>
+                                    <field name="alert_qty"/>
+                                    <field name="target_amount"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                    <field name="denom_value" column_invisible="1"/>
+                                </list>
+                            </field>
+                            <p class="text-muted">
+                                Le <b>type de coupure</b> pilote le bouton
+                                <b>Se réapprovisionner</b> : les
+                                <b>grosses coupures</b> sont celles que la
+                                réserve sort, les <b>petites coupures</b>
+                                celles qu'elle demande en échange jusqu'à la
+                                quantité cible. Le classement est proposé
+                                automatiquement et reste modifiable.
+                            </p>
+                            <p class="text-muted">
+                                Le <b>seuil d'alerte</b> déclenche un
+                                avertissement en haut de cette fiche dès que
+                                la quantité en réserve passe en dessous :
+                                de quoi lancer un réapprovisionnement de la
+                                réserve avant la rupture.
+                            </p>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="cash_reserve_view_list" model="ir.ui.view">
+        <field name="name">cash.reserve.list</field>
+        <field name="model">cash.reserve</field>
+        <field name="arch" type="xml">
+            <list string="Réserve de monnaie">
+                <field name="name"/>
+                <field name="target_amount"/>
+                <field name="theoretical_amount"/>
+                <field name="physical_amount"/>
+                <field name="difference_amount"/>
+                <field name="currency_id" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_cash_reserve" model="ir.actions.act_window">
+        <field name="name">Réserve de monnaie</field>
+        <field name="res_model">cash.reserve</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Configurez la réserve de monnaie</p>
+            <p>Renseignez les comptes (571200 / 580000), le journal dédié, le
+               montant cible et la composition cible par dénomination.</p>
+        </field>
+    </record>
+
+    <!-- ===================== Mouvement ===================== -->
+    <record id="cash_reserve_movement_view_form" model="ir.ui.view">
+        <field name="name">cash.reserve.movement.form</field>
+        <field name="model">cash.reserve.movement</field>
+        <field name="arch" type="xml">
+            <form string="Mouvement de réserve">
+                <header>
+                    <button name="action_generate_lines" type="object"
+                            string="Générer le billetage"
+                            invisible="state != 'draft'"/>
+                    <button name="action_validate" type="object"
+                            string="Valider" class="btn-primary"
+                            invisible="state != 'draft'"/>
+                    <button name="action_cancel" type="object" string="Annuler"
+                            invisible="state == 'cancel'"/>
+                    <field name="state" widget="statusbar"
+                           statusbar_visible="draft,done"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_moves" type="object"
+                                class="oe_stat_button" icon="fa-book"
+                                invisible="move_count == 0">
+                            <field name="move_count" widget="statinfo"
+                                   string="Écritures"/>
+                        </button>
+                    </div>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name" readonly="1"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="reserve_id" readonly="state != 'draft'"
+                                   options="{'no_create': True}"/>
+                            <field name="movement_type"
+                                   readonly="state != 'draft'"/>
+                            <field name="bon_id" readonly="1"
+                                   invisible="not bon_id"/>
+                            <field name="allowed_journal_ids" invisible="1"/>
+                            <field name="bceao_allowed" invisible="1"/>
+                            <field name="source_type" widget="radio"
+                                   options="{'horizontal': true}"
+                                   readonly="state != 'draft'"
+                                   invisible="movement_type != 'change'"/>
+                            <field name="source_other"
+                                   readonly="state != 'draft'"
+                                   required="movement_type == 'change' and source_type == 'other'"
+                                   invisible="movement_type != 'change' or source_type != 'other'"
+                                   placeholder="Auprès de qui l'échange est fait"/>
+                            <field name="cash_journal_id"
+                                   readonly="state != 'draft'"
+                                   required="movement_type == 'bank' or (movement_type == 'change' and source_type == 'bank')"
+                                   invisible="movement_type in ('constitution', 'fund_in', 'fund_out') or source_type != 'bank'"
+                                   options="{'no_create': True}"/>
+                        </group>
+                        <group>
+                            <field name="date" readonly="state != 'draft'"/>
+                            <field name="amount_in"/>
+                            <field name="amount_out"/>
+                            <field name="net_amount"/>
+                            <field name="currency_id" invisible="1"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page name="lines" string="Billetage">
+                            <field name="line_ids" readonly="state != 'draft'">
+                                <list editable="bottom">
+                                    <field name="denom"/>
+                                    <field name="qty_available" readonly="1"/>
+                                    <field name="qty_in"/>
+                                    <field name="qty_out"/>
+                                    <field name="amount"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                    <field name="denom_value" column_invisible="1"/>
+                                </list>
+                            </field>
+                            <field name="note" placeholder="Remarques..."/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="cash_reserve_movement_view_list" model="ir.ui.view">
+        <field name="name">cash.reserve.movement.list</field>
+        <field name="model">cash.reserve.movement</field>
+        <field name="arch" type="xml">
+            <list string="Mouvements de réserve">
+                <field name="name"/>
+                <field name="date"/>
+                <field name="movement_type"/>
+                <field name="bon_id" optional="show"/>
+                <field name="source_type" optional="show"
+                       invisible="movement_type not in ('bank', 'change')"/>
+                <field name="source_other" optional="hide"/>
+                <field name="cash_journal_id" optional="hide"/>
+                <field name="amount_in"
+                       decoration-success="amount_in &gt; 0"
+                       decoration-bf="amount_in &gt; 0"/>
+                <field name="amount_out"
+                       decoration-danger="amount_out &gt; 0"
+                       decoration-bf="amount_out &gt; 0"/>
+                <field name="net_amount"
+                       decoration-success="net_amount &gt; 0"
+                       decoration-danger="net_amount &lt; 0"
+                       decoration-bf="net_amount != 0"/>
+                <field name="state" widget="badge"
+                       decoration-warning="state == 'draft'"
+                       decoration-success="state == 'done'"/>
+                <field name="currency_id" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_cash_reserve_movement" model="ir.actions.act_window">
+        <field name="name">Mouvements</field>
+        <field name="res_model">cash.reserve.movement</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <!-- ===================== Inventaire ===================== -->
+    <record id="cash_reserve_inventory_view_form" model="ir.ui.view">
+        <field name="name">cash.reserve.inventory.form</field>
+        <field name="model">cash.reserve.inventory</field>
+        <field name="arch" type="xml">
+            <form string="Inventaire de la réserve">
+                <header>
+                    <button name="action_generate_lines" type="object"
+                            string="Générer le billetage"
+                            invisible="state != 'draft'"/>
+                    <button name="action_validate" type="object"
+                            string="Valider" class="btn-primary"
+                            invisible="state != 'draft'"/>
+                    <field name="state" widget="statusbar"
+                           statusbar_visible="draft,done"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_move" type="object"
+                                class="oe_stat_button" icon="fa-book"
+                                invisible="not account_move_id">
+                            <div class="o_stat_info">
+                                <span class="o_stat_text">Écriture</span>
+                                <span class="o_stat_text">d'écart</span>
+                            </div>
+                        </button>
+                    </div>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name" readonly="1"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="reserve_id" readonly="state != 'draft'"
+                                   options="{'no_create': True}"/>
+                            <field name="date" readonly="state != 'draft'"/>
+                            <field name="account_move_id" readonly="1"
+                                   invisible="not account_move_id"/>
+                        </group>
+                        <group>
+                            <field name="theoretical_amount"/>
+                            <field name="physical_amount"/>
+                            <field name="difference_amount"/>
+                            <field name="currency_id" invisible="1"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page name="lines" string="Billetage physique">
+                            <field name="line_ids" readonly="state != 'draft'">
+                                <list editable="bottom" create="0">
+                                    <field name="denom"/>
+                                    <field name="qty_theorique" readonly="1"/>
+                                    <field name="qty_physique"/>
+                                    <field name="ecart_qty" readonly="1"/>
+                                    <field name="amount"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                    <field name="denom_value" column_invisible="1"/>
+                                </list>
+                            </field>
+                            <field name="note" placeholder="Remarques..."/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="cash_reserve_inventory_view_list" model="ir.ui.view">
+        <field name="name">cash.reserve.inventory.list</field>
+        <field name="model">cash.reserve.inventory</field>
+        <field name="arch" type="xml">
+            <list string="Inventaires de réserve">
+                <field name="name"/>
+                <field name="date"/>
+                <field name="theoretical_amount"/>
+                <field name="physical_amount"/>
+                <field name="difference_amount"/>
+                <field name="state" widget="badge"
+                       decoration-success="state == 'done'"/>
+                <field name="currency_id" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_cash_reserve_inventory" model="ir.actions.act_window">
+        <field name="name">Inventaires</field>
+        <field name="res_model">cash.reserve.inventory</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <!-- ============ Réapprovisionnement de la réserve ============ -->
+    <record id="action_cash_reserve_supply" model="ir.actions.act_window">
+        <field name="name">Réapprovisionnement de la réserve</field>
+        <field name="res_model">cash.reserve.movement</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('movement_type', 'in', ('bank', 'change'))]</field>
+        <field name="context">{'default_movement_type': 'change'}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Aucun réapprovisionnement</p>
+            <p>Deux cas de figure :</p>
+            <p><b>Échange de coupures</b> : on sort les grosses coupures et
+               on fait entrer les petites, à montant égal, auprès de la
+               banque choisie parmi les sources déclarées sur la réserve,
+               au guichet de la BCEAO, ou auprès d'une autre source à
+               préciser. Écritures via le compte de
+               transfert de liquidités : Dr réserve / Cr 585001 pour les
+               coupures reçues, sens inverse pour celles remises.</p>
+            <p><b>Réapprovisionnement depuis la banque</b> : entrée
+               d'espèces contre un retrait bancaire
+               (Dr réserve / Cr banque).</p>
+        </field>
+    </record>
+
+    <!-- ===================== Analyse du stock ===================== -->
+    <record id="cash_reserve_stock_view_list" model="ir.ui.view">
+        <field name="name">cash.reserve.stock.list</field>
+        <field name="model">cash.reserve.stock</field>
+        <field name="arch" type="xml">
+            <list string="Analyse de réserve" create="0" edit="0" delete="0">
+                <field name="reserve_id"/>
+                <field name="denom_value"/>
+                <field name="qty" sum="Total pièces/billets"/>
+                <field name="amount" sum="Total"/>
+                <field name="qty_in" sum="Total entrées"/>
+                <field name="qty_out" sum="Total sorties"/>
+                <field name="qty_physical"/>
+                <field name="ecart_qty"/>
+                <field name="currency_id" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="cash_reserve_stock_view_search" model="ir.ui.view">
+        <field name="name">cash.reserve.stock.search</field>
+        <field name="model">cash.reserve.stock</field>
+        <field name="arch" type="xml">
+            <search string="Stock de la réserve">
+                <field name="reserve_id"/>
+                <group name="group_by">
+                    <filter name="group_reserve" string="Réserve"
+                            context="{'group_by': 'reserve_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_cash_reserve_stock" model="ir.actions.act_window">
+        <field name="name">Analyse de réserve</field>
+        <field name="res_model">cash.reserve.stock</field>
+        <field name="view_mode">list</field>
+        <field name="search_view_id" ref="cash_reserve_stock_view_search"/>
+        <field name="context">{'search_default_group_reserve': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Aucun stock en réserve</p>
+            <p>Quantité restante par coupure (mouvements validés), avec
+               l'écart par rapport au dernier inventaire validé.</p>
+        </field>
+    </record>
+
+    <!-- ===================== Menus ===================== -->
+    <menuitem id="menu_cash_reserve_root" name="Réserve de monnaie"
+              web_icon="cash_reserve,static/description/icon.png"
+              sequence="95"/>
+    <menuitem id="menu_cash_reserve" name="Réserve"
+              parent="menu_cash_reserve_root"
+              action="action_cash_reserve" sequence="10"/>
+    <menuitem id="menu_cash_reserve_movement" name="Mouvements"
+              parent="menu_cash_reserve_root"
+              action="action_cash_reserve_movement" sequence="20"/>
+    <menuitem id="menu_cash_reserve_supply_root" name="Réapprovisionnement"
+              parent="menu_cash_reserve_root" sequence="22"/>
+    <menuitem id="menu_cash_reserve_supply" name="Réapprovisionnement de la réserve"
+              parent="menu_cash_reserve_supply_root"
+              action="action_cash_reserve_supply" sequence="20"/>
+    <menuitem id="menu_cash_reserve_stock" name="Analyse de réserve"
+              parent="menu_cash_reserve_root"
+              action="action_cash_reserve_stock" sequence="25"/>
+    <menuitem id="menu_cash_reserve_inventory" name="Inventaires"
+              parent="menu_cash_reserve_root"
+              action="action_cash_reserve_inventory" sequence="30"/>
+
+</odoo>

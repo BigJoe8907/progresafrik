@@ -1,0 +1,44 @@
+/*
+ * Badges de statut et d'alerte de l'analyse de reapprovisionnement.
+ *
+ * Fond vif, texte noir : les listes se lisent en un coup d'oeil sans que la
+ * couleur ne deteigne sur le reste de la ligne. La portee est limitee a la
+ * classe o_reappro_badge, posee sur les seules colonnes Statut et Alerte, pour
+ * ne pas toucher aux badges des autres modules.
+ */
+
+.o_reappro_badge .badge {
+    color: #000000 !important;
+    font-weight: 500;
+    border: 1px solid rgba(0, 0, 0, 0.18);
+}
+
+/* A commander, rupture probable */
+.o_reappro_badge .badge.text-bg-danger {
+    background-color: #ff6b6b !important;
+}
+
+/* Stock suffisant */
+.o_reappro_badge .badge.text-bg-success {
+    background-color: #5ee89b !important;
+}
+
+/* Baisse forte */
+.o_reappro_badge .badge.text-bg-warning {
+    background-color: #ffb648 !important;
+}
+
+/* Hausse forte */
+.o_reappro_badge .badge.text-bg-info {
+    background-color: #6ec6ff !important;
+}
+
+/* Rotation tres faible */
+.o_reappro_badge .badge.text-bg-primary {
+    background-color: #c7b3f5 !important;
+}
+
+/* Dormant et Aucune vente : pas de decoration, badge neutre */
+.o_reappro_badge .badge:not([class*="text-bg-"]) {
+    background-color: #dcdcdc !important;
+}

@@ -1,0 +1,196 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- ============================================================
+         List view (icon column + apply button)
+         ============================================================ -->
+    <record id="nc_access_pack_template_view_list" model="ir.ui.view">
+        <field name="name">nc.access.pack.template.list</field>
+        <field name="model">nc.access.pack.template</field>
+        <field name="arch" type="xml">
+            <list string="Access Pack Templates" decoration-muted="not active"
+                  decoration-danger="severity == 'high'"
+                  decoration-warning="severity == 'medium'">
+                <field name="icon" optional="show"/>
+                <field name="name"/>
+                <field name="severity"/>
+                <field name="readonly_system" optional="show"/>
+                <field name="hide_chatter" optional="hide"/>
+                <field name="disable_dev_mode" optional="hide"/>
+                <field name="active" widget="boolean_toggle" optional="show"/>
+                <button name="action_apply" type="object" string="Apply"
+                        class="btn-primary" icon="fa-magic"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- ============================================================
+         Kanban view
+         ============================================================ -->
+    <record id="nc_access_pack_template_view_kanban" model="ir.ui.view">
+        <field name="name">nc.access.pack.template.kanban</field>
+        <field name="model">nc.access.pack.template</field>
+        <field name="arch" type="xml">
+            <kanban default_order="severity desc, name">
+                <field name="name"/>
+                <field name="description"/>
+                <field name="icon"/>
+                <field name="severity"/>
+                <field name="readonly_system"/>
+                <field name="hide_chatter"/>
+                <field name="disable_dev_mode"/>
+                <templates>
+                    <t t-name="card">
+                        <div class="o_kanban_record_top">
+                            <div class="o_kanban_record_headings">
+                                <strong class="o_kanban_record_title">
+                                    <i t-att-class="'fa ' + (record.icon.raw_value || 'fa-shield')" style="margin-right: 6px;"/>
+                                    <field name="name"/>
+                                </strong>
+                            </div>
+                            <div>
+                                <span t-if="record.severity.raw_value == 'high'"
+                                      class="badge text-bg-danger">High</span>
+                                <span t-if="record.severity.raw_value == 'medium'"
+                                      class="badge text-bg-warning">Medium</span>
+                                <span t-if="record.severity.raw_value == 'low'"
+                                      class="badge text-bg-info">Low</span>
+                            </div>
+                        </div>
+                        <div class="o_kanban_record_body">
+                            <field name="description"/>
+                        </div>
+                        <div class="o_kanban_record_bottom">
+                            <div class="oe_kanban_bottom_left">
+                                <span t-if="record.readonly_system.raw_value"
+                                      class="badge text-bg-secondary">Read-Only</span>
+                                <span t-if="record.hide_chatter.raw_value"
+                                      class="badge text-bg-secondary">No Chatter</span>
+                                <span t-if="record.disable_dev_mode.raw_value"
+                                      class="badge text-bg-secondary">No Dev Mode</span>
+                            </div>
+                            <div class="oe_kanban_bottom_right">
+                                <button name="action_apply" type="object"
+                                        class="btn btn-primary btn-sm">
+                                    <i class="fa fa-magic"/> Apply
+                                </button>
+                            </div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <!-- ============================================================
+         Form view
+         ============================================================ -->
+    <record id="nc_access_pack_template_view_form" model="ir.ui.view">
+        <field name="name">nc.access.pack.template.form</field>
+        <field name="model">nc.access.pack.template</field>
+        <field name="arch" type="xml">
+            <form string="Access Pack Template">
+                <header>
+                    <button name="action_apply" type="object"
+                            string="Apply Template"
+                            class="btn-primary" icon="fa-magic"
+                            help="Materialise this template into a new Access Pack."/>
+                </header>
+                <sheet>
+                    <widget name="web_ribbon" title="Archived"
+                            bg_color="text-bg-danger" invisible="active"/>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1>
+                            <field name="name" placeholder="Template name..."/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group string="Presentation">
+                            <field name="icon" placeholder="fa-shield"/>
+                            <field name="severity"/>
+                            <field name="active" widget="boolean_toggle"/>
+                        </group>
+                        <group string="Coarse Toggles">
+                            <field name="readonly_system"/>
+                            <field name="hide_chatter"/>
+                            <field name="disable_dev_mode"/>
+                        </group>
+                    </group>
+                    <group string="Description">
+                        <field name="description" nolabel="1" placeholder="What does this template do?"/>
+                    </group>
+                    <notebook>
+                        <page string="Menus" name="menus">
+                            <field name="template_menu_rule_ids">
+                                <list editable="bottom">
+                                    <field name="menu_ids" widget="many2many_tags"
+                                           options="{'no_create': True}"/>
+                                    <field name="note"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Fields" name="fields">
+                            <field name="template_field_rule_ids">
+                                <list editable="bottom">
+                                    <field name="model_id"
+                                           options="{'no_create': True}"/>
+                                    <field name="field_ids" widget="many2many_tags"
+                                           options="{'no_create': True}"
+                                           domain="[('model_id', '=', model_id)]"/>
+                                    <field name="hide"/>
+                                    <field name="readonly"/>
+                                    <field name="required"/>
+                                    <field name="note"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Buttons &amp; Tabs" name="buttons">
+                            <field name="template_button_rule_ids">
+                                <list editable="bottom">
+                                    <field name="model_id"
+                                           options="{'no_create': True}"/>
+                                    <field name="button_names"
+                                           placeholder="action_confirm, action_cancel"/>
+                                    <field name="tab_names"
+                                           placeholder="page_other_info"/>
+                                    <field name="note"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Model CRUD" name="model_crud">
+                            <field name="template_model_rule_ids">
+                                <list editable="bottom">
+                                    <field name="model_id"
+                                           options="{'no_create': True}"/>
+                                    <field name="hide_create"/>
+                                    <field name="hide_edit"/>
+                                    <field name="hide_delete"/>
+                                    <field name="hide_duplicate"/>
+                                    <field name="hide_archive"/>
+                                    <field name="hide_export"/>
+                                    <field name="model_readonly"/>
+                                    <field name="note"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- ============================================================
+         Action
+         ============================================================ -->
+    <record id="nc_access_pack_template_action" model="ir.actions.act_window">
+        <field name="name">Pack Templates</field>
+        <field name="res_model">nc.access.pack.template</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No templates yet.</p>
+            <p>Templates are pre-built access pack definitions that admins can clone in one click.</p>
+        </field>
+    </record>
+
+</odoo>

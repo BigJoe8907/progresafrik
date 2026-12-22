@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+
+    <!-- Règles GLOBALES : sans effet pour un utilisateur sans atelier
+         (direction, comptables, caissiers voient tout). Dès qu'un
+         utilisateur a des « Ateliers » renseignés, il est restreint. -->
+
+    <!-- NB : pas de restriction globale sur les produits (product.template /
+         product.product) : elle casse le POS et les ventes, qui ont besoin
+         d'accéder à tout le catalogue. Le cloisonnement porte uniquement sur
+         les opérations ci-dessous. -->
+
+    <record id="rule_atelier_production_atelier" model="ir.rule">
+        <field name="name">Fiches de production limitées à l'atelier</field>
+        <field name="model_id" ref="atelier.model_atelier_production"/>
+        <field name="global" eval="True"/>
+        <field name="domain_force">[('warehouse_id', 'in', user.atelier_warehouse_ids.ids)] if user.atelier_warehouse_ids else []</field>
+    </record>
+
+    <record id="rule_production_delivery_atelier" model="ir.rule">
+        <field name="name">Livraisons limitées à l'atelier émetteur</field>
+        <field name="model_id" ref="atelier.model_production_delivery"/>
+        <field name="global" eval="True"/>
+        <field name="domain_force">[('source_warehouse_id', 'in', user.atelier_warehouse_ids.ids)] if user.atelier_warehouse_ids else []</field>
+    </record>
+
+    <record id="rule_production_delivery_return_atelier" model="ir.rule">
+        <field name="name">Retours d'écart limités à l'atelier</field>
+        <field name="model_id" ref="atelier.model_production_delivery_return"/>
+        <field name="global" eval="True"/>
+        <field name="domain_force">[('source_warehouse_id', 'in', user.atelier_warehouse_ids.ids)] if user.atelier_warehouse_ids else []</field>
+    </record>
+
+    <record id="rule_sopai_invendus_return_atelier" model="ir.rule">
+        <field name="name">Retours d'invendus limités à l'atelier</field>
+        <field name="model_id" ref="model_sopai_invendus_return"/>
+        <field name="global" eval="True"/>
+        <field name="domain_force">[('warehouse_id', 'in', user.atelier_warehouse_ids.ids)] if user.atelier_warehouse_ids else []</field>
+    </record>
+
+    <record id="rule_sopai_invendus_disposal_atelier" model="ir.rule">
+        <field name="name">Destructions / Dons limités à l'atelier</field>
+        <field name="model_id" ref="model_sopai_invendus_disposal"/>
+        <field name="global" eval="True"/>
+        <field name="domain_force">[('warehouse_id', 'in', user.atelier_warehouse_ids.ids)] if user.atelier_warehouse_ids else []</field>
+    </record>
+
+    <record id="rule_sopai_invendus_transformation_atelier" model="ir.rule">
+        <field name="name">Transformations limitées à l'atelier</field>
+        <field name="model_id" ref="model_sopai_invendus_transformation"/>
+        <field name="global" eval="True"/>
+        <field name="domain_force">[('warehouse_id', 'in', user.atelier_warehouse_ids.ids)] if user.atelier_warehouse_ids else []</field>
+    </record>
+
+    <record id="rule_account_move_atelier" model="ir.rule">
+        <field name="name">Écritures d'invendus limitées à l'atelier</field>
+        <field name="model_id" ref="account.model_account_move"/>
+        <field name="global" eval="True"/>
+        <field name="domain_force">[('sopai_atelier_id', 'in', user.atelier_warehouse_ids.ids + [False])] if user.atelier_warehouse_ids else []</field>
+    </record>
+
+</odoo>

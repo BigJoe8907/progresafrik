@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Dedicated form view for Report Configuration -->
+    <record id="view_company_unified_report_form" model="ir.ui.view">
+        <field name="name">res.company.unified.report.form</field>
+        <field name="model">res.company</field>
+        <field name="arch" type="xml">
+            <form string="Configuration Rapport Unifié">
+                <sheet>
+                    <group>
+                        <group string="Programmation">
+                            <field name="report_daily_enabled"/>
+                            <field name="report_weekly_enabled"/>
+                            <field name="report_monthly_enabled"/>
+                        </group>
+                        <group string="Destinataires">
+                            <field name="unified_report_emails" placeholder="exemple@gmail.com, admin@boite.com"/>
+                        </group>
+                    </group>
+                    <p class="text-muted">
+                        * Les rapports activés seront envoyés automatiquement par email aux intervalles correspondants.
+                    </p>
+                </sheet>
+                <footer>
+                    <button name="action_send_report_now" string="Envoyer Rapport du Jour" type="object" class="btn-primary"/>
+                    <button string="Fermer" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <!-- Server Action to open the current company's record -->
+    <record id="action_open_unified_report_config" model="ir.actions.server">
+        <field name="name">Configuration</field>
+        <field name="model_id" ref="base.model_res_company"/>
+        <field name="state">code</field>
+        <field name="code">
+action = {
+    'type': 'ir.actions.act_window',
+    'name': 'Configuration Rapport',
+    'res_model': 'res.company',
+    'view_mode': 'form',
+    'view_id': env.ref('rapport_ventes_pos.view_company_unified_report_form').id,
+    'res_id': env.company.id,
+    'target': 'new',
+}
+        </field>
+    </record>
+
+    <!-- Menu Item -->
+    <menuitem id="menu_unified_report_config" name="Configuration" parent="menu_sale_pos_unified_report_root" action="action_open_unified_report_config" sequence="30"/>
+</odoo>

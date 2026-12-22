@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Formulaire de facture : bouton, bandeau de resultat, onglet de rapport -->
+    <record id="view_move_form_scan_ia" model="ir.ui.view">
+        <field name="name">account.move.form.scan.ia</field>
+        <field name="model">account.move</field>
+        <field name="inherit_id" ref="account.view_move_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header" position="inside">
+                <button name="action_scan_ia" type="object" string="Scanner (IA)"
+                        groups="account.group_account_invoice"
+                        invisible="state != 'draft' or move_type not in ('in_invoice', 'in_refund', 'in_receipt') or scan_ia_state == 'to_process'"
+                        help="Lit la facture jointe : fournisseur, lignes, comptes et taxes, puis controle les totaux."/>
+                <button name="action_scan_ia_dgi_verifier" type="object" string="Verifier a la DGI"
+                        groups="account.group_account_invoice"
+                        invisible="state != 'draft' or not scan_ia_dgi_activee or not scan_ia_mecef_code or scan_ia_dgi_etat == 'derogation'"
+                        help="Verifie la facture sur la plateforme SyGMEF de la DGI avec son code MECeF et son NIM."/>
+                <button name="action_scan_ia_dgi_deroger" type="object" string="Valider sans la DGI"
+                        groups="account.group_account_manager"
+                        invisible="state != 'draft' or not scan_ia_dgi_activee or not scan_ia_mecef_code or scan_ia_dgi_etat == 'derogation' or (scan_ia_dgi_etat in ('confirmee', 'ecart') and not scan_ia_dgi_ecarts)"
+                        confirm="La facture pourra etre validee sans confirmation de la DGI. Votre nom sera note dans l'historique. Continuer ?"/>
+            </xpath>
+            <xpath expr="//sheet" position="before">
+                <field name="scan_ia_state" invisible="1"/>
+                <field name="scan_ia_dgi_activee" invisible="1"/>
+                <div class="alert alert-danger mb-0" role="alert"
+                     invisible="state != 'draft' or not scan_ia_dgi_activee or not scan_ia_mecef_code or (scan_ia_dgi_etat not in ('introuvable', 'code_invalide', 'nim_manquant') and not scan_ia_dgi_ecarts)">
+                    <i class="fa fa-ban me-1" title="Bloquee"/> La DGI ne confirme pas cette facture :
+                    la validation est bloquee. Voir « Verification DGI ».
+                    <div invisible="not scan_ia_dgi_ecarts"><field name="scan_ia_dgi_ecarts" readonly="1"/></div>
+                </div>
+                <div class="alert alert-warning mb-0" role="alert"
+                     invisible="state != 'draft' or not scan_ia_dgi_activee or not scan_ia_mecef_code or scan_ia_dgi_etat not in (False, 'indisponible')">
+                    <i class="fa fa-hourglass-half me-1" title="En attente"/> Pas encore confirmee par la DGI :
+                    la verification sera faite a la validation.
+                </div>
+                <div class="alert alert-info mb-0" role="status" invisible="scan_ia_state != 'to_process'">
+                    <i class="fa fa-spinner fa-spin me-1"/> Lecture par IA en cours : rechargez la page dans quelques instants.
+                </div>
+                <div class="alert alert-warning mb-0" role="alert" invisible="scan_ia_state != 'warning'">
+                    <i class="fa fa-exclamation-triangle me-1" title="A verifier"/>
+                    <field name="scan_ia_resume" class="fw-bold"/> : voir l'onglet « Scan IA ».
+                </div>
+                <div class="alert alert-success mb-0" role="status" invisible="scan_ia_state != 'done' or state != 'draft'">
+                    <i class="fa fa-check me-1" title="Controles OK"/>
+                    <field name="scan_ia_resume"/> : verifiez puis confirmez la facture.
+                </div>
+                <div class="alert alert-danger mb-0" role="alert" invisible="scan_ia_state != 'error'">
+                    <i class="fa fa-times-circle me-1"/> Echec de la lecture par IA :
+                    <field name="scan_ia_erreur"/>
+                </div>
+            </xpath>
+            <xpath expr="//notebook" position="inside">
+                <page string="Verification DGI" name="scan_ia_dgi"
+                      invisible="move_type not in ('in_invoice', 'in_refund', 'in_receipt') or not scan_ia_dgi_activee">
+                    <group>
+                        <group>
+                            <field name="scan_ia_mecef_code" readonly="state != 'draft'"
+                                   placeholder="XXXX-XXXX-XXXX-XXXX-XXXX-XXXX"/>
+                            <field name="scan_ia_mecef_nim" readonly="state != 'draft'" placeholder="EM01234567"/>
+                        </group>
+                        <group>
+                            <field name="scan_ia_dgi_etat" widget="badge"
+                                   decoration-success="scan_ia_dgi_etat == 'confirmee'"
+                                   decoration-danger="scan_ia_dgi_etat in ('ecart', 'introuvable', 'code_invalide', 'nim_manquant')"
+                                   decoration-warning="scan_ia_dgi_etat in ('indisponible', 'derogation')"/>
+                            <field name="scan_ia_dgi_date" invisible="not scan_ia_dgi_date"/>
+                            <field name="scan_ia_dgi_derogation_uid" invisible="not scan_ia_dgi_derogation_uid"/>
+                        </group>
+                    </group>
+                    <group invisible="not scan_ia_dgi_resultat and not scan_ia_dgi_ecarts">
+                        <field name="scan_ia_dgi_ecarts" invisible="not scan_ia_dgi_ecarts"/>
+                        <field name="scan_ia_dgi_resultat" invisible="not scan_ia_dgi_resultat"/>
+                    </group>
+                </page>
+                <page string="Scan IA" name="scan_ia" invisible="not scan_ia_state">
+                    <group>
+                        <group>
+                            <field name="scan_ia_type_facture"/>
+                            <field name="scan_ia_date"/>
+                        </group>
+                    </group>
+                    <field name="scan_ia_rapport" nolabel="1"/>
+                    <group groups="base.group_no_one">
+                        <field name="scan_ia_donnees" widget="ace" options="{'mode': 'javascript'}"/>
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Liste des factures fournisseurs : bouton toujours visible -->
+    <record id="view_in_invoice_bill_tree_scan_ia" model="ir.ui.view">
+        <field name="name">account.move.in.invoice.list.scan.ia</field>
+        <field name="model">account.move</field>
+        <field name="inherit_id" ref="account.view_in_invoice_bill_tree"/>
+        <field name="arch" type="xml">
+            <xpath expr="//list/header" position="inside">
+                <button name="%(facture_scan_ia.action_scan_ia_wizard_facture)d" type="action"
+                        string="Scanner (IA)" class="btn-secondary" display="always"
+                        groups="account.group_account_invoice"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Filtres de recherche -->
+    <record id="view_account_invoice_filter_scan_ia" model="ir.ui.view">
+        <field name="name">account.move.search.scan.ia</field>
+        <field name="model">account.move</field>
+        <field name="inherit_id" ref="account.view_account_invoice_filter"/>
+        <field name="arch" type="xml">
+            <xpath expr="//search" position="inside">
+                <separator/>
+                <filter name="scan_ia_a_verifier" string="Scan IA a verifier"
+                        domain="[('scan_ia_state', 'in', ('warning', 'error'))]"/>
+                <filter name="scan_ia_en_cours" string="Scan IA en cours"
+                        domain="[('scan_ia_state', '=', 'to_process')]"/>
+                <filter name="scan_ia_lu" string="Lu par l'IA"
+                        domain="[('scan_ia_state', '!=', False)]"/>
+                <filter name="scan_ia_dgi_non_confirmee" string="Non confirmee par la DGI"
+                        domain="[('state', '=', 'draft'), ('company_id.scan_ia_verification_dgi', '=', True), ('scan_ia_mecef_code', '!=', False), ('scan_ia_dgi_etat', 'not in', ('confirmee', 'derogation'))]"/>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

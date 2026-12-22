@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="res_config_settings_view_form_invendus" model="ir.ui.view">
+        <field name="name">res.config.settings.form.invendus</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="stock.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//block[@name='operations_setting_container']"
+                   position="after">
+                <block title="Comptabilité des invendus" id="invendus_accounting_block">
+                    <setting string="Comptes du schéma invendus"
+                             help="Comptes utilisés pour générer les pièces OD des invendus (schéma provisoire de la comptable, en attente de validation CAC). Le bouton crée ou renomme les comptes 361xxx / 736xxx / 658xxx et remplit la configuration.">
+                        <button name="action_setup_invendus_accounts" type="object"
+                                string="Créer les comptes du schéma" class="btn-primary mb-3"
+                                confirm="Créer (ou renommer) les comptes 361xxx / 736xxx / 658xxx selon le schéma proposé par la comptable, et les affecter à la configuration ?"/>
+                        <div class="row mt8">
+                            <label for="invendus_journal_id" class="col-lg-5 o_light_label"/>
+                            <field name="invendus_journal_id"/>
+                        </div>
+                        <div class="row mt8">
+                            <label for="invendus_validator_ids" class="col-lg-5 o_light_label"/>
+                            <field name="invendus_validator_ids" widget="many2many_tags"
+                                   options="{'no_create': True}"/>
+                        </div>
+                        <div class="row mt8">
+                            <label for="invendus_account_stock_id" class="col-lg-5 o_light_label"/>
+                            <field name="invendus_account_stock_id"/>
+                        </div>
+                        <div class="row mt8">
+                            <label for="invendus_account_resell_id" class="col-lg-5 o_light_label"/>
+                            <field name="invendus_account_resell_id"/>
+                        </div>
+                        <div class="row mt8">
+                            <label for="invendus_account_transform_id" class="col-lg-5 o_light_label"/>
+                            <field name="invendus_account_transform_id"/>
+                        </div>
+                        <div class="row mt8">
+                            <label for="invendus_account_transformed_id" class="col-lg-5 o_light_label"/>
+                            <field name="invendus_account_transformed_id"/>
+                        </div>
+                        <div class="row mt8">
+                            <label for="invendus_account_variation_id" class="col-lg-5 o_light_label"/>
+                            <field name="invendus_account_variation_id"/>
+                        </div>
+                        <div class="row mt8">
+                            <label for="invendus_account_ecart_id" class="col-lg-5 o_light_label"/>
+                            <field name="invendus_account_ecart_id"/>
+                        </div>
+                        <div class="row mt8">
+                            <label for="invendus_account_donation_id" class="col-lg-5 o_light_label"/>
+                            <field name="invendus_account_donation_id"/>
+                        </div>
+                        <div class="row mt8">
+                            <label for="invendus_account_destroy_id" class="col-lg-5 o_light_label"/>
+                            <field name="invendus_account_destroy_id"/>
+                        </div>
+                        <div class="row mt8">
+                            <label for="invendus_account_perime_id" class="col-lg-5 o_light_label"/>
+                            <field name="invendus_account_perime_id"/>
+                        </div>
+                        <div class="row mt8">
+                            <label for="invendus_account_casse_id" class="col-lg-5 o_light_label"/>
+                            <field name="invendus_account_casse_id"/>
+                        </div>
+                    </setting>
+                </block>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Date de reglement proposee et priorite d'une commande : prises en
+         compte par le plan pour la part non encore facturee. Le report et
+         la priorite sont controles a l'enregistrement (direction). -->
+    <record id="purchase_order_form_tresorerie" model="ir.ui.view">
+        <field name="name">purchase.order.form.tresorerie</field>
+        <field name="model">purchase.order</field>
+        <field name="inherit_id" ref="purchase.purchase_order_form"/>
+        <field name="arch" type="xml">
+            <group name="invoice_info" position="after">
+                <group string="Plan de tresorerie" name="tresorerie"
+                       groups="plan_tresorerie.group_tresorerie_lecture">
+                    <field name="tresorerie_date_proposee"/>
+                    <field name="tresorerie_report_valide" readonly="not tresorerie_date_proposee"/>
+                    <field name="tresorerie_priorite"/>
+                </group>
+            </group>
+        </field>
+    </record>
+
+</odoo>

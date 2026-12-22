@@ -1,0 +1,160 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="action_report_saleorder_ola" model="ir.actions.report">
+        <field name="name">Devis / Bon de commande OLA</field>
+        <field name="model">sale.order</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">ola_account_invoice_report.report_saleorder_ola</field>
+        <field name="report_file">ola_account_invoice_report.report_saleorder_ola</field>
+        <field name="print_report_name">(('Devis - %s' if object.state in ('draft', 'sent') else 'Bon de commande - %s') % (object.name or '')).replace('/', '_')</field>
+        <field name="paperformat_id" ref="paperformat_ola"/>
+        <field name="binding_model_id" ref="sale.model_sale_order"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <template id="report_saleorder_ola_document">
+        <t t-set="company" t-value="o.company_id"/>
+        <t t-set="partner" t-value="o.partner_id"/>
+        <t t-set="bank" t-value="o.company_id.partner_id.bank_ids[:1]"/>
+        <t t-set="disc"
+           t-value="sum((l.product_uom_qty or 0.0) * (l.price_unit or 0.0) * (l.discount or 0.0) / 100.0 for l in o.order_line if not l.display_type)"/>
+        <t t-set="doc_title"
+           t-value="'DEVIS' if o.state in ('draft', 'sent') else 'BON DE COMMANDE'"/>
+
+        <t t-call="ola_account_invoice_report.ola_styles"/>
+
+        <div class="page ola-inv">
+            <div class="ola-frame"/>
+            <div class="ola-corner-tl"/>
+            <div class="ola-corner-br"/>
+
+            <div class="ola-body">
+                <table class="ola-two">
+                    <tr>
+                        <td class="ola-head-logo">
+                            <img t-if="o.company_id.logo"
+                                 t-att-src="image_data_uri(o.company_id.logo)"
+                                 style="height:120px; width:auto; max-width:340px;"/>
+                        </td>
+                        <td><div class="ola-title"><t t-esc="doc_title"/></div></td>
+                    </tr>
+                </table>
+
+                <div class="ola-line-sep"/>
+
+                <table class="ola-two ola-meta">
+                    <tr>
+                        <td>
+                            <div><span class="ola-b">DATE : </span>
+                                <span t-field="o.date_order" t-options='{"widget": "date"}'/></div>
+                            <div t-if="o.validity_date">
+                                <span class="ola-b">VALIDITÉ : </span>
+                                <span t-field="o.validity_date"/></div>
+                        </td>
+                        <td class="ola-right">
+                            <div class="ola-num"><span class="ola-b">
+                                <t t-esc="doc_title"/> N° : </span>
+                                <span t-field="o.name"/></div>
+                        </td>
+                    </tr>
+                </table>
+
+                <table class="ola-two ola-parties">
+                    <tr>
+                        <td><t t-call="ola_account_invoice_report.ola_emetteur"/></td>
+                        <td class="ola-right">
+                            <t t-call="ola_account_invoice_report.ola_destinataire"/></td>
+                    </tr>
+                </table>
+
+                <table class="ola-table">
+                    <thead>
+                        <tr>
+                            <th class="ola-l">Description :</th>
+                            <th class="ola-r">Prix Unitaire :</th>
+                            <th class="ola-c">Quantité :</th>
+                            <th class="ola-r">Total :</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr t-foreach="o.order_line" t-as="l"
+                            t-if="not l.display_type">
+                            <td class="ola-l"><span t-field="l.name"/></td>
+                            <td class="ola-r"><span t-out="l.price_unit"
+                                t-options='{"widget": "monetary", "display_currency": o.currency_id}'/></td>
+                            <td class="ola-c"><span t-out="l.product_uom_qty"
+                                t-options='{"widget": "float", "precision": 2}'/></td>
+                            <td class="ola-r"><span t-out="l.price_subtotal"
+                                t-options='{"widget": "monetary", "display_currency": o.currency_id}'/></td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <table class="ola-two">
+                    <tr>
+                        <td style="vertical-align:bottom; width:55%;">
+                            <div class="ola-lbl">RÈGLEMENT :</div>
+                            <t t-if="bank">
+                                <div>Par virement bancaire :</div>
+                                <div t-if="bank.bank_id">Banque :
+                                    <span t-field="bank.bank_id.name"/></div>
+                                <div>Compte : <span t-field="bank.acc_number"/></div>
+                            </t>
+                            <div t-if="o.payment_term_id"
+                                 t-field="o.payment_term_id.name"/>
+                            <div t-if="o.note or o.company_id.invoice_terms"
+                                 style="margin-top:10px;">
+                                <div class="ola-lbl" style="margin-bottom:2px;">Conditions générales :</div>
+                                <div class="ola-cgv" t-if="o.note" t-field="o.note"/>
+                                <div class="ola-cgv"
+                                     t-elif="o.company_id.invoice_terms"
+                                     t-field="o.company_id.invoice_terms"/>
+                            </div>
+                        </td>
+                        <td style="vertical-align:bottom; width:45%;">
+                            <table class="ola-tot">
+                                <tr>
+                                    <td class="ola-b">TOTAL HT :</td>
+                                    <td class="v"><span t-field="o.amount_untaxed"/></td>
+                                </tr>
+                                <tr>
+                                    <td class="ola-b">TVA :</td>
+                                    <td class="v"><span t-field="o.amount_tax"/></td>
+                                </tr>
+                                <tr>
+                                    <td class="ola-b">REMISE :</td>
+                                    <td class="v">
+                                        <span t-if="disc" t-out="disc"
+                                              t-options='{"widget": "monetary", "display_currency": o.currency_id}'/>
+                                        <span t-if="not disc">-</span></td>
+                                </tr>
+                                <tr class="ola-ttc">
+                                    <td>TOTAL TTC :</td>
+                                    <td class="v"><span t-field="o.amount_total"/></td>
+                                </tr>
+                            </table>
+                        </td>
+                    </tr>
+                </table>
+
+                <div class="ola-footer">
+                    <p style="margin:0 0 4px 0;">Merci de votre confiance.</p>
+                    <p t-if="o.company_id.website" style="margin:0;">
+                        <span t-field="o.company_id.website"/></p>
+                </div>
+            </div>
+        </div>
+    </template>
+
+    <template id="report_saleorder_ola">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="web.basic_layout">
+                    <t t-call="ola_account_invoice_report.report_saleorder_ola_document"/>
+                </t>
+            </t>
+        </t>
+    </template>
+
+</odoo>

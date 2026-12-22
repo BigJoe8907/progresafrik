@@ -1,0 +1,133 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Retour d'invendus -->
+    <record id="sopai_invendus_return_view_form" model="ir.ui.view">
+        <field name="name">sopai.invendus.return.form</field>
+        <field name="model">sopai.invendus.return</field>
+        <field name="arch" type="xml">
+            <form string="Retour d'invendus">
+                <header>
+                    <button name="action_validate_direction" type="object"
+                            string="Valider le traitement (direction)" class="btn-primary"
+                            invisible="state != 'to_validate'"/>
+                    <button name="action_confirm_reception" type="object"
+                            string="Valider la réception" class="btn-primary"
+                            invisible="state != 'sent'"/>
+                    <button name="action_treat" type="object"
+                            string="Traiter" class="btn-primary"
+                            invisible="state != 'received'"/>
+                    <button name="action_cancel" type="object" string="Annuler"
+                            invisible="state in ('treated', 'cancel')"/>
+                    <field name="state" widget="statusbar"
+                           statusbar_visible="to_validate,sent,received,treated"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_account_move" type="object"
+                                class="oe_stat_button" icon="fa-book"
+                                invisible="not account_move_id">
+                            <div class="o_stat_info">
+                                <span class="o_stat_text">Écriture</span>
+                                <span class="o_stat_text">comptable</span>
+                            </div>
+                        </button>
+                    </div>
+                    <widget name="web_ribbon" title="Traité" bg_color="text-bg-success"
+                            invisible="state != 'treated'"/>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name" readonly="1"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="warehouse_id" readonly="1"/>
+                            <field name="boutique_location_id" readonly="1"/>
+                        </group>
+                        <group>
+                            <field name="date" readonly="1"/>
+                            <field name="invendus_id" readonly="1"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page name="lines" string="Produits">
+                            <field name="line_ids" readonly="state != 'to_validate'">
+                                <list editable="bottom" create="0" delete="1">
+                                    <field name="product_id" readonly="1"/>
+                                    <field name="quantity" readonly="1"/>
+                                    <field name="product_uom_id"/>
+                                    <field name="action"
+                                           readonly="parent.state != 'to_validate'"/>
+                                    <field name="cause"
+                                           readonly="parent.state != 'to_validate'"/>
+                                </list>
+                            </field>
+                            <p class="text-muted" invisible="state != 'to_validate'">
+                                La direction peut ajuster l'action retenue par produit
+                                (Don / Transformation / Destruction) avant l'envoi à
+                                l'atelier.
+                            </p>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="sopai_invendus_return_view_list" model="ir.ui.view">
+        <field name="name">sopai.invendus.return.list</field>
+        <field name="model">sopai.invendus.return</field>
+        <field name="arch" type="xml">
+            <list string="Retours d'invendus"
+                  decoration-muted="state == 'cancel'"
+                  decoration-warning="state == 'to_validate'"
+                  decoration-info="state == 'sent'"
+                  decoration-success="state == 'treated'">
+                <field name="name"/>
+                <field name="date"/>
+                <field name="warehouse_id"/>
+                <field name="state" widget="badge"
+                       decoration-warning="state in ('to_validate', 'received')"
+                       decoration-info="state == 'sent'"
+                       decoration-success="state == 'treated'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="sopai_invendus_return_view_search" model="ir.ui.view">
+        <field name="name">sopai.invendus.return.search</field>
+        <field name="model">sopai.invendus.return</field>
+        <field name="arch" type="xml">
+            <search string="Retours d'invendus">
+                <field name="name"/>
+                <field name="warehouse_id"/>
+                <filter name="state_to_validate" string="À valider (direction)"
+                        domain="[('state', '=', 'to_validate')]"/>
+                <filter name="state_sent" string="À réceptionner"
+                        domain="[('state', '=', 'sent')]"/>
+                <filter name="state_received" string="Reçus"
+                        domain="[('state', '=', 'received')]"/>
+                <filter name="state_treated" string="Traités"
+                        domain="[('state', '=', 'treated')]"/>
+                <group name="group_by">
+                    <filter name="group_wh" string="Atelier"
+                            context="{'group_by': 'warehouse_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_sopai_invendus_return" model="ir.actions.act_window">
+        <field name="name">Retours d'invendus</field>
+        <field name="res_model">sopai.invendus.return</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="sopai_invendus_return_view_search"/>
+    </record>
+
+    <menuitem id="menu_sopai_invendus_return" name="Retours d'invendus"
+              parent="menu_sopai_invendus_root"
+              action="action_sopai_invendus_return" sequence="30"/>
+
+</odoo>

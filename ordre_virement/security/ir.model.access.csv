@@ -1,0 +1,4 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_hr_virement_wizard,hr.virement.wizard,model_hr_virement_wizard,hr.group_hr_user,1,1,1,1
+access_hr_virement_ordre,hr.virement.ordre,model_hr_virement_ordre,hr.group_hr_user,1,1,1,1
+access_hr_virement_ordre_line,hr.virement.ordre.line,model_hr_virement_ordre_line,hr.group_hr_user,1,1,1,1

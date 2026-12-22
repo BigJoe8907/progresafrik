@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates id="template" xml:space="preserve">
+
+    <t t-name="bi_pos_dynamic_taxes.AddTaxesButton"  t-inherit="point_of_sale.ControlButtons" t-inherit-mode="extension">
+        <xpath expr="//t[@t-if='props.showRemainingButtons']/div/button[hasclass('o_pricelist_button')]" position="before">
+            <t t-if="pos.config.modify_taxes_line">
+                <button class="control-button btn btn-secondary btn-lg py-5 flex-shrink-0" t-on-click="() => this.onClickTax()">
+                    Taxes Included
+                </button>
+            </t>
+        </xpath>
+   </t>
+</templates>

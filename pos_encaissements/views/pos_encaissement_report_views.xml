@@ -1,0 +1,142 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="pos_encaissement_report_view_pivot" model="ir.ui.view">
+        <field name="name">pos.encaissement.report.pivot</field>
+        <field name="model">pos.encaissement.report</field>
+        <field name="arch" type="xml">
+            <pivot string="Encaissements">
+                <field name="config_id" type="row"/>
+                <field name="date" interval="day" type="row"/>
+                <field name="payment_method_id" type="col"/>
+                <field name="amount" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="pos_encaissement_report_view_graph" model="ir.ui.view">
+        <field name="name">pos.encaissement.report.graph</field>
+        <field name="model">pos.encaissement.report</field>
+        <field name="arch" type="xml">
+            <graph string="Encaissements" type="bar" stacked="1">
+                <field name="date" interval="day" type="row"/>
+                <field name="payment_method_id" type="col"/>
+                <field name="amount" type="measure"/>
+            </graph>
+        </field>
+    </record>
+
+    <record id="pos_encaissement_report_view_list" model="ir.ui.view">
+        <field name="name">pos.encaissement.report.list</field>
+        <field name="model">pos.encaissement.report</field>
+        <field name="arch" type="xml">
+            <list string="Encaissements" create="false" delete="false"
+                  default_order="date desc">
+                <field name="date"/>
+                <field name="config_id"/>
+                <field name="source" optional="show"/>
+                <field name="session_id" optional="show"/>
+                <field name="payment_method_id"/>
+                <field name="journal_id" optional="show"/>
+                <field name="partner_id" optional="hide"/>
+                <field name="user_id" optional="hide"/>
+                <field name="pos_order_id" optional="hide"/>
+                <field name="acompte_id" optional="hide"/>
+                <field name="is_cash_count" optional="hide"/>
+                <field name="currency_id" column_invisible="1"/>
+                <field name="amount" sum="Total"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="pos_encaissement_report_view_search" model="ir.ui.view">
+        <field name="name">pos.encaissement.report.search</field>
+        <field name="model">pos.encaissement.report</field>
+        <field name="arch" type="xml">
+            <search string="Encaissements">
+                <field name="config_id"/>
+                <field name="payment_method_id"/>
+                <field name="journal_id"/>
+                <field name="session_id"/>
+                <field name="partner_id"/>
+                <field name="user_id"/>
+                <separator/>
+                <filter name="today" string="Aujourd'hui"
+                        domain="[('date', '&gt;=', context_today().strftime('%Y-%m-%d 00:00:00'))]"/>
+                <filter name="last_7" string="7 derniers jours"
+                        domain="[('date', '&gt;=', (context_today() - relativedelta(days=7)).strftime('%Y-%m-%d 00:00:00'))]"/>
+                <filter name="this_month" string="Ce mois"
+                        domain="[('date', '&gt;=', (context_today() + relativedelta(day=1)).strftime('%Y-%m-%d 00:00:00'))]"/>
+                <filter name="last_month" string="Mois dernier"
+                        domain="['&amp;', ('date', '&gt;=', (context_today() + relativedelta(months=-1, day=1)).strftime('%Y-%m-%d 00:00:00')), ('date', '&lt;', (context_today() + relativedelta(day=1)).strftime('%Y-%m-%d 00:00:00'))]"/>
+                <separator/>
+                <filter name="cash" string="Especes"
+                        domain="[('is_cash_count', '=', True)]"/>
+                <filter name="not_cash" string="Autres que especes"
+                        domain="[('is_cash_count', '=', False)]"/>
+                <separator/>
+                <filter name="source_sale" string="Reglements de vente"
+                        domain="[('source', '=', 'sale')]"/>
+                <filter name="source_acompte" string="Acomptes encaisses"
+                        domain="[('source', '=', 'acompte')]"/>
+                <filter name="source_refund" string="Remboursements d'acompte"
+                        domain="[('source', '=', 'acompte_refund')]"/>
+                <group>
+                    <filter name="group_day" string="Jour" domain="[]"
+                            context="{'group_by': 'date:day'}"/>
+                    <filter name="group_config" string="Caisse" domain="[]"
+                            context="{'group_by': 'config_id'}"/>
+                    <filter name="group_method" string="Mode de paiement" domain="[]"
+                            context="{'group_by': 'payment_method_id'}"/>
+                    <filter name="group_journal" string="Journal" domain="[]"
+                            context="{'group_by': 'journal_id'}"/>
+                    <filter name="group_source" string="Nature" domain="[]"
+                            context="{'group_by': 'source'}"/>
+                    <filter name="group_session" string="Session" domain="[]"
+                            context="{'group_by': 'session_id'}"/>
+                    <filter name="group_user" string="Caissier" domain="[]"
+                            context="{'group_by': 'user_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_pos_encaissements" model="ir.actions.act_window">
+        <field name="name">Encaissements</field>
+        <field name="res_model">pos.encaissement.report</field>
+        <field name="view_mode">pivot,list,graph</field>
+        <field name="search_view_id" ref="pos_encaissement_report_view_search"/>
+        <field name="context">{'search_default_this_month': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Aucun encaissement sur la periode</p>
+            <p>Les encaissements du point de vente apparaissent ici, croises par jour,
+               par caisse et par mode de paiement : reglements de vente et acomptes
+               encaisses, moins les acomptes rembourses. Les imputations d'acompte sur
+               une vente en sont exclues, elles ne font entrer aucun argent en caisse.
+               Le bouton de telechargement de la vue croisee produit un fichier tableur
+               pret a rapprocher des depots bancaires.</p>
+        </field>
+    </record>
+
+    <record id="action_pos_encaissements_pivot" model="ir.actions.act_window.view">
+        <field name="sequence">1</field>
+        <field name="view_mode">pivot</field>
+        <field name="view_id" ref="pos_encaissement_report_view_pivot"/>
+        <field name="act_window_id" ref="action_pos_encaissements"/>
+    </record>
+
+    <record id="action_pos_encaissements_list" model="ir.actions.act_window.view">
+        <field name="sequence">2</field>
+        <field name="view_mode">list</field>
+        <field name="view_id" ref="pos_encaissement_report_view_list"/>
+        <field name="act_window_id" ref="action_pos_encaissements"/>
+    </record>
+
+    <record id="action_pos_encaissements_graph" model="ir.actions.act_window.view">
+        <field name="sequence">3</field>
+        <field name="view_mode">graph</field>
+        <field name="view_id" ref="pos_encaissement_report_view_graph"/>
+        <field name="act_window_id" ref="action_pos_encaissements"/>
+    </record>
+
+</odoo>

@@ -1,0 +1,571 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Vue Lot de Paie : Options, Synthèse, Contrôle -->
+    <record id="view_hr_payslip_run_form_inherit_benin" model="ir.ui.view">
+        <field name="name">hr.payslip.run.form.inherit.benin</field>
+        <field name="model">hr.payslip.run</field>
+        <field name="inherit_id" ref="hr_payroll.hr_payslip_run_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//group" position="after">
+                <div class="o_row" colspan="2" invisible="not id">
+                    <button name="action_check_coherence" type="object"
+                            string="Contrôler les bulletins" class="btn-primary"/>
+                    <button name="action_open_overtime_wizard" type="object"
+                            string="Saisir les heures supplémentaires" class="btn-secondary"/>
+                    <button name="action_bj_print_payslips" type="object"
+                            string="Imprimer les bulletins (Bénin)" class="btn-secondary"/>
+                    <button name="action_bj_check_declaration" type="object"
+                            string="Contrôler avant déclaration DGI-CNSS" class="btn-secondary"/>
+                </div>
+
+                <div class="alert alert-warning" role="alert" colspan="2"
+                     invisible="not id or anomaly_count == 0">
+                    <strong>Contrôle de cohérence :</strong> <field name="anomaly_count" class="oe_inline"/> anomalie(s).
+                    <field name="coherence_report"/>
+                </div>
+
+                <group string="Options de Paie">
+                    <group>
+                        <field name="is_13th_month"/>
+                        <field name="is_14th_month"/>
+                    </group>
+                    <group>
+                        <field name="currency_id" invisible="1"/>
+                        <field name="masse_salariale_previsionnelle"/>
+                        <field name="date_archivage_legal"/>
+                    </group>
+                </group>
+
+                <group string="Tableau de Synthèse" invisible="not id">
+                    <group>
+                        <field name="total_brut"/>
+                        <field name="total_retenues_sal"/>
+                        <field name="total_net"/>
+                    </group>
+                    <group>
+                        <field name="total_charges_pat"/>
+                        <field name="cout_employeur"/>
+                    </group>
+                </group>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Vue Employé : Primes et Avantages -->
+    <!-- Retrouver / regrouper les lots 13ème & 14ème mois -->
+    <record id="view_payslip_run_filter_inherit_benin" model="ir.ui.view">
+        <field name="name">hr.payslip.run.search.inherit.benin</field>
+        <field name="model">hr.payslip.run</field>
+        <field name="inherit_id" ref="hr_payroll.hr_payslip_run_filter"/>
+        <field name="arch" type="xml">
+            <filter name="paid" position="after">
+                <separator/>
+                <filter string="13ème Mois" name="bj_13th"
+                        domain="[('is_13th_month', '=', True)]"/>
+                <filter string="14ème Mois" name="bj_14th"
+                        domain="[('is_14th_month', '=', True)]"/>
+                <filter string="Paie normale" name="bj_normal"
+                        domain="[('is_13th_month', '=', False), ('is_14th_month', '=', False)]"/>
+            </filter>
+            <filter name="groupby_state" position="after">
+                <filter string="13ème Mois" name="groupby_bj_13th" context="{'group_by': 'is_13th_month'}"/>
+                <filter string="14ème Mois" name="groupby_bj_14th" context="{'group_by': 'is_14th_month'}"/>
+                <filter string="Mois" name="groupby_bj_month" context="{'group_by': 'date_start:month'}"/>
+            </filter>
+        </field>
+    </record>
+
+
+    <!-- Retrouver les departs sans les connaitre par coeur. -->
+    <record id="view_hr_payslip_filter_inherit_benin" model="ir.ui.view">
+        <field name="name">hr.payslip.select.inherit.benin</field>
+        <field name="model">hr.payslip</field>
+        <field name="inherit_id" ref="hr_payroll.view_hr_payslip_filter"/>
+        <field name="arch" type="xml">
+            <xpath expr="//search" position="inside">
+                <filter string="Soldes de tout compte" name="bj_solde"
+                        domain="[('bj_is_solde_tout_compte', '=', True)]"/>
+                <filter string="Départs non vérifiés" name="bj_solde_a_voir"
+                        domain="[('bj_is_solde_tout_compte', '=', True),
+                                 ('bj_solde_verifie', '=', False)]"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_employee_form_inherit_benin_primes" model="ir.ui.view">
+        <field name="name">hr.employee.form.inherit.primes</field>
+        <field name="model">hr.employee</field>
+        <field name="inherit_id" ref="hr.view_employee_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header" position="inside">
+                <button name="action_bj_print_certificat" type="object"
+                        string="Certificat de travail"/>
+            </xpath>
+
+            <xpath expr="//page[@name='hr_settings']" position="after">
+                <page string="Primes et Indemnités" name="primes_benin"
+                      groups="hr.group_hr_user,hr_payroll.group_hr_payroll_user">
+                    <group>
+                        <group string="Identification (bulletin de paie)">
+                            <field name="bj_civility"/>
+                            <field name="registration_number"/>
+                            <field name="ssnid"/>
+                            <field name="bj_ifu" placeholder="13 chiffres, sans espace"/>
+                            <field name="job_title"/>
+                            <field name="bj_13m_eligible"/>
+                            <field name="bj_qualification"/>
+                            <field name="bj_vps_exempt_until"/>
+                        </group>
+                        <group string="Adresse (bulletin de paie)">
+                            <field name="private_street"/>
+                            <field name="private_street2"/>
+                            <field name="private_zip"/>
+                            <field name="private_city"/>
+                            <field name="private_country_id"/>
+                        </group>
+                        <group string="Salaire et Primes Fixes">
+                            <field name="salaire_base_categoriel"/>
+                            <field name="sursalaire"/>
+                            <field name="prime_transport"/>
+                            <field name="prime_logement"/>
+                            <field name="prime_rendement"/>
+                            <field name="prime_anciennete"/>
+                            <field name="prime_responsabilite"/>
+                            <field name="prime_caisse"/>
+                            <field name="prime_emulation"/>
+                            <field name="prime_speciale"/>
+                            <field name="primes_diverses"/>
+                        </group>
+                        <group string="Assurance maladie obligatoire">
+                            <field name="bj_amo_premium"/>
+                            <div colspan="2" class="text-muted">
+                                Prime mensuelle due à l'assureur. La part employeur
+                                suit le taux des paramètres de la paie (80 % minimum) ;
+                                le solde est retenu sur le salaire.
+                            </div>
+                        </group>
+                        <group string="Avantages en Nature — forfaits (art. 123-3)">
+                            <field name="bj_avantage_categorie"/>
+                            <field name="bj_av_logement"/>
+                            <field name="bj_av_domesticite"/>
+                            <field name="bj_av_electricite"/>
+                            <field name="bj_av_eau"/>
+                            <field name="bj_av_telephone"/>
+                            <field name="bj_av_nourriture"/>
+                            <field name="bj_av_vehicule4"/>
+                            <field name="bj_av_vehicule2"/>
+                            <div colspan="2" class="text-muted">
+                                Cocher un avantage suffit : le montant vient du barème
+                                de la société. Le champ de valeur réelle du même poste
+                                est alors ignoré.
+                            </div>
+                        </group>
+                        <group string="Avantages en Nature — valeur réelle (art. 123-2)">
+                            <field name="avantage_logement"/>
+                            <field name="avantage_repas"/>
+                            <field name="avantage_vehicule"/>
+                            <field name="avantage_moto"/>
+                            <field name="avantage_voiture"/>
+                        </group>
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_hr_payslip_form_inherit_benin" model="ir.ui.view">
+        <field name="name">hr.payslip.form.inherit.benin</field>
+        <field name="model">hr.payslip</field>
+        <field name="inherit_id" ref="hr_payroll.view_hr_payslip_form"/>
+        <field name="arch" type="xml">
+            <!-- Bouton dédié : le rapport béninois n'apparaît pas dans le
+                 menu ⚙ > Imprimer de ce formulaire, où Odoo n'affiche aucune
+                 section d'impression. Sans ce bouton, il est inatteignable. -->
+            <xpath expr="//header" position="inside">
+                <button name="action_bj_print_payslip" type="object"
+                        string="Bulletin de paie (Bénin)" class="btn-primary"
+                        invisible="not is_benin_structure"/>
+                <button name="action_bj_print_recu_solde" type="object"
+                        string="Reçu pour solde de tout compte"
+                        invisible="not bj_is_solde_tout_compte"/>
+            </xpath>
+
+            <!-- Le bandeau se place n'importe ou dans la feuille : sa CSS le
+                 positionne en haut a droite. C'est ainsi qu'Odoo signale un
+                 enregistrement archive, et c'est ce qu'on attend ici. -->
+            <xpath expr="//sheet" position="inside">
+                <widget name="web_ribbon" title="Solde de tout compte"
+                        bg_color="text-bg-warning"
+                        invisible="not bj_is_solde_tout_compte"/>
+            </xpath>
+
+            <xpath expr="//header" position="after">
+                <div class="alert alert-info text-center" role="alert" invisible="not is_benin_structure">
+                    Gestion de la Paie selon la législation béninoise
+                </div>
+            </xpath>
+
+            <xpath expr="//field[@name='employee_id']" position="before">
+                <field name="country_code" invisible="1"/>
+                <field name="is_benin_structure" invisible="1"/>
+            </xpath>
+
+            <xpath expr="//notebook" position="before">
+                <group invisible="not is_benin_structure">
+                    <group string="Éléments du Mois">
+                        <field name="montant_heures_sup"/>
+                        <field name="prime_emulation"/>
+                        <div colspan="2" class="text-muted">
+                            Les heures supplémentaires décomptées se saisissent en
+                            <b>prestations</b> (bouton « Saisir les heures supplémentaires »
+                            sur le lot, ou Paie &gt; Prestations). Elles apparaissent dans
+                            l'onglet <b>Jours travaillés</b> et sont valorisées au taux
+                            majoré de leur tranche.<br/>
+                            Le champ ci-dessus ne sert qu'à un <b>forfait négocié</b> qui ne
+                            se décompte pas en heures ; les deux s'additionnent.
+                        </div>
+                    </group>
+                    <field name="bj_is_solde_tout_compte" invisible="1"/>
+                    <field name="bj_solde_date_fin" invisible="1"/>
+                    <group string="Départ du salarié" colspan="2"
+                           invisible="not bj_is_solde_tout_compte">
+                        <field name="bj_solde_checklist" nolabel="1" colspan="2"
+                               readonly="1"/>
+                        <field name="bj_solde_verifie"/>
+                    </group>
+                    <group string="Rémunérations exceptionnelles (art. 126)"
+                           invisible="not is_benin_structure">
+                        <field name="bj_indemnite_fin_carriere"/>
+                        <field name="bj_prime_depart_volontaire"/>
+                        <field name="bj_indemnite_preavis"/>
+                        <field name="bj_indemnite_conges_rupture"/>
+                        <div colspan="2" class="text-muted">
+                            Renseignées, ces indemnités déclenchent l'impôt atténué de
+                            l'article 126-3. Un lot marqué <b>13ème</b> ou
+                            <b>14ème mois</b> déclenche la même règle sans rien saisir
+                            ici.<br/>
+                            Le « salaire moyen » du texte est, par défaut, la
+                            <b>rémunération ordinaire du mois</b> : la paie de ce
+                            bulletin, hors gratification et hors indemnités de rupture.
+                            L'impôt se calcule au barème sur cette part, puis
+                            l'exceptionnel est imposé au taux moyen qui en résulte.
+                            L'autre lecture — la moyenne des douze derniers bulletins —
+                            s'obtient par le réglage <i>Salaire moyen (article 126)</i>
+                            dans Paramètres &gt; Paie Bénin ; elle hérite de
+                            l'historique et donne un impôt différent.<br/>
+                            La décomposition retenue est inscrite sur le bulletin, dans
+                            le cadre <i>Impôt des rémunérations exceptionnelles</i>.
+                        </div>
+                    </group>
+                    <group string="Treizième mois"
+                           invisible="not is_benin_structure">
+                        <field name="bj_13m_months"/>
+                        <field name="bj_13m_amount"/>
+                        <field name="bj_13m_montant"/>
+                        <field name="bj_13m_mois_retenus"/>
+                        <div colspan="2" class="text-muted">
+                            À renseigner sur un lot coché <b>13ème mois</b>. Laissés à
+                            zéro, les mois de présence sont calculés depuis la date
+                            d'embauche et la gratification vaut
+                            <i>salaire mensuel × mois ÷ 12</i>. Le montant imposé prime
+                            sur le calcul. La charge est logée en 661200 et l'impôt suit
+                            l'article 126.
+                        </div>
+                    </group>
+                    <group string="Impôt des rémunérations exceptionnelles"
+                           invisible="not bj_its_126_detail">
+                        <field name="bj_its_126_moyen"/>
+                        <field name="bj_its_126_total"/>
+                        <field name="bj_its_126_impot"/>
+                        <field name="bj_its_126_detail" widget="text"/>
+                        <div colspan="2" class="text-muted">
+                            Décomposition de l'article 126-3, figée au calcul. La
+                            lecture du « salaire moyen des douze derniers mois » est
+                            un réglage de société : conservée ici, elle permet de
+                            refaire le calcul et de chiffrer, le cas échéant, une
+                            régularisation.
+                        </div>
+                    </group>
+                    <group string="Règlement">
+                        <field name="bj_payment_mode"/>
+                        <div colspan="2" class="text-muted">
+                            Le mode de règlement et la date de paiement ne sont que des
+                            mentions : ils n'entrent dans aucun calcul. Ils restent donc
+                            modifiables sur un bulletin déjà validé ou payé, sans
+                            annuler le lot et sans toucher aux montants ni à l'écriture
+                            comptable. La date se corrige au même titre, dans l'onglet
+                            <b>Autres informations</b>, champ <i>Date de paiement</i>.<br/>
+                            Laissé vide, le bulletin ne mentionne aucun mode : il
+                            demande de le préciser plutôt que d'en affirmer un.
+                        </div>
+                    </group>
+                    <group string="Déductions (éléments en moins)">
+                        <field name="avance_salaire"/>
+                        <field name="opposition_saisie"/>
+                    </group>
+                    <group string="Assurance maladie et jours CNSS">
+                        <field name="bj_amo_premium"/>
+                        <field name="bj_cnss_worked_days"/>
+                        <field name="bj_cnss_assimilated_days"/>
+                    </group>
+                </group>
+                <group string="Primes et Indemnités" invisible="not is_benin_structure">
+                    <p class="text-muted" colspan="2">
+                        Les primes fixes, la prime de responsabilité et les avantages en nature sont gérés sur le profil de l'employé.
+                        Les primes diverses / spéciales se saisissent dans l'onglet <b>Autres entrées</b>.
+                        Les avantages en nature sont intégrés au brut imposable puis déduits du net (conformité légale).
+                        Le 13ème / 14ème mois se déclenche au niveau du lot (case à cocher avant génération).
+                    </p>
+                </group>
+            </xpath>
+
+            <xpath expr="//field[@name='struct_id']" position="after">
+                <field name="its_tax_amount" readonly="1" force_save="1" invisible="not is_benin_structure"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Vue Poste : Primes Bénin par Défaut -->
+    <record id="view_hr_job_form_inherit_benin_primes" model="ir.ui.view">
+        <field name="name">hr.job.form.inherit.benin.primes</field>
+        <field name="model">hr.job</field>
+        <field name="inherit_id" ref="hr.view_hr_job_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//sheet" position="inside">
+                <notebook>
+                    <page string="Primes par défaut" name="primes_benin_job">
+                        <group>
+                            <group>
+                                <field name="currency_id" invisible="1"/>
+                                <field name="prime_transport"/>
+                                <field name="prime_logement"/>
+                                <field name="prime_rendement"/>
+                                <field name="prime_anciennete"/>
+                            </group>
+                        </group>
+                    </page>
+                </notebook>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Tableau de Bord RH : lots de paie avec alertes temps réel -->
+    <record id="view_hr_payslip_run_list_benin" model="ir.ui.view">
+        <field name="name">hr.payslip.run.list.benin</field>
+        <field name="model">hr.payslip.run</field>
+        <field name="arch" type="xml">
+            <list decoration-danger="anomaly_count &gt; 0" decoration-success="anomaly_count == 0 and state == '02_close'">
+                <field name="name"/>
+                <field name="date_start"/>
+                <field name="date_end"/>
+                <field name="state"/>
+                <field name="anomaly_count" string="Alertes"/>
+                <field name="is_13th_month" optional="show"/>
+                <field name="is_14th_month" optional="show"/>
+                <field name="total_brut" sum="Total Brut"/>
+                <field name="total_retenues_sal"/>
+                <field name="total_charges_pat"/>
+                <field name="total_net" sum="Total Net"/>
+                <field name="cout_employeur" sum="Coût Employeur"/>
+                <field name="move_id" optional="hide"/>
+                <field name="currency_id" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_benin_payroll_dashboard" model="ir.actions.act_window">
+        <field name="name">Tableau de Bord Paie</field>
+        <field name="res_model">hr.payslip.run</field>
+        <field name="view_mode">list,form</field>
+        <field name="view_id" ref="view_hr_payslip_run_list_benin"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Aucun lot de paie</p>
+            <p>Suivez ici la masse salariale, les charges et les alertes de cohérence de chaque lot.</p>
+        </field>
+    </record>
+
+    <!-- Intégré dans le menu natif Odoo Paie -->
+    <menuitem id="menu_benin_payroll_dashboard" name="Tableau de Bord"
+              parent="hr_work_entry_enterprise.menu_hr_payroll_root"
+              action="action_benin_payroll_dashboard" sequence="95"/>
+
+    <!-- Colonnes détaillées par rubrique sur la liste des fiches de paie -->
+    <record id="view_hr_payslip_tree_inherit_benin" model="ir.ui.view">
+        <field name="name">hr.payslip.list.inherit.benin</field>
+        <field name="model">hr.payslip</field>
+        <field name="inherit_id" ref="hr_payroll.view_hr_payslip_tree"/>
+        <field name="arch" type="xml">
+            <!-- Masquer les colonnes standard en double pour respecter l'ordre du bulletin -->
+            <xpath expr="//field[@name='employer_cost']" position="attributes">
+                <attribute name="optional">hide</attribute>
+            </xpath>
+            <xpath expr="//field[@name='basic_wage']" position="attributes">
+                <attribute name="optional">hide</attribute>
+            </xpath>
+            <xpath expr="//field[@name='gross_wage']" position="attributes">
+                <attribute name="optional">hide</attribute>
+            </xpath>
+            <xpath expr="//field[@name='net_wage']" position="attributes">
+                <attribute name="optional">hide</attribute>
+            </xpath>
+
+            <xpath expr="//field[@name='net_wage']" position="after">
+                <field name="bj_is_solde_tout_compte" optional="show"
+                       string="Solde de tout compte"/>
+                <field name="bj_l_basic" widget="monetary" optional="show"/>
+                <field name="bj_l_sursalaire" widget="monetary" optional="show"/>
+                <field name="bj_l_abs" widget="monetary" optional="show"/>
+                <field name="bj_l_hs" widget="monetary" optional="show"/>
+                <field name="bj_l_hs_12" widget="monetary" optional="show"/>
+                <field name="bj_l_hs_35" widget="monetary" optional="show"/>
+                <field name="bj_l_hs_nuit" widget="monetary" optional="hide"/>
+                <field name="bj_l_hs_ferie" widget="monetary" optional="hide"/>
+                <field name="bj_l_transport" widget="monetary" optional="show"/>
+                <field name="bj_l_indem_log" widget="monetary" optional="show"/>
+                <field name="bj_l_other_alw" widget="monetary" optional="show"/>
+                <field name="bj_l_prime_anc" widget="monetary" optional="show"/>
+                <field name="bj_l_prime_resp" widget="monetary" optional="show"/>
+                <field name="bj_l_prime_caisse" widget="monetary" optional="show"/>
+                <field name="bj_l_prime_emul" widget="monetary" optional="show"/>
+                <field name="bj_l_prime_div" widget="monetary" optional="show"/>
+                <field name="bj_l_prime_spec" widget="monetary" optional="show"/>
+                <field name="bj_l_advantages" widget="monetary" optional="show"/>
+                <field name="bj_l_gross" widget="monetary" optional="show"/>
+                <field name="bj_l_cnss_s" widget="monetary" optional="show"/>
+                <field name="bj_l_cnss_p" widget="monetary" optional="hide"/>
+                <field name="bj_l_cnss_pension" widget="monetary" optional="show"/>
+                <field name="bj_l_cnss_pf" widget="monetary" optional="show"/>
+                <field name="bj_l_cnss_atmp" widget="monetary" optional="show"/>
+                <field name="bj_l_vps" widget="monetary" optional="show"/>
+                <field name="bj_l_its" widget="monetary" optional="show"/>
+                <field name="bj_l_srtb" widget="monetary" optional="show"/>
+                <field name="bj_l_total_ai" widget="monetary" optional="show"/>
+                <field name="bj_l_avantage_deduc" widget="monetary" optional="show"/>
+                <field name="bj_l_ind_carriere" widget="monetary" optional="hide"/>
+                <field name="bj_l_prime_depart" widget="monetary" optional="hide"/>
+                <field name="bj_l_ind_preavis" widget="monetary" optional="hide"/>
+                <field name="bj_l_ind_conges" widget="monetary" optional="hide"/>
+                <field name="bj_l_avance" widget="monetary" optional="show"/>
+                <field name="bj_l_opposition" widget="monetary" optional="show"/>
+                <field name="bj_l_net" widget="monetary" optional="show"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Assistant : Modification groupée (par département / poste / employés) -->
+    <record id="view_benin_mass_update_wizard_form" model="ir.ui.view">
+        <field name="name">benin.payroll.mass.update.wizard.form</field>
+        <field name="model">benin.payroll.mass.update.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Modification groupée">
+                <group>
+                    <group string="Cible">
+                        <field name="target_type"/>
+                        <field name="department_ids" widget="many2many_tags"
+                               invisible="target_type != 'department'" required="target_type == 'department'"/>
+                        <field name="job_ids" widget="many2many_tags"
+                               invisible="target_type != 'job'" required="target_type == 'job'"/>
+                        <field name="employee_ids" widget="many2many_tags"
+                               invisible="target_type != 'employees'" required="target_type == 'employees'"/>
+                    </group>
+                    <group string="Modification à appliquer">
+                        <field name="mode"/>
+                        <field name="emp_field" invisible="mode != 'employee'" required="mode == 'employee'"/>
+                        <field name="payslip_run_id" invisible="mode != 'batch'" required="mode == 'batch'"/>
+                        <field name="slip_field" invisible="mode != 'batch'" required="mode == 'batch'"/>
+                        <field name="value_type"/>
+                        <field name="base_type" invisible="value_type != 'percent'" required="value_type == 'percent'"/>
+                        <field name="value"/>
+                    </group>
+                </group>
+                <p class="text-muted">
+                    Astuce : « Champs fixes » modifie la fiche employé (valeurs reprises sur les futurs bulletins —
+                    recalculez le lot pour les bulletins existants). « Éléments du mois » modifie directement
+                    les bulletins en brouillon du lot choisi et les recalcule.
+                </p>
+                <footer>
+                    <button name="action_apply" type="object" string="Appliquer" class="oe_highlight"/>
+                    <button string="Annuler" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_benin_mass_update" model="ir.actions.act_window">
+        <field name="name">Modifications groupées</field>
+        <field name="res_model">benin.payroll.mass.update.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+    <menuitem id="menu_benin_mass_update" name="Modifications groupées"
+              parent="hr_work_entry_enterprise.menu_hr_payroll_root"
+              action="action_benin_mass_update" sequence="97"/>
+
+    <!-- Assistant : Saisie groupée des heures supplémentaires -->
+    <record id="view_benin_overtime_entry_wizard_form" model="ir.ui.view">
+        <field name="name">benin.overtime.entry.wizard.form</field>
+        <field name="model">benin.overtime.entry.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Heures supplémentaires">
+                <field name="line_ids">
+                    <list editable="bottom">
+                        <field name="employee_id"/>
+                        <field name="date"/>
+                        <field name="work_entry_type_id"/>
+                        <field name="amount_rate" string="Majoration" readonly="1"/>
+                        <field name="hours" sum="Total heures"/>
+                    </list>
+                </field>
+                <group class="mt-3">
+                    <field name="payslip_run_id"
+                           placeholder="Facultatif — pour recalculer aussitôt un lot existant"/>
+                </group>
+                <p class="text-muted">
+                    Chaque ligne crée une <b>prestation</b> Odoo standard, visible et
+                    modifiable ensuite dans Paie &gt; Prestations. Le montant se calcule
+                    au moment du bulletin : heures × taux horaire × majoration de la tranche.
+                    Le taux horaire est le salaire divisé par 173,33 h ; le salaire retenu
+                    se règle dans Paramètres &gt; Paie Bénin.<br/>
+                    La prestation est reprise par le bulletin qui couvre sa date, même s'il
+                    n'existe pas encore : la saisie au fil de l'eau suffit. Renseigner un
+                    lot n'est utile que pour recalculer ses bulletins en brouillon
+                    immédiatement.
+                </p>
+                <footer>
+                    <button name="action_apply" type="object" string="Enregistrer" class="oe_highlight"/>
+                    <button string="Annuler" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_benin_overtime_entry" model="ir.actions.act_window">
+        <field name="name">Heures supplémentaires</field>
+        <field name="res_model">benin.overtime.entry.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+    <menuitem id="menu_benin_overtime_entry" name="Heures supplémentaires"
+              parent="hr_work_entry_enterprise.menu_hr_payroll_root"
+              action="action_benin_overtime_entry" sequence="96"/>
+
+    <!-- Barème des avantages en nature, en pleine largeur -->
+    <record id="view_bj_avantage_forfait_list" model="ir.ui.view">
+        <field name="name">bj.avantage.forfait.list</field>
+        <field name="model">bj.avantage.forfait</field>
+        <field name="arch" type="xml">
+            <list editable="bottom" create="0" delete="0">
+                <field name="sequence" widget="handle"/>
+                <field name="name" string="Avantage" readonly="1"/>
+                <field name="is_percent" string="En pourcentage"/>
+                <field name="percent_rate" string="Taux (%)" readonly="not is_percent"/>
+                <field name="amount_cadre" string="Dirigeants et cadres" readonly="is_percent"/>
+                <field name="amount_employe" string="Employés" readonly="is_percent"/>
+                <field name="currency_id" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+
+</odoo>

@@ -1,0 +1,299 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- ============ Vue liste : déclarations ============ -->
+    <record id="view_edi_declaration_list" model="ir.ui.view">
+        <field name="name">edi.declaration.list</field>
+        <field name="model">edi.declaration</field>
+        <field name="arch" type="xml">
+            <list string="Déclarations EDI"
+                  decoration-success="state == 'generated'"
+                  decoration-muted="state == 'draft'">
+                <field name="name"/>
+                <field name="declaration_type"/>
+                <field name="period_month"/>
+                <field name="period_year"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+                <field name="line_count" string="Lignes"/>
+                <field name="total_base" sum="Total base"/>
+                <field name="currency_id" column_invisible="1"/>
+                <field name="state" widget="badge"
+                       decoration-success="state == 'generated'"
+                       decoration-info="state == 'collected'"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- ============ Vue formulaire : déclaration ============ -->
+    <record id="view_edi_declaration_form" model="ir.ui.view">
+        <field name="name">edi.declaration.form</field>
+        <field name="model">edi.declaration</field>
+        <field name="arch" type="xml">
+            <form string="Déclaration EDI">
+                <header>
+                    <button name="action_collect_lines" type="object"
+                            string="Collecter les données"
+                            class="btn-primary"
+                            invisible="state == 'generated'"/>
+                    <button name="action_manual_entry" type="object"
+                            string="Saisie manuelle"
+                            class="btn-secondary"
+                            help="Passe la déclaration en saisie : les lignes se renseignent à la main dans l'onglet ci-dessous."
+                            invisible="state != 'draft'"/>
+                    <button name="action_generate_file" type="object"
+                            string="Générer le fichier EDI"
+                            class="btn-primary"
+                            invisible="state == 'draft'"/>
+                    <button name="action_reset_draft" type="object"
+                            string="Réinitialiser"
+                            invisible="state == 'draft'"/>
+                    <field name="state" widget="statusbar"
+                           statusbar_visible="draft,collected,generated"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_lines" type="object"
+                                class="oe_stat_button" icon="fa-list-ul">
+                            <field name="line_count" widget="statinfo"
+                                   string="Lignes"/>
+                        </button>
+                    </div>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name" readonly="1"/></h1>
+                    </div>
+                    <group>
+                        <group string="Paramètres">
+                            <field name="declaration_type"
+                                   readonly="state != 'draft'"/>
+                            <field name="company_id"
+                                   groups="base.group_multi_company"
+                                   readonly="state != 'draft'"/>
+                            <field name="company_ifu"/>
+                            <field name="template_id"
+                                   readonly="state == 'generated'"
+                                   domain="[('declaration_type', '=', declaration_type)]"/>
+                        </group>
+                        <group string="Période">
+                            <field name="period_month"
+                                   readonly="state != 'draft'"/>
+                            <field name="period_year"
+                                   readonly="state != 'draft'"/>
+                            <field name="date_from"/>
+                            <field name="date_to"/>
+                        </group>
+                    </group>
+                    <group string="Fichier généré"
+                           invisible="state != 'generated'">
+                        <field name="file_name" readonly="1"/>
+                        <field name="file_data" filename="file_name"
+                               readonly="1"/>
+                        <field name="generation_date" readonly="1"/>
+                        <field name="generated_by" readonly="1"/>
+                    </group>
+                    <notebook>
+                        <page string="Lignes de la déclaration" name="lines">
+                            <field name="line_ids">
+                                <list editable="bottom">
+                                    <field name="declaration_type"
+                                           column_invisible="1"/>
+                                    <field name="sequence" widget="handle"/>
+                                    <!-- Colonnes communes -->
+                                    <field name="employer_number"
+                                           column_invisible="parent.declaration_type != 'dgicnss'"/>
+                                    <field name="ssn"
+                                           column_invisible="parent.declaration_type != 'dgicnss'"/>
+                                    <field name="ifu"
+                                           column_invisible="parent.declaration_type in ('tvate', 'prnr')"/>
+                                    <field name="partner_name"/>
+                                    <field name="first_name"
+                                           column_invisible="parent.declaration_type != 'dgicnss'"/>
+                                    <field name="country_name"
+                                           column_invisible="parent.declaration_type != 'prnr'"/>
+                                    <field name="address"
+                                           column_invisible="parent.declaration_type not in ('prnr', 'rirf')"/>
+                                    <field name="invoice_number"
+                                           column_invisible="parent.declaration_type == 'dgicnss'"/>
+                                    <field name="invoice_date"
+                                           column_invisible="parent.declaration_type in ('dgicnss', 'rirf')"/>
+                                    <!-- DGI-CNSS -->
+                                    <field name="contract_nature"
+                                           column_invisible="parent.declaration_type != 'dgicnss'"/>
+                                    <field name="risk_rate"
+                                           column_invisible="parent.declaration_type != 'dgicnss'"/>
+                                    <field name="hire_date"
+                                           column_invisible="parent.declaration_type != 'dgicnss'"/>
+                                    <field name="leave_date" optional="hide"
+                                           column_invisible="parent.declaration_type != 'dgicnss'"/>
+                                    <field name="days_assimilated"
+                                           column_invisible="parent.declaration_type != 'dgicnss'"/>
+                                    <!-- Montants -->
+                                    <field name="base_amount" sum="Total"/>
+                                    <field name="salary_recall" optional="hide"
+                                           column_invisible="parent.declaration_type != 'dgicnss'"/>
+                                    <field name="recall_period" optional="hide"
+                                           column_invisible="parent.declaration_type != 'dgicnss'"/>
+                                    <field name="retirement_indemnity" optional="hide"
+                                           column_invisible="parent.declaration_type != 'dgicnss'"/>
+                                    <field name="dismissal_indemnity" optional="hide"
+                                           column_invisible="parent.declaration_type != 'dgicnss'"/>
+                                    <field name="other_bonuses" optional="hide"
+                                           column_invisible="parent.declaration_type != 'dgicnss'"/>
+                                    <field name="benefits_in_kind"
+                                           column_invisible="parent.declaration_type != 'dgicnss'"/>
+                                    <field name="health_insurance" optional="hide"
+                                           column_invisible="parent.declaration_type != 'dgicnss'"/>
+                                    <!-- AIB / TVA -->
+                                    <field name="edi_nature"
+                                           column_invisible="parent.declaration_type not in ('aib', 'tva')"/>
+                                    <field name="taux_aib"
+                                           column_invisible="parent.declaration_type != 'aib'"/>
+                                    <field name="nature_bien" optional="hide"
+                                           column_invisible="parent.declaration_type != 'tva'"/>
+                                    <field name="prorata"
+                                           column_invisible="parent.declaration_type != 'tva'"/>
+                                    <!-- Retenues TVATE / PRNR / RIRF -->
+                                    <field name="taux_retenue"
+                                           column_invisible="parent.declaration_type not in ('tvate', 'prnr', 'rirf')"/>
+                                    <field name="period_start"
+                                           column_invisible="parent.declaration_type != 'rirf'"/>
+                                    <field name="period_end"
+                                           column_invisible="parent.declaration_type != 'rirf'"/>
+                                    <field name="tax_amount" sum="Total"
+                                           readonly="parent.declaration_type != 'dgicnss'"/>
+                                    <field name="currency_id"
+                                           column_invisible="1"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                    <group class="oe_subtotal_footer oe_right">
+                        <field name="total_base"/>
+                        <field name="total_tax"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- ============ Vues : lignes ============ -->
+    <record id="view_edi_declaration_line_list" model="ir.ui.view">
+        <field name="name">edi.declaration.line.list</field>
+        <field name="model">edi.declaration.line</field>
+        <field name="arch" type="xml">
+            <list string="Lignes EDI" create="false">
+                <field name="sequence"/>
+                <field name="declaration_id"/>
+                <field name="ifu"/>
+                <field name="partner_name"/>
+                <field name="invoice_number"/>
+                <field name="invoice_date"/>
+                <field name="base_amount" sum="Total"/>
+                <field name="edi_nature"/>
+                <field name="tax_amount" sum="Total"/>
+                <field name="currency_id" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_edi_declaration_line_form" model="ir.ui.view">
+        <field name="name">edi.declaration.line.form</field>
+        <field name="model">edi.declaration.line</field>
+        <field name="arch" type="xml">
+            <form string="Ligne EDI">
+                <sheet>
+                    <group>
+                        <group string="Tiers / Facture">
+                            <field name="declaration_id"/>
+                            <field name="declaration_type" invisible="1"/>
+                            <field name="move_id"
+                                   invisible="declaration_type == 'dgicnss'"/>
+                            <field name="partner_id"
+                                   invisible="declaration_type == 'dgicnss'"/>
+                            <field name="employer_number"
+                                   invisible="declaration_type != 'dgicnss'"/>
+                            <field name="ssn"
+                                   invisible="declaration_type != 'dgicnss'"/>
+                            <field name="ifu"
+                                   invisible="declaration_type in ('tvate', 'prnr')"/>
+                            <field name="partner_name"/>
+                            <field name="first_name"
+                                   invisible="declaration_type != 'dgicnss'"/>
+                            <field name="country_name"
+                                   invisible="declaration_type != 'prnr'"/>
+                            <field name="address"
+                                   invisible="declaration_type not in ('prnr', 'rirf')"/>
+                            <field name="invoice_number"
+                                   invisible="declaration_type == 'dgicnss'"/>
+                            <field name="invoice_date"
+                                   invisible="declaration_type in ('dgicnss', 'rirf')"/>
+                            <field name="contract_nature"
+                                   invisible="declaration_type != 'dgicnss'"/>
+                            <field name="risk_rate"
+                                   invisible="declaration_type != 'dgicnss'"/>
+                            <field name="hire_date"
+                                   invisible="declaration_type != 'dgicnss'"/>
+                            <field name="leave_date"
+                                   invisible="declaration_type != 'dgicnss'"/>
+                            <field name="days_assimilated"
+                                   invisible="declaration_type != 'dgicnss'"/>
+                        </group>
+                        <group string="Montants">
+                            <field name="base_amount"/>
+                            <field name="edi_nature"
+                                   invisible="declaration_type not in ('aib', 'tva')"/>
+                            <field name="taux_aib"
+                                   invisible="declaration_type != 'aib'"/>
+                            <field name="nature_bien"
+                                   invisible="declaration_type != 'tva'"/>
+                            <field name="prorata"
+                                   invisible="declaration_type != 'tva'"/>
+                            <field name="taux_retenue"
+                                   invisible="declaration_type not in ('tvate', 'prnr', 'rirf')"/>
+                            <field name="period_start"
+                                   invisible="declaration_type != 'rirf'"/>
+                            <field name="period_end"
+                                   invisible="declaration_type != 'rirf'"/>
+                            <field name="salary_recall"
+                                   invisible="declaration_type != 'dgicnss'"/>
+                            <field name="recall_period"
+                                   invisible="declaration_type != 'dgicnss'"/>
+                            <field name="retirement_indemnity"
+                                   invisible="declaration_type != 'dgicnss'"/>
+                            <field name="dismissal_indemnity"
+                                   invisible="declaration_type != 'dgicnss'"/>
+                            <field name="other_bonuses"
+                                   invisible="declaration_type != 'dgicnss'"/>
+                            <field name="benefits_in_kind"
+                                   invisible="declaration_type != 'dgicnss'"/>
+                            <field name="health_insurance"
+                                   invisible="declaration_type != 'dgicnss'"/>
+                            <field name="tax_amount"
+                                   readonly="declaration_type != 'dgicnss'"/>
+                            <field name="currency_id" invisible="1"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- ============ Action ============ -->
+    <record id="action_edi_declaration" model="ir.actions.act_window">
+        <field name="name">Déclarations EDI</field>
+        <field name="res_model">edi.declaration</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Créez votre première déclaration EDI
+            </p>
+            <p>
+                Utilisez l'assistant « Générer un fichier EDI » pour préparer
+                automatiquement une annexe AIB, TVA, TVATE, PRNR ou RIRF à
+                partir de vos factures, ou la déclaration commune DGI-CNSS
+                à partir de la paie.
+            </p>
+        </field>
+    </record>
+
+</odoo>

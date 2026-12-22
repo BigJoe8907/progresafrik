@@ -1,0 +1,332 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- ===================== Plan ===================== -->
+    <record id="tresorerie_plan_view_form" model="ir.ui.view">
+        <field name="name">tresorerie.plan.form</field>
+        <field name="model">tresorerie.plan</field>
+        <field name="arch" type="xml">
+            <form string="Plan de tresorerie" create="0" edit="0" delete="0">
+                <header>
+                    <button name="action_actualiser" type="object" string="Actualiser" class="btn-primary"
+                            invisible="state != 'courant'" groups="plan_tresorerie.group_tresorerie_raf"/>
+                    <button name="action_figer" type="object" string="Figer cette version"
+                            invisible="state != 'courant'" groups="plan_tresorerie.group_tresorerie_direction"
+                            confirm="Une copie non modifiable et non supprimable du plan va etre conservee. Continuer ?"/>
+                    <button name="action_rediger_synthese" type="object" string="Rediger la synthese"
+                            invisible="state != 'courant'" groups="plan_tresorerie.group_tresorerie_raf"/>
+                    <button name="action_envoyer_synthese" type="object" string="Envoyer la synthese"
+                            invisible="state != 'courant'" groups="plan_tresorerie.group_tresorerie_raf"
+                            confirm="La synthese va etre envoyee a la direction et aux destinataires des alertes. Continuer ?"/>
+                    <button name="action_analyser_ecarts" type="object" string="Analyser les ecarts"
+                            invisible="state != 'fige'" groups="plan_tresorerie.group_tresorerie_raf"/>
+                    <button name="action_analyser_mois" type="object" string="Comparer le mois"
+                            invisible="not est_premier_lundi" groups="plan_tresorerie.group_tresorerie_raf"/>
+                    <field name="est_premier_lundi" invisible="1"/>
+                    <button name="action_exporter_xlsx" type="object" string="Excel" icon="fa-file-excel-o"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_voir_flux" type="object" class="oe_stat_button" icon="fa-table">
+                            <field name="nb_flux" widget="statinfo" string="Flux"/>
+                        </button>
+                        <button name="action_voir_graphique" type="object" class="oe_stat_button" icon="fa-line-chart"
+                                string="Courbe du solde"/>
+                        <button name="action_voir_anomalies" type="object" class="oe_stat_button" icon="fa-exclamation-triangle">
+                            <field name="nb_anomalies" widget="statinfo" string="Alertes"/>
+                        </button>
+                    </div>
+                    <div class="oe_title">
+                        <h1><field name="name"/></h1>
+                    </div>
+                    <div class="alert alert-danger" role="alert" invisible="not tension_date">
+                        <strong>Premiere date de tension : <field name="tension_date" class="oe_inline"/></strong>
+                        - <field name="tension_motif" class="oe_inline"/>
+                    </div>
+                    <div class="alert alert-warning" role="alert" invisible="nb_bloquantes == 0">
+                        <field name="nb_bloquantes" class="oe_inline"/> alerte(s) bloquante(s) : voir l'onglet « Donnees manquantes et alertes ».
+                    </div>
+                    <group>
+                        <group string="Tresorerie">
+                            <field name="tresorerie_actuelle"/>
+                            <field name="plafond_total"/>
+                            <field name="capacite_actuelle"/>
+                            <field name="solde_debut"/>
+                            <field name="solde_fin"/>
+                        </group>
+                        <group string="Calcul">
+                            <field name="date_debut"/>
+                            <field name="date_fin"/>
+                            <field name="date_calcul"/>
+                            <field name="calcule_par_id"/>
+                            <field name="seuil_alerte"/>
+                            <field name="seuil_confirme"/>
+                            <field name="type_gel" invisible="state != 'fige'"/>
+                            <field name="origine_id" invisible="state != 'fige'"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                            <field name="currency_id" invisible="1"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Semaines" name="semaines">
+                            <field name="semaine_ids">
+                                <list decoration-danger="alerte" decoration-bf="alerte">
+                                    <field name="libelle"/>
+                                    <field name="solde_initial"/>
+                                    <field name="encaissements" sum="Total"/>
+                                    <field name="decaissements" sum="Total"/>
+                                    <field name="decaissements_p1" optional="show"/>
+                                    <field name="decaissements_p2" optional="show"/>
+                                    <field name="decaissements_p3" optional="show"/>
+                                    <field name="solde_final"/>
+                                    <field name="seuil" optional="hide"/>
+                                    <field name="marge"/>
+                                    <field name="capacite" optional="show"/>
+                                    <field name="alerte_motif" optional="show"/>
+                                    <field name="alerte" column_invisible="1"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Semaines 1 et 2 au jour le jour" name="jours">
+                            <field name="jour_ids">
+                                <list decoration-danger="alerte" decoration-muted="statut_jour == 'cloture'">
+                                    <field name="libelle"/>
+                                    <field name="statut_jour" widget="badge"
+                                           decoration-success="statut_jour == 'cloture'"
+                                           decoration-warning="statut_jour == 'en_cours'"
+                                           decoration-info="statut_jour == 'a_prevoir'"/>
+                                    <field name="solde_initial"/>
+                                    <field name="encaissements" sum="Total"/>
+                                    <field name="decaissements" sum="Total"/>
+                                    <field name="decaissements_p1" optional="show"/>
+                                    <field name="decaissements_p2" optional="hide"/>
+                                    <field name="decaissements_p3" optional="hide"/>
+                                    <field name="solde_final"/>
+                                    <field name="capacite" optional="show"/>
+                                    <field name="alerte_motif" optional="show"/>
+                                    <field name="alerte" column_invisible="1"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Soldes par compte" name="comptes">
+                            <field name="compte_ids">
+                                <list decoration-muted="not inclure_total"
+                                      decoration-warning="fiabilite in ('releve_ancien', 'non_rapproche')"
+                                      decoration-danger="fiabilite == 'aucun_releve'">
+                                    <field name="name"/>
+                                    <field name="type" optional="show"/>
+                                    <field name="solde_rapproche" sum="Total"/>
+                                    <field name="emis_en_attente" sum="Total"/>
+                                    <field name="disponible" sum="Total"/>
+                                    <field name="en_transit" sum="Total"/>
+                                    <field name="transit_ancien" optional="hide" sum="Total"/>
+                                    <field name="plafond" optional="show" sum="Total"/>
+                                    <field name="utilise" optional="hide"/>
+                                    <field name="reliquat" optional="show"/>
+                                    <field name="validite_credit" optional="hide"/>
+                                    <field name="capacite" sum="Total"/>
+                                    <field name="dernier_releve_date" optional="show"/>
+                                    <field name="dernier_releve_solde" optional="hide"/>
+                                    <field name="nb_non_rapprochees" optional="show"/>
+                                    <field name="nb_cheques_anciens" optional="hide"/>
+                                    <field name="fiabilite" widget="badge"
+                                           decoration-success="fiabilite == 'ok'"
+                                           decoration-warning="fiabilite in ('releve_ancien', 'non_rapproche')"
+                                           decoration-danger="fiabilite == 'aucun_releve'"/>
+                                    <field name="fiabilite_motif" optional="hide"/>
+                                    <field name="inclure_total" optional="hide"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Donnees manquantes et alertes" name="anomalies">
+                            <field name="anomalie_ids">
+                                <list decoration-danger="gravite == 'bloquant'" decoration-warning="gravite == 'attention'"
+                                      decoration-muted="gravite == 'info'">
+                                    <field name="gravite" widget="badge"
+                                           decoration-danger="gravite == 'bloquant'"
+                                           decoration-warning="gravite == 'attention'"
+                                           decoration-info="gravite == 'info'"/>
+                                    <field name="categorie"/>
+                                    <field name="message"/>
+                                    <field name="montant" optional="show"/>
+                                    <field name="date" optional="hide"/>
+                                    <field name="source_ref" optional="show"/>
+                                    <button name="action_ouvrir_source" type="object" icon="fa-external-link"
+                                            title="Ouvrir" invisible="not source_ref"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Mois" name="mois">
+                            <field name="mois_ids">
+                                <list decoration-danger="alerte">
+                                    <field name="libelle"/>
+                                    <field name="solde_initial"/>
+                                    <field name="encaissements" sum="Total"/>
+                                    <field name="decaissements" sum="Total"/>
+                                    <field name="decaissements_p1" optional="hide"/>
+                                    <field name="decaissements_p2" optional="hide"/>
+                                    <field name="decaissements_p3" optional="hide"/>
+                                    <field name="solde_final"/>
+                                    <field name="seuil" optional="show"/>
+                                    <field name="marge"/>
+                                    <field name="alerte" column_invisible="1"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Note et synthese" name="synthese">
+                            <group>
+                                <group string="Note de la semaine (RAF)">
+                                    <field name="note_semaine" nolabel="1" colspan="2"
+                                           placeholder="Saisie depuis le tableau de bord."/>
+                                    <field name="note_par_id" invisible="not note_par_id"/>
+                                </group>
+                                <group string="Synthese">
+                                    <field name="synthese_le" invisible="not synthese_le"/>
+                                    <field name="synthese_source" invisible="not synthese_source"/>
+                                </group>
+                            </group>
+                            <field name="synthese" nolabel="1"/>
+                        </page>
+                        <page string="Hypotheses" name="hypotheses">
+                            <field name="hypotheses"/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="tresorerie_plan_view_list" model="ir.ui.view">
+        <field name="name">tresorerie.plan.list</field>
+        <field name="model">tresorerie.plan</field>
+        <field name="arch" type="xml">
+            <list string="Versions du plan" create="0" delete="0" decoration-info="state == 'courant'">
+                <field name="name"/>
+                <field name="date_debut"/>
+                <field name="date_calcul"/>
+                <field name="type_gel"/>
+                <field name="tresorerie_actuelle"/>
+                <field name="solde_fin"/>
+                <field name="tension_date"/>
+                <field name="state" widget="badge" decoration-info="state == 'courant'"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+                <field name="currency_id" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="tresorerie_plan_view_search" model="ir.ui.view">
+        <field name="name">tresorerie.plan.search</field>
+        <field name="model">tresorerie.plan</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="date_debut"/>
+                <filter name="fige" string="Versions figees" domain="[('state', '=', 'fige')]"/>
+                <filter name="lundi" string="Versions du lundi" domain="[('type_gel', '=', 'lundi')]"/>
+                <separator/>
+                <filter name="date_debut_filter" date="date_debut"/>
+                <group>
+                    <filter name="groupby_type_gel" string="Gel" context="{'group_by': 'type_gel'}"/>
+                    <filter name="groupby_mois" string="Mois" context="{'group_by': 'date_debut:month'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_tresorerie_plan_courant" model="ir.actions.server">
+        <field name="name">Plan de tresorerie</field>
+        <field name="model_id" ref="model_tresorerie_plan"/>
+        <field name="state">code</field>
+        <field name="code">action = model.action_ouvrir_courant()</field>
+        <field name="group_ids" eval="[Command.link(ref('group_tresorerie_lecture'))]"/>
+    </record>
+
+    <record id="action_tresorerie_plan_historique" model="ir.actions.act_window">
+        <field name="name">Historique des versions</field>
+        <field name="res_model">tresorerie.plan</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{'search_default_fige': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Aucune version figee</p>
+            <p>Le plan est fige automatiquement chaque lundi a 8 h. La direction peut aussi figer une version a la demande.</p>
+        </field>
+    </record>
+
+    <!-- ===================== Periodes (courbe du solde) ===================== -->
+    <record id="tresorerie_plan_periode_view_graph" model="ir.ui.view">
+        <field name="name">tresorerie.plan.periode.graph</field>
+        <field name="model">tresorerie.plan.periode</field>
+        <field name="arch" type="xml">
+            <graph string="Solde de fin de semaine" type="line" disable_linking="1">
+                <field name="date_debut" interval="day"/>
+                <field name="solde_final" type="measure"/>
+                <field name="seuil" type="measure"/>
+            </graph>
+        </field>
+    </record>
+
+    <record id="tresorerie_plan_periode_view_list" model="ir.ui.view">
+        <field name="name">tresorerie.plan.periode.list</field>
+        <field name="model">tresorerie.plan.periode</field>
+        <field name="arch" type="xml">
+            <list create="0" edit="0" delete="0" decoration-danger="alerte">
+                <field name="libelle"/>
+                <field name="solde_initial"/>
+                <field name="encaissements" sum="Total"/>
+                <field name="decaissements" sum="Total"/>
+                <field name="solde_final"/>
+                <field name="seuil"/>
+                <field name="marge"/>
+                <field name="alerte" column_invisible="1"/>
+                <field name="currency_id" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- ===================== Alertes ===================== -->
+    <record id="tresorerie_anomalie_view_list" model="ir.ui.view">
+        <field name="name">tresorerie.anomalie.list</field>
+        <field name="model">tresorerie.anomalie</field>
+        <field name="arch" type="xml">
+            <list create="0" edit="0" delete="0" decoration-danger="gravite == 'bloquant'"
+                  decoration-warning="gravite == 'attention'" decoration-muted="gravite == 'info'">
+                <field name="gravite" widget="badge" decoration-danger="gravite == 'bloquant'"
+                       decoration-warning="gravite == 'attention'" decoration-info="gravite == 'info'"/>
+                <field name="categorie"/>
+                <field name="message"/>
+                <field name="montant" sum="Total"/>
+                <field name="date" optional="show"/>
+                <field name="compte_id" optional="hide"/>
+                <field name="source_ref" optional="show"/>
+                <button name="action_ouvrir_source" type="object" icon="fa-external-link" title="Ouvrir"
+                        invisible="not source_ref"/>
+                <field name="currency_id" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="tresorerie_anomalie_view_search" model="ir.ui.view">
+        <field name="name">tresorerie.anomalie.search</field>
+        <field name="model">tresorerie.anomalie</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="message"/>
+                <filter name="bloquant" string="Bloquantes" domain="[('gravite', '=', 'bloquant')]"/>
+                <filter name="attention" string="Attention" domain="[('gravite', '=', 'attention')]"/>
+                <group>
+                    <filter name="groupby_categorie" string="Categorie" context="{'group_by': 'categorie'}"/>
+                    <filter name="groupby_gravite" string="Gravite" context="{'group_by': 'gravite'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+</odoo>

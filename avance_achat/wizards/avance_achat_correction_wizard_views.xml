@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_avance_correction_wizard_form" model="ir.ui.view">
+        <field name="name">avance.achat.correction.wizard.form</field>
+        <field name="model">avance.achat.correction.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Corriger la demande">
+                <p class="text-muted">
+                    Correction exceptionnelle d'une demande deja engagee.
+                    Sur chaque article, la <b>quantite confirmee</b>, le
+                    <b>prix unitaire</b> et le <b>fournisseur</b> sont
+                    modifiables ; la quantite peut etre ramenee a
+                    <b>zero</b> pour retirer un article tant que rien n'en
+                    a ete recu ni facture. De nouveaux articles peuvent
+                    etre ajoutes avec leur quantite, leur prix et leur
+                    fournisseur.
+                </p>
+                <p class="text-muted">
+                    La reception en attente suit la correction : quantite
+                    ajustee, article retire ou ajoute. Une reception deja
+                    validee n'est jamais retouchee, une quantite ne peut
+                    pas descendre sous ce qui a deja ete recu ou facture,
+                    et les factures deja emises conservent leur prix
+                    d'origine. Supprimer une ligne de cet assistant ne
+                    modifie pas la demande.
+                </p>
+                <group>
+                    <field name="avance_id" invisible="1"/>
+                    <field name="reason" nolabel="1"
+                           placeholder="Pourquoi cette correction ? (fournisseur manquant a la generation, erreur de quantite, article oublie, livraison renegociee...)"/>
+                </group>
+                <field name="line_ids" nolabel="1">
+                    <list editable="bottom">
+                        <field name="avance_line_id" column_invisible="1"/>
+                        <field name="quantity_changed" column_invisible="1"/>
+                        <field name="product_id"
+                               readonly="avance_line_id"
+                               options="{'no_create': True}"/>
+                        <field name="name" readonly="avance_line_id"/>
+                        <field name="product_uom_id"
+                               readonly="avance_line_id"
+                               groups="uom.group_uom"/>
+                        <field name="qty_received" readonly="1"/>
+                        <field name="qty_invoiced" readonly="1"/>
+                        <field name="quantity"/>
+                        <field name="price_unit"/>
+                        <field name="partner_id"
+                               options="{'no_create': True}"/>
+                    </list>
+                </field>
+                <footer>
+                    <button name="action_apply" type="object"
+                            string="Appliquer la correction"
+                            class="btn-primary"/>
+                    <button string="Annuler" class="btn-secondary"
+                            special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+</odoo>

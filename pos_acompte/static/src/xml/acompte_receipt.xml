@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates id="template" xml:space="preserve">
+
+    <t t-name="pos_acompte.AcompteReceipt">
+        <div class="pos-receipt">
+            <ReceiptHeader order="props.order"/>
+
+            <div class="text-center pt-2 pb-2"
+                 style="font-size: 135%; font-weight: bold; border-top: 1px solid #000; border-bottom: 1px solid #000;">
+                REÇU D'ACOMPTE
+            </div>
+
+            <div class="pt-2">
+                <div><strong>N° : </strong><span t-out="props.name"/></div>
+                <div>Date : <span t-out="props.date"/></div>
+                <div>Caisse : <span t-out="props.order.config_id?.name"/></div>
+                <div>Caissier : <span t-out="props.order.user_id?.name"/></div>
+            </div>
+
+            <div class="pt-2" style="font-size: 115%;">
+                <div><strong>Client : </strong><span t-out="props.partnerName"/></div>
+                <div t-if="props.partnerPhone">
+                    <strong>Téléphone : </strong><span t-out="props.partnerPhone"/>
+                </div>
+            </div>
+
+            <div class="text-center pt-3 pb-1" style="font-size: 165%; font-weight: bold;">
+                <span t-out="props.formattedAmount"/>
+            </div>
+            <div class="text-center" style="font-size: 95%;">
+                acompte reçu en <span t-out="props.methodName"/>
+            </div>
+
+            <div class="pt-3" t-if="props.datePickup">
+                <strong>Retrait prévu : </strong><span t-out="props.datePickup"/>
+            </div>
+
+            <div class="pt-2" t-if="props.note">
+                <div style="font-weight: bold; border-bottom: 1px solid #000;">
+                    Commande
+                </div>
+                <div style="white-space: pre-wrap;" t-out="props.note"/>
+            </div>
+
+            <div class="d-flex gap-2 pt-4">
+                <div class="w-50">
+                    <div>Le caissier :</div>
+                    <div t-out="props.order.user_id?.name"/>
+                    <div style="height: 40px; border-bottom: 1px dotted #000;"/>
+                </div>
+                <div class="w-50">
+                    <div>Le client (signature) :</div>
+                    <div style="height: 52px; border-bottom: 1px dotted #000;"/>
+                </div>
+            </div>
+
+            <div class="text-center pt-3"
+                 style="font-size: 72%; border-top: 1px dashed #000; margin-top: 8px;">
+                Document interne — ne vaut pas facture. La facture normalisée
+                est délivrée au retrait de la commande, pour son montant total.
+                À CONSERVER ET À PRÉSENTER AU RETRAIT.
+            </div>
+        </div>
+    </t>
+
+</templates>

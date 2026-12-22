@@ -1,0 +1,156 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_cheque_carnet_form" model="ir.ui.view">
+        <field name="name">cheque.carnet.form</field>
+        <field name="model">cheque.carnet</field>
+        <field name="arch" type="xml">
+            <form string="Carnet de cheques">
+                <header>
+                    <button name="action_generer_cheques" type="object"
+                            string="Generer les cheques" class="oe_highlight"
+                            invisible="state != 'brouillon'"
+                            help="Cree les cheques manquants de la plage et fige le carnet. Rejouable sans doublon."/>
+                    <button name="action_remettre_brouillon" type="object"
+                            string="Remettre en brouillon"
+                            invisible="state != 'genere'"
+                            help="Rouvre la plage pour allonger le carnet. Les cheques deja generes ne sont pas touches."/>
+                    <field name="state" widget="statusbar"
+                           statusbar_visible="brouillon,genere"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_voir_cheques" type="object"
+                                class="oe_stat_button" icon="fa-money">
+                            <field name="nb_disponibles" widget="statinfo"
+                                   string="Disponibles"/>
+                        </button>
+                    </div>
+                    <widget name="web_ribbon" title="Archive" bg_color="text-bg-danger"
+                            invisible="active"/>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name" placeholder="Reference du carnet"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="journal_id" readonly="state == 'genere'"/>
+                            <field name="bank_id"/>
+                            <field name="serie" placeholder="ex. ECB"/>
+                            <field name="type_cheque" widget="radio"
+                                   options="{'horizontal': true}"/>
+                            <field name="date_reception"/>
+                            <field name="company_id" invisible="1"/>
+                            <field name="active" invisible="1"/>
+                        </group>
+                        <group>
+                            <field name="numero_debut" readonly="state == 'genere'"/>
+                            <field name="nombre" readonly="state == 'genere'"/>
+                            <field name="numero_fin"/>
+                            <field name="nb_cheques"/>
+                        </group>
+                    </group>
+                    <group string="Portage (cheques tires pour le compte d'un tiers)">
+                        <group>
+                            <field name="pour_compte_de_id"
+                                   placeholder="Vide : cheques propres de la societe"/>
+                        </group>
+                        <group>
+                            <field name="compte_mandat_id"
+                                   required="pour_compte_de_id"
+                                   invisible="not pour_compte_de_id"
+                                   options="{'no_create': True}"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Cheques" name="cheques">
+                            <field name="cheque_ids" readonly="1">
+                                <list decoration-success="state == 'encaisse'"
+                                      decoration-muted="state in ('annule', 'disponible')"
+                                      decoration-danger="state == 'rejete'">
+                                    <field name="serie" optional="show"/>
+                                    <field name="numero"/>
+                                    <field name="partner_id"/>
+                                    <field name="date_emission"/>
+                                    <field name="montant" sum="Total"/>
+                                    <field name="motif" optional="hide"/>
+                                    <field name="payment_id" optional="show"/>
+                                    <field name="state" widget="badge"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_cheque_carnet_list" model="ir.ui.view">
+        <field name="name">cheque.carnet.list</field>
+        <field name="model">cheque.carnet</field>
+        <field name="arch" type="xml">
+            <list string="Carnets de cheques">
+                <field name="serie" optional="show"/>
+                <field name="name"/>
+                <field name="journal_id"/>
+                <field name="bank_id" optional="show"/>
+                <field name="type_cheque" optional="show"/>
+                <field name="pour_compte_de_id" optional="show"/>
+                <field name="numero_debut"/>
+                <field name="numero_fin"/>
+                <field name="nb_cheques"/>
+                <field name="nb_disponibles"
+                       decoration-danger="nb_disponibles == 0"/>
+                <field name="date_reception" optional="hide"/>
+                <field name="state" widget="badge" optional="show"
+                       decoration-info="state == 'brouillon'"
+                       decoration-success="state == 'genere'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_cheque_carnet_search" model="ir.ui.view">
+        <field name="name">cheque.carnet.search</field>
+        <field name="model">cheque.carnet</field>
+        <field name="arch" type="xml">
+            <search string="Carnets de cheques">
+                <field name="name"/>
+                <field name="journal_id"/>
+                <field name="bank_id"/>
+                <filter name="brouillons" string="Brouillons"
+                        domain="[('state', '=', 'brouillon')]"/>
+                <filter name="epuises" string="Epuises"
+                        domain="[('nb_disponibles', '=', 0)]"/>
+                <filter name="archives" string="Archives"
+                        domain="[('active', '=', False)]"/>
+                <separator/>
+                <filter name="portage" string="Portage"
+                        domain="[('pour_compte_de_id', '!=', False)]"/>
+                <filter name="propres" string="Carnets propres"
+                        domain="[('pour_compte_de_id', '=', False)]"/>
+                <separator/>
+                <filter name="par_journal" string="Journal" domain="[]"
+                        context="{'group_by': 'journal_id'}"/>
+                <filter name="par_banque" string="Banque" domain="[]"
+                        context="{'group_by': 'bank_id'}"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_cheque_carnet" model="ir.actions.act_window">
+        <field name="name">Carnets de cheques</field>
+        <field name="res_model">cheque.carnet</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Enregistrer un carnet</p>
+            <p>
+                Saisissez le premier numero et le nombre de cheques du carnet
+                recu de la banque, puis generez les cheques : ils deviennent
+                selectionnables au moment du paiement.
+            </p>
+        </field>
+    </record>
+
+</odoo>

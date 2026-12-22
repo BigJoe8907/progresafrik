@@ -1,0 +1,17 @@
+{
+	"folders": [
+		{
+			"path": ".."
+		},
+		{
+			"path": "../../../Odoo_17_18_19/odoo-19.0/addons/pos_sale"
+		},
+		{
+			"path": "../../../Odoo_17_18_19/odoo-19.0/addons/product"
+		},
+		{
+			"path": "../../../Odoo_17_18_19/odoo-19.0/addons/pos_loyalty"
+		}
+	],
+	"settings": {}
+}

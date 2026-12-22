@@ -1,0 +1,66 @@
+/* ==========================
+   1. ANTI-FOUC : Masque le contenu jusqu'au chargement
+   ========================== */
+body.loading,
+.loading * {
+    visibility: hidden !important;
+}
+
+body:not(.loading),
+:not(.loading) * {
+    visibility: visible !important;
+}
+
+/* ==========================
+   2. FORCER LTR POUR LE REÇU POS (dans l'interface)
+   ========================== */
+.pos-receipt-container {
+    direction: ltr;
+}
+
+.receipt-screen .default-view .pos-receipt-container {
+    flex-basis: 400px;
+}
+
+/* ==========================
+   3. IMPRESSION A4 : Rapport PDF personnalisé
+   ========================== */
+@media print {
+    /* Masque tout sauf le rapport A4 */
+    body * {
+        visibility: hidden !important;
+    }
+
+    /* Cible uniquement le rapport A4 */
+    #report_container,
+    #report_container * {
+        visibility: visible !important;
+    }
+
+    #report_container {
+        position: absolute !important;
+        top: 0 !important;
+        left: 0 !important;
+        width: 210mm !important; /* A4 largeur */
+        min-height: 297mm !important; /* A4 hauteur */
+        margin: 0 !important;
+        padding: 20mm !important; /* Marge intérieure */
+        box-sizing: border-box !important;
+        background: white !important;
+        color: black !important;
+        font-size: 12pt !important;
+        line-height: 1.5 !important;
+    }
+
+    /* En-tête et pied de page (optionnel) */
+    @page {
+        size: A4;
+        margin: 0;
+    }
+
+    /* Supprime les ombres, bordures, etc. */
+    .page {
+        box-shadow: none !important;
+        border: none !important;
+    }
+}

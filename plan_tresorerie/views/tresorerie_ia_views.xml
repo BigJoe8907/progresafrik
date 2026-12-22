@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- ===================== Classement des mouvements ===================== -->
+    <record id="tresorerie_classement_wizard_view_form" model="ir.ui.view">
+        <field name="name">tresorerie.classement.wizard.form</field>
+        <field name="model">tresorerie.classement.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Classer les mouvements non classes">
+                <field name="plan_id" invisible="1"/>
+                <field name="currency_id" invisible="1"/>
+                <field name="ia_disponible" invisible="1"/>
+                <field name="peut_appliquer" invisible="1"/>
+                <p class="text-muted">
+                    Ces comptes de contrepartie n'ont pas de rubrique : leurs mouvements sont classes en
+                    « Autres ». Une rubrique choisie ici est ajoutee aux prefixes de la rubrique et vaut pour
+                    les calculs suivants.
+                </p>
+                <div class="alert alert-info" role="status" invisible="ia_disponible">
+                    Propositions automatiques indisponibles : <field name="ia_motif" class="oe_inline"/>.
+                </div>
+                <field name="ligne_ids">
+                    <list editable="bottom" create="0" delete="0" decoration-info="proposee_par_ia">
+                        <field name="account_id"/>
+                        <field name="sens"/>
+                        <field name="nombre"/>
+                        <field name="montant" sum="Total"/>
+                        <field name="exemples" optional="show"/>
+                        <field name="rubrique_id" options="{'no_create': True}"/>
+                        <field name="raison" optional="show"/>
+                        <field name="proposee_par_ia" column_invisible="1"/>
+                        <field name="currency_id" column_invisible="1"/>
+                    </list>
+                </field>
+                <footer>
+                    <button name="action_appliquer" type="object" string="Appliquer" class="btn-primary"
+                            invisible="not peut_appliquer"/>
+                    <button name="action_proposer_ia" type="object" string="Proposer avec l'IA"
+                            invisible="not ia_disponible"/>
+                    <button special="cancel" string="Fermer"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_tresorerie_classement" model="ir.actions.server">
+        <field name="name">Classer les mouvements non classes</field>
+        <field name="model_id" ref="model_tresorerie_classement_wizard"/>
+        <field name="state">code</field>
+        <field name="code">action = model.action_ouvrir()</field>
+        <field name="group_ids" eval="[Command.link(ref('group_tresorerie_raf'))]"/>
+    </record>
+
+    <!-- ===================== Cle API ===================== -->
+    <record id="res_config_settings_view_form_tresorerie" model="ir.ui.view">
+        <field name="name">res.config.settings.form.tresorerie</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="base.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//form" position="inside">
+                <app data-string="Tresorerie" string="Tresorerie" name="plan_tresorerie">
+                    <block title="Assistant IA du plan de tresorerie" name="tresorerie_ia">
+                        <setting string="Cle API Anthropic"
+                                 help="Utilisee seulement pour les societes dont l'assistant IA est active (Tresorerie > Configuration > Parametres). Sans cle propre, celle de l'import de releves par IA est reprise.">
+                            <field name="plan_tresorerie_cle_api" password="True"/>
+                        </setting>
+                    </block>
+                </app>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

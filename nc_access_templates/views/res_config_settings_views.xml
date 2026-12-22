@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Extend the NC Access settings page with a Password Policy block.
+         Anchor on the existing "nc_odoo_access_managment" <app> node. -->
+    <record id="nc_access_templates_res_config_settings_view_form" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.nc.templates</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="nc_odoo_access_managment.nc_res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//app[@name='nc_odoo_access_managment']" position="inside">
+                <block title="Password Policy (Extended)" name="nc_password_policy_ext">
+                    <setting id="nc_pwd_min_length_setting"
+                             string="Minimum Length"
+                             help="Minimum number of characters in a password.">
+                        <field name="nc_pwd_min_length"/>
+                    </setting>
+                    <setting id="nc_pwd_require_upper_setting"
+                             string="Require Uppercase"
+                             help="At least one uppercase letter.">
+                        <field name="nc_pwd_require_upper"/>
+                    </setting>
+                    <setting id="nc_pwd_require_lower_setting"
+                             string="Require Lowercase"
+                             help="At least one lowercase letter.">
+                        <field name="nc_pwd_require_lower"/>
+                    </setting>
+                    <setting id="nc_pwd_require_digit_setting"
+                             string="Require Digit"
+                             help="At least one numeric digit.">
+                        <field name="nc_pwd_require_digit"/>
+                    </setting>
+                    <setting id="nc_pwd_require_special_setting"
+                             string="Require Special Character"
+                             help="At least one non-alphanumeric character.">
+                        <field name="nc_pwd_require_special"/>
+                    </setting>
+                    <setting id="nc_pwd_history_count_setting"
+                             string="Password History"
+                             help="Number of past passwords kept and forbidden on change (0 = disabled).">
+                        <field name="nc_pwd_history_count"/>
+                    </setting>
+                    <setting id="nc_pwd_min_age_days_setting"
+                             string="Minimum Password Age (days)"
+                             help="Prevent self-service password changes within N days (0 = disabled).">
+                        <field name="nc_pwd_min_age_days"/>
+                    </setting>
+                </block>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

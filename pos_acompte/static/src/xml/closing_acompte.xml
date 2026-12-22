@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates id="template" xml:space="preserve">
+
+    <t t-name="pos_acompte.ClosePosPopupAcompte"
+       t-inherit="point_of_sale.ClosePosPopup" t-inherit-mode="extension">
+
+        <!-- Juste avant les notes de clôture, sous le récapitulatif des
+             modes de paiement. -->
+        <xpath expr="//div[contains(@class, 'notes-container')]" position="before">
+            <div t-if="acompteState.recap" class="w-100 mb-3">
+                <div class="fw-bolder border-bottom pb-1 mb-2">
+                    Acomptes encaissés
+                </div>
+
+                <div t-foreach="acompteState.recap.lines" t-as="line"
+                     t-key="line.method"
+                     class="d-flex justify-content-between">
+                    <span>
+                        <t t-out="line.method"/>
+                        <span t-if="!line.is_cash" class="text-muted">
+                            (hors caisse)
+                        </span>
+                    </span>
+                    <span t-out="formatAcompte(line.amount)"/>
+                </div>
+
+                <div class="d-flex justify-content-between fw-bolder border-top mt-1 pt-1">
+                    <span>Total des acomptes</span>
+                    <span t-out="formatAcompte(acompteState.recap.total)"/>
+                </div>
+
+                <div t-if="acompteState.recap.total_other"
+                     class="text-muted small mt-1">
+                    Seuls les acomptes en espèces
+                    (<t t-out="formatAcompte(acompteState.recap.total_cash)"/>)
+                    sont compris dans le montant attendu au décompte. Les
+                    <t t-out="formatAcompte(acompteState.recap.total_other)"/>
+                    encaissés par un autre mode ne sont jamais entrés en caisse.
+                </div>
+            </div>
+        </xpath>
+
+    </t>
+
+</templates>

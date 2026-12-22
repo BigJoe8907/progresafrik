@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates id="template" xml:space="preserve">
+    <t t-name="custom_pos_receipt.OrderReceipt"
+       t-inherit="point_of_sale.ReceiptHeader" t-inherit-mode="extension">
+        <xpath expr="//div[hasclass('pos-receipt-contact')]" position="after">
+            <t t-if="props.data.is_normalized">
+                <div class="normalization-info" style="text-align: center; margin-top: 10px;">
+                    <h3>Informations de Normalisation</h3>
+                    <t t-if="props.data.secu_qrcode">
+                        <div>QR Code: <t t-esc="props.data.secu_qrcode"/></div>
+                    </t>
+                    <t t-if="props.data.qr_code_image">
+                        <img t-att-src="'data:image/png;base64,' + props.data.qr_code_image" style="max-width: 100px; margin: 10px auto; display: block;"/>
+                    </t>
+                    <t t-if="props.data.secu_codemecefdgi">
+                        <div>Code MECeFDGI: <t t-esc="props.data.secu_codemecefdgi"/></div>
+                    </t>
+                    <t t-if="props.data.secu_counters">
+                        <div>Compteurs: <t t-esc="props.data.secu_counters"/></div>
+                    </t>
+                    <t t-if="props.data.secu_nim">
+                        <div>NIM: <t t-esc="props.data.secu_nim"/></div>
+                    </t>
+                    <t t-if="props.data.secu_datetime">
+                        <div>Date de normalisation: <t t-esc="props.data.secu_datetime"/></div>
+                    </t>
+                    <t t-if="props.data.is_cancelled">
+                        <div style="color: red; font-weight: bold;">Commande annulée</div>
+                        <t t-if="props.data.cancellation_date">
+                            <div>Date d'annulation: <t t-esc="props.data.cancellation_date"/></div>
+                        </t>
+                    </t>
+                </div>
+            </t>
+        </xpath>
+    </t>
+</templates>

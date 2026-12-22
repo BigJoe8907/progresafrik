@@ -1,0 +1,14 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_production_delivery_user,production.delivery.user,model_production_delivery,stock.group_stock_user,1,1,1,0
+access_production_delivery_manager,production.delivery.manager,model_production_delivery,stock.group_stock_manager,1,1,1,1
+access_production_delivery_line_user,production.delivery.line.user,model_production_delivery_line,stock.group_stock_user,1,1,1,1
+access_production_delivery_line_manager,production.delivery.line.manager,model_production_delivery_line,stock.group_stock_manager,1,1,1,1
+access_production_delivery_refuse_wizard,production.delivery.refuse.wizard,model_production_delivery_refuse_wizard,stock.group_stock_user,1,1,1,1
+access_atelier_production_user,atelier.production.user,model_atelier_production,stock.group_stock_user,1,1,1,0
+access_atelier_production_manager,atelier.production.manager,model_atelier_production,stock.group_stock_manager,1,1,1,1
+access_atelier_production_line_user,atelier.production.line.user,model_atelier_production_line,stock.group_stock_user,1,1,1,1
+access_atelier_production_line_manager,atelier.production.line.manager,model_atelier_production_line,stock.group_stock_manager,1,1,1,1
+access_production_delivery_return_user,production.delivery.return.user,model_production_delivery_return,stock.group_stock_user,1,1,1,0
+access_production_delivery_return_manager,production.delivery.return.manager,model_production_delivery_return,stock.group_stock_manager,1,1,1,1
+access_production_delivery_return_line_user,production.delivery.return.line.user,model_production_delivery_return_line,stock.group_stock_user,1,1,1,1
+access_production_delivery_return_line_manager,production.delivery.return.line.manager,model_production_delivery_return_line,stock.group_stock_manager,1,1,1,1

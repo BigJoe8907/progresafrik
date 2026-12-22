@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Case « Appliquer une retenue à la source » sur la fiche compte -->
+    <record id="view_account_form_edi_withholding" model="ir.ui.view">
+        <field name="name">account.account.form.edi.withholding</field>
+        <field name="model">account.account</field>
+        <field name="inherit_id" ref="account.view_account_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='account_type']" position="after">
+                <field name="edi_withholding_applicable"/>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

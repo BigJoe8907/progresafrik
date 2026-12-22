@@ -1,0 +1,195 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- List view -->
+    <record id="nc_access_pack_view_list" model="ir.ui.view">
+        <field name="name">nc.access.pack.list</field>
+        <field name="model">nc.access.pack</field>
+        <field name="arch" type="xml">
+            <list string="Access Packs" decoration-muted="not active">
+                <field name="name"/>
+                <field name="profile_ids" widget="many2many_tags" optional="show"/>
+                <field name="user_count" optional="show"/>
+                <field name="company_ids" widget="many2many_tags" groups="base.group_multi_company"/>
+                <field name="readonly_system" optional="hide"/>
+                <field name="active" widget="boolean_toggle" optional="show"/>
+                <field name="color" widget="color_picker" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Form view -->
+    <record id="nc_access_pack_view_form" model="ir.ui.view">
+        <field name="name">nc.access.pack.form</field>
+        <field name="model">nc.access.pack</field>
+        <field name="arch" type="xml">
+            <form string="Access Pack">
+                <header>
+                    <button name="action_activate" type="object" string="Activate"
+                            class="btn-primary" invisible="active"/>
+                    <button name="action_deactivate" type="object" string="Deactivate"
+                            invisible="not active"/>
+                    <button name="action_rebuild" type="object" string="Rebuild Now"
+                            class="btn-secondary"
+                            help="Regenerate inherited views and record rules."/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_users" type="object"
+                                class="oe_stat_button" icon="fa-users">
+                            <field name="user_count" widget="statinfo" string="Users"/>
+                        </button>
+                        <button name="action_view_generated_views" type="object"
+                                class="oe_stat_button" icon="fa-window-restore">
+                            <field name="generated_view_ids" widget="statinfo"
+                                   string="Views"/>
+                        </button>
+                        <button name="action_view_generated_rules" type="object"
+                                class="oe_stat_button" icon="fa-filter">
+                            <field name="generated_rule_count" widget="statinfo"
+                                   string="Record Rules"/>
+                        </button>
+                    </div>
+                    <widget name="web_ribbon" title="Archived"
+                            bg_color="text-bg-danger" invisible="active"/>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name" placeholder="Access pack name..."/></h1>
+                    </div>
+                    <group>
+                        <group string="Scope">
+                            <field name="company_ids" widget="many2many_tags"
+                                   options="{'no_create': True}"/>
+                            <field name="profile_ids" widget="many2many_tags"
+                                   options="{'no_create_edit': True}"/>
+                        </group>
+                        <group string="Global Toggles">
+                            <field name="readonly_system"/>
+                            <field name="hide_chatter"/>
+                            <field name="disable_dev_mode"/>
+                            <field name="color" widget="color_picker"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Menus" name="menus">
+                            <field name="menu_rule_ids">
+                                <list editable="bottom">
+                                    <field name="menu_ids" widget="many2many_tags"/>
+                                    <field name="note"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Fields" name="fields">
+                            <field name="field_rule_ids">
+                                <list editable="bottom">
+                                    <field name="model_id"/>
+                                    <field name="field_ids" widget="many2many_tags"
+                                           domain="[('model_id','=',model_id)]"/>
+                                    <field name="hide"/>
+                                    <field name="readonly"/>
+                                    <field name="required"/>
+                                    <field name="note"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Buttons &amp; Tabs" name="buttons">
+                            <field name="button_rule_ids">
+                                <list editable="bottom">
+                                    <field name="model_id"/>
+                                    <field name="button_ids" widget="many2many_tags"
+                                           options="{'no_create': True}"/>
+                                    <field name="tab_ids" widget="many2many_tags"
+                                           options="{'no_create': True}"/>
+                                    <field name="button_names" optional="hide"/>
+                                    <field name="tab_names" optional="hide"/>
+                                    <field name="hide_kanban_buttons"/>
+                                    <field name="note" optional="hide"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Filters" name="filters">
+                            <field name="filter_rule_ids">
+                                <list editable="bottom">
+                                    <field name="model_id"/>
+                                    <field name="filter_names"/>
+                                    <field name="groupby_names"/>
+                                    <field name="note"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Model CRUD" name="model_crud">
+                            <field name="model_rule_ids">
+                                <list editable="bottom">
+                                    <field name="model_id"/>
+                                    <field name="model_readonly"/>
+                                    <field name="hide_create"/>
+                                    <field name="hide_edit"/>
+                                    <field name="hide_delete"/>
+                                    <field name="hide_duplicate"/>
+                                    <field name="hide_archive"/>
+                                    <field name="hide_export"/>
+                                    <field name="hide_upload"/>
+                                    <field name="hidden_action_ids" widget="many2many_tags"
+                                           optional="hide"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Toolbar Actions" name="actions">
+                            <field name="action_rule_ids">
+                                <list editable="bottom">
+                                    <field name="model_id"/>
+                                    <field name="action_ids" widget="many2many_tags"/>
+                                    <field name="note"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Record Rules (Domain)" name="domain">
+                            <field name="domain_rule_ids">
+                                <list editable="bottom">
+                                    <field name="name"/>
+                                    <field name="model_id"/>
+                                    <field name="domain"/>
+                                    <field name="perm_read"/>
+                                    <field name="perm_write"/>
+                                    <field name="perm_create"/>
+                                    <field name="perm_unlink"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Description" name="description">
+                            <field name="description" placeholder="Free-form notes..."/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <!-- Search view — minimal.
+         V19's search-view validator rejected every extension we tried
+         (filter naming collisions, group_by on M2M, group_by on derived
+         fields). Keep this lean: name search only, plus Odoo's built-in
+         archive filter (auto-injected because the model has ``active``). -->
+    <record id="nc_access_pack_view_search" model="ir.ui.view">
+        <field name="name">nc.access.pack.search</field>
+        <field name="model">nc.access.pack</field>
+        <field name="arch" type="xml">
+            <search string="Search Packs">
+                <field name="name"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="nc_access_pack_action" model="ir.actions.act_window">
+        <field name="name">Access Packs</field>
+        <field name="res_model">nc.access.pack</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="nc_access_pack_view_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Bundle restrictions into an access pack.</p>
+            <p>Pack profiles + rules together and apply them to selected companies.</p>
+        </field>
+    </record>
+
+</odoo>

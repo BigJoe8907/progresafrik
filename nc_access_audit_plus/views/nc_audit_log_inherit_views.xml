@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Inherit the audit log form to add: Field Changes notebook page +
+         stat button + Forensic Timeline header button. -->
+    <record id="nc_audit_log_view_form_plus" model="ir.ui.view">
+        <field name="name">nc.audit.log.form.plus</field>
+        <field name="model">nc.audit.log</field>
+        <field name="inherit_id" ref="nc_odoo_access_managment.nc_audit_log_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//sheet" position="inside">
+                <notebook>
+                    <page string="Field Changes" name="field_changes">
+                        <field name="field_change_ids" readonly="1">
+                            <list create="false" edit="false">
+                                <field name="field_label"/>
+                                <field name="field_name" optional="hide"/>
+                                <field name="field_type" optional="hide"/>
+                                <field name="old_value"/>
+                                <field name="new_value"/>
+                            </list>
+                        </field>
+                    </page>
+                </notebook>
+            </xpath>
+            <xpath expr="//form" position="attributes">
+                <attribute name="class">o_nc_audit_log_form_plus</attribute>
+            </xpath>
+            <xpath expr="//sheet" position="before">
+                <header>
+                    <button name="action_view_forensic_timeline" type="object"
+                            string="Forensic Timeline" class="btn-primary"
+                            icon="fa-history"
+                            help="See every audit entry for this exact record."/>
+                </header>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Inherit the list to add the Forensic Timeline server action -->
+    <record id="nc_audit_log_view_list_plus" model="ir.ui.view">
+        <field name="name">nc.audit.log.list.plus</field>
+        <field name="model">nc.audit.log</field>
+        <field name="inherit_id" ref="nc_odoo_access_managment.nc_audit_log_view_list"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='record_name']" position="after">
+                <button name="action_view_forensic_timeline" type="object"
+                        string="Timeline" icon="fa-history"
+                        help="Open the forensic timeline for this record."/>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

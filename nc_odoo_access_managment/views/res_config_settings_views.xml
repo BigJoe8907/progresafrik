@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="nc_res_config_settings_view_form" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.nc</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="base.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//form" position="inside">
+                <app data-string="NC Access Management"
+                     string="NC Access Management"
+                     name="nc_odoo_access_managment"
+                     groups="nc_odoo_access_managment.group_nc_access_admin">
+                    <block title="Password Policy" name="nc_password_policy">
+                        <setting id="nc_password_expire_days_setting"
+                                 string="Password Expiration"
+                                 help="Number of days before passwords expire (0 = disabled).">
+                            <field name="nc_password_expire_days"/>
+                        </setting>
+                        <setting id="nc_password_min_length_setting"
+                                 string="Minimum Password Length">
+                            <field name="nc_password_min_length"/>
+                        </setting>
+                    </block>
+                    <block title="Audit &amp; Sessions" name="nc_audit_sessions">
+                        <setting id="nc_audit_enabled_setting"
+                                 string="Enable Audit Log"
+                                 help="Globally enable the audit log. Per-model auditing is then toggled from the Audited Models list.">
+                            <field name="nc_audit_enabled_globally"/>
+                        </setting>
+                        <setting id="nc_session_retention_setting"
+                                 string="Session Log Retention (days)">
+                            <field name="nc_session_log_retention_days"/>
+                        </setting>
+                    </block>
+                </app>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="nc_res_config_settings_action" model="ir.actions.act_window">
+        <field name="name">NC Access Settings</field>
+        <field name="res_model">res.config.settings</field>
+        <field name="view_mode">form</field>
+        <!-- V19: target="inline" was removed from ir.actions.act_window.target; default ("current") is fine for a settings page. -->
+        <field name="context">{'module': 'nc_odoo_access_managment'}</field>
+    </record>
+
+</odoo>

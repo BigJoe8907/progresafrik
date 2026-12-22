@@ -1,0 +1,370 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* stock_receipt_vendor_bill
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0\n"
+"Report-Msgid-Bugs-To: \n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: fr\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+#. module: stock_receipt_vendor_bill
+#: model:ir.model.fields,field_description:stock_receipt_vendor_bill.field_stock_receipt_bill_wizard_line__account_id
+msgid "Account"
+msgstr "Compte"
+
+#. module: stock_receipt_vendor_bill
+#: model:ir.model.fields,field_description:stock_receipt_vendor_bill.field_stock_receipt_bill_wizard_line__analytic_distribution
+msgid "Analytic Distribution"
+msgstr "Distribution analytique"
+
+#. module: stock_receipt_vendor_bill
+#. odoo-python
+#: code:addons/stock_receipt_vendor_bill/wizard/stock_receipt_bill_wizard.py:0
+msgid "A vendor bill was created in the meantime for:\n%s"
+msgstr "Une facture fournisseur a été créée entre-temps pour :\n%s"
+
+#. module: stock_receipt_vendor_bill
+#. odoo-python
+#: code:addons/stock_receipt_vendor_bill/models/stock_picking.py:0
+msgid ""
+"A vendor bill can only be created from a validated receipt that is not "
+"linked to a purchase order."
+msgstr ""
+"Une facture fournisseur ne peut être créée qu'à partir d'une réception "
+"validée qui n'est pas liée à un bon de commande."
+
+#. module: stock_receipt_vendor_bill
+#: model:ir.model.fields,field_description:stock_receipt_vendor_bill.field_stock_receipt_bill_wizard__invoice_date
+msgid "Bill Date"
+msgstr "Date de facturation"
+
+#. module: stock_receipt_vendor_bill
+#: model_terms:ir.ui.view,arch_db:stock_receipt_vendor_bill.stock_receipt_bill_wizard_view_form
+#: model:ir.model.fields,field_description:stock_receipt_vendor_bill.field_stock_receipt_bill_wizard__line_ids
+msgid "Bill Lines"
+msgstr "Lignes de facture"
+
+#. module: stock_receipt_vendor_bill
+#: model:ir.model.fields,field_description:stock_receipt_vendor_bill.field_stock_receipt_bill_wizard__ref
+msgid "Bill Reference"
+msgstr "Référence de la facture"
+
+#. module: stock_receipt_vendor_bill
+#: model_terms:ir.ui.view,arch_db:stock_receipt_vendor_bill.view_picking_form_vendor_bill
+msgid "Bills"
+msgstr "Factures"
+
+#. module: stock_receipt_vendor_bill
+#: model:ir.model.fields.selection,name:stock_receipt_vendor_bill.selection__stock_picking__billing_state__billed
+msgid "Billed"
+msgstr "Facturée"
+
+#. module: stock_receipt_vendor_bill
+#: model_terms:ir.ui.view,arch_db:stock_receipt_vendor_bill.view_picking_internal_search_vendor_bill
+msgid "Billed Receipts"
+msgstr "Réceptions facturées"
+
+#. module: stock_receipt_vendor_bill
+#: model:ir.model.fields,field_description:stock_receipt_vendor_bill.field_stock_picking__billing_state
+msgid "Billing Status"
+msgstr "Statut de facturation"
+
+#. module: stock_receipt_vendor_bill
+#: model_terms:ir.ui.view,arch_db:stock_receipt_vendor_bill.stock_receipt_bill_wizard_view_form
+msgid "Cancel"
+msgstr "Annuler"
+
+#. module: stock_receipt_vendor_bill
+#: model:ir.model.fields,field_description:stock_receipt_vendor_bill.field_stock_receipt_bill_wizard__company_id
+#: model:ir.model.fields,field_description:stock_receipt_vendor_bill.field_stock_receipt_bill_wizard_line__company_id
+msgid "Company"
+msgstr "Société"
+
+#. module: stock_receipt_vendor_bill
+#. odoo-javascript
+#. odoo-python
+#: model:ir.actions.act_window,name:stock_receipt_vendor_bill.stock_receipt_bill_wizard_action
+#: model:ir.actions.client,name:stock_receipt_vendor_bill.stock_receipt_bill_upload_action
+#: model_terms:ir.ui.view,arch_db:stock_receipt_vendor_bill.stock_receipt_bill_wizard_view_form
+#: model_terms:ir.ui.view,arch_db:stock_receipt_vendor_bill.view_picking_form_vendor_bill
+#: code:addons/stock_receipt_vendor_bill/models/stock_picking.py:0
+#: code:addons/stock_receipt_vendor_bill/static/src/js/receipt_bill_uploader.js:0
+msgid "Upload Vendor Invoice"
+msgstr "Charger la facture"
+
+#. module: stock_receipt_vendor_bill
+#: model_terms:ir.ui.view,arch_db:stock_receipt_vendor_bill.stock_receipt_bill_wizard_view_form
+msgid "Create Draft Bill"
+msgstr "Créer la facture brouillon"
+
+#. module: stock_receipt_vendor_bill
+#: model:ir.model,name:stock_receipt_vendor_bill.model_stock_receipt_bill_wizard
+msgid "Create a Vendor Bill from Receipts"
+msgstr "Créer une facture fournisseur depuis des réceptions"
+
+#. module: stock_receipt_vendor_bill
+#: model:ir.model.fields,field_description:stock_receipt_vendor_bill.field_stock_receipt_bill_wizard__currency_id
+#: model:ir.model.fields,field_description:stock_receipt_vendor_bill.field_stock_receipt_bill_wizard_line__currency_id
+msgid "Currency"
+msgstr "Devise"
+
+#. module: stock_receipt_vendor_bill
+#: model:ir.model.fields,field_description:stock_receipt_vendor_bill.field_stock_receipt_bill_wizard_line__name
+msgid "Description"
+msgstr "Description"
+
+#. module: stock_receipt_vendor_bill
+#: model:ir.model.fields,field_description:stock_receipt_vendor_bill.field_stock_receipt_bill_wizard__invoice_date_due
+msgid "Due Date"
+msgstr "Date d'échéance"
+
+#. module: stock_receipt_vendor_bill
+#: model:ir.model.fields,field_description:stock_receipt_vendor_bill.field_stock_receipt_bill_wizard__fiscal_position_id
+msgid "Fiscal Position"
+msgstr "Position fiscale"
+
+#. module: stock_receipt_vendor_bill
+#: model:ir.model.fields,help:stock_receipt_vendor_bill.field_account_move__receipt_picking_ids
+msgid "Inventory receipts this bill was created from."
+msgstr "Réceptions à partir desquelles cette facture a été créée."
+
+#. module: stock_receipt_vendor_bill
+#: model:ir.model.fields,field_description:stock_receipt_vendor_bill.field_stock_receipt_bill_wizard__journal_id
+msgid "Journal"
+msgstr "Journal"
+
+#. module: stock_receipt_vendor_bill
+#. odoo-python
+#: code:addons/stock_receipt_vendor_bill/wizard/stock_receipt_bill_wizard.py:0
+msgid "No account is set on these lines:\n%s"
+msgstr "Aucun compte n'est renseigné sur ces lignes :\n%s"
+
+#. module: stock_receipt_vendor_bill
+#: model:ir.model.fields.selection,name:stock_receipt_vendor_bill.selection__stock_picking__billing_state__not_billable
+msgid "Not billable"
+msgstr "Non facturable"
+
+#. module: stock_receipt_vendor_bill
+#: model:ir.model.fields,field_description:stock_receipt_vendor_bill.field_account_move__receipt_picking_count
+msgid "Number of Receipts"
+msgstr "Nombre de réceptions"
+
+#. module: stock_receipt_vendor_bill
+#: model:ir.model.fields,field_description:stock_receipt_vendor_bill.field_stock_picking__vendor_bill_count
+msgid "Number of Vendor Bills"
+msgstr "Nombre de factures fournisseur"
+
+#. module: stock_receipt_vendor_bill
+#: model:ir.model.fields,help:stock_receipt_vendor_bill.field_stock_receipt_bill_wizard__ref
+msgid "Number of the invoice issued by the vendor."
+msgstr "Numéro de la facture émise par le fournisseur."
+
+#. module: stock_receipt_vendor_bill
+#: model:ir.model.fields,field_description:stock_receipt_vendor_bill.field_stock_receipt_bill_wizard_line__product_id
+msgid "Product"
+msgstr "Article"
+
+#. module: stock_receipt_vendor_bill
+#: model:ir.model.fields,field_description:stock_receipt_vendor_bill.field_stock_receipt_bill_wizard_line__quantity
+msgid "Quantity"
+msgstr "Quantité"
+
+#. module: stock_receipt_vendor_bill
+#: model:ir.model.fields,field_description:stock_receipt_vendor_bill.field_stock_receipt_bill_wizard_line__picking_id
+msgid "Receipt"
+msgstr "Réception"
+
+#. module: stock_receipt_vendor_bill
+#: model:ir.model.fields,field_description:stock_receipt_vendor_bill.field_account_move__receipt_picking_ids
+#: model:ir.model.fields,field_description:stock_receipt_vendor_bill.field_stock_receipt_bill_wizard__picking_ids
+#: model_terms:ir.ui.view,arch_db:stock_receipt_vendor_bill.view_move_form_receipt_picking
+msgid "Receipts"
+msgstr "Réceptions"
+
+#. module: stock_receipt_vendor_bill
+#: model_terms:ir.ui.view,arch_db:stock_receipt_vendor_bill.view_picking_internal_search_vendor_bill
+msgid "Receipts to Bill"
+msgstr "Réceptions à facturer"
+
+#. module: stock_receipt_vendor_bill
+#: model:ir.model.fields,help:stock_receipt_vendor_bill.field_stock_receipt_bill_wizard__attachment_ids
+msgid "Scanned vendor invoice, attached to the bill that will be created."
+msgstr "Facture fournisseur scannée, jointe à la facture qui sera créée."
+
+#. module: stock_receipt_vendor_bill
+#: model:ir.model.fields,field_description:stock_receipt_vendor_bill.field_stock_receipt_bill_wizard_line__move_id
+msgid "Stock Move"
+msgstr "Mouvement de stock"
+
+#. module: stock_receipt_vendor_bill
+#: model:ir.model.fields,field_description:stock_receipt_vendor_bill.field_stock_receipt_bill_wizard_line__price_subtotal
+msgid "Subtotal"
+msgstr "Sous-total"
+
+#. module: stock_receipt_vendor_bill
+#: model:ir.model.fields,field_description:stock_receipt_vendor_bill.field_stock_receipt_bill_wizard__amount_tax
+#: model:ir.model.fields,field_description:stock_receipt_vendor_bill.field_stock_receipt_bill_wizard_line__tax_ids
+msgid "Taxes"
+msgstr "Taxes"
+
+#. module: stock_receipt_vendor_bill
+#. odoo-python
+#: code:addons/stock_receipt_vendor_bill/models/stock_picking.py:0
+msgid "The following receipts already have a vendor bill:\n%s"
+msgstr "Les réceptions suivantes ont déjà une facture fournisseur :\n%s"
+
+#. module: stock_receipt_vendor_bill
+#. odoo-python
+#: code:addons/stock_receipt_vendor_bill/models/stock_picking.py:0
+msgid "The selected receipts must belong to the same company."
+msgstr "Les réceptions sélectionnées doivent appartenir à la même société."
+
+#. module: stock_receipt_vendor_bill
+#. odoo-python
+#: code:addons/stock_receipt_vendor_bill/models/stock_picking.py:0
+msgid "The selected receipts must share the same vendor, but %s were found."
+msgstr ""
+"Les réceptions sélectionnées doivent avoir le même fournisseur, or %s ont "
+"été trouvés."
+
+#. module: stock_receipt_vendor_bill
+#. odoo-python
+#: code:addons/stock_receipt_vendor_bill/wizard/stock_receipt_bill_wizard.py:0
+msgid "There is nothing to bill on the selected receipts."
+msgstr "Il n'y a rien à facturer sur les réceptions sélectionnées."
+
+#. module: stock_receipt_vendor_bill
+#. odoo-python
+#: code:addons/stock_receipt_vendor_bill/wizard/stock_receipt_bill_wizard.py:0
+msgid "These receipts can no longer be billed from Inventory:\n%s"
+msgstr ""
+"Ces réceptions ne peuvent plus être facturées depuis l'inventaire :\n%s"
+
+#. module: stock_receipt_vendor_bill
+#: model:ir.model.fields.selection,name:stock_receipt_vendor_bill.selection__stock_picking__billing_state__to_bill
+msgid "To bill"
+msgstr "À facturer"
+
+#. module: stock_receipt_vendor_bill
+#: model:ir.model.fields,field_description:stock_receipt_vendor_bill.field_stock_receipt_bill_wizard__amount_total
+#: model:ir.model.fields,field_description:stock_receipt_vendor_bill.field_stock_receipt_bill_wizard_line__price_total
+msgid "Total"
+msgstr "Total"
+
+#. module: stock_receipt_vendor_bill
+#: model:ir.model.fields,field_description:stock_receipt_vendor_bill.field_stock_receipt_bill_wizard_line__product_uom_id
+msgid "Unit"
+msgstr "Unité"
+
+#. module: stock_receipt_vendor_bill
+#: model:ir.model.fields,field_description:stock_receipt_vendor_bill.field_stock_receipt_bill_wizard_line__price_unit
+msgid "Unit Price"
+msgstr "Prix unitaire"
+
+#. module: stock_receipt_vendor_bill
+#: model:ir.model.fields,field_description:stock_receipt_vendor_bill.field_stock_receipt_bill_wizard__amount_untaxed
+msgid "Untaxed Amount"
+msgstr "Montant hors taxes"
+
+#. module: stock_receipt_vendor_bill
+#: model_terms:ir.ui.view,arch_db:stock_receipt_vendor_bill.view_picking_form_vendor_bill
+msgid "Upload the vendor invoice"
+msgstr "Charger la facture fournisseur"
+
+#. module: stock_receipt_vendor_bill
+#: model:ir.model.fields,field_description:stock_receipt_vendor_bill.field_stock_receipt_bill_wizard__partner_id
+msgid "Vendor"
+msgstr "Fournisseur"
+
+#. module: stock_receipt_vendor_bill
+#. odoo-python
+#: code:addons/stock_receipt_vendor_bill/wizard/stock_receipt_bill_wizard.py:0
+msgid "Vendor Bill"
+msgstr "Facture fournisseur"
+
+#. module: stock_receipt_vendor_bill
+#: model:ir.model,name:stock_receipt_vendor_bill.model_stock_receipt_bill_wizard_line
+msgid "Vendor Bill Line from a Receipt"
+msgstr "Ligne de facture fournisseur issue d'une réception"
+
+#. module: stock_receipt_vendor_bill
+#: model:ir.model.fields,field_description:stock_receipt_vendor_bill.field_stock_picking__vendor_bill_ids
+msgid "Vendor Bills"
+msgstr "Factures fournisseur"
+
+#. module: stock_receipt_vendor_bill
+#. odoo-python
+#: model:ir.model.fields,field_description:stock_receipt_vendor_bill.field_stock_picking__vendor_invoice_ids
+#: model:ir.model.fields,field_description:stock_receipt_vendor_bill.field_stock_receipt_bill_wizard__attachment_ids
+#: model_terms:ir.ui.view,arch_db:stock_receipt_vendor_bill.stock_receipt_bill_wizard_view_form
+#: model_terms:ir.ui.view,arch_db:stock_receipt_vendor_bill.view_picking_form_vendor_bill
+#: code:addons/stock_receipt_vendor_bill/models/stock_picking.py:0
+msgid "Vendor Invoice"
+msgstr "Facture fournisseur"
+
+#. module: stock_receipt_vendor_bill
+#: model:ir.model.fields,field_description:stock_receipt_vendor_bill.field_stock_receipt_bill_wizard_line__wizard_id
+msgid "Wizard"
+msgstr "Assistant"
+
+#. module: stock_receipt_vendor_bill
+#: model:ir.model.fields,help:stock_receipt_vendor_bill.field_stock_picking__billing_state
+msgid ""
+"Receipts encoded directly in Inventory can be billed from here. Receipts "
+"linked to a purchase order keep the standard purchase billing flow and are "
+"reported as not billable."
+msgstr ""
+"Les réceptions saisies directement dans l'inventaire peuvent être facturées "
+"ici. Les réceptions liées à un bon de commande conservent le flux de "
+"facturation achat standard et sont indiquées comme non facturables."
+
+#. module: stock_receipt_vendor_bill
+#: model_terms:ir.ui.view,arch_db:stock_receipt_vendor_bill.stock_receipt_bill_wizard_view_form
+msgid "e.g. FA-2026-0042"
+msgstr "ex. FA-2026-0042"
+
+#. module: stock_receipt_vendor_bill
+#: model:ir.model.fields,help:stock_receipt_vendor_bill.field_stock_picking__vendor_invoice_ids
+msgid ""
+"Invoice document received from the vendor. A copy is attached to the bill "
+"created from this receipt."
+msgstr ""
+"Document de facture reçu du fournisseur. Une copie est jointe à la facture "
+"créée depuis cette réception."
+
+
+#. module: stock_receipt_vendor_bill
+#. odoo-python
+#: code:addons/stock_receipt_vendor_bill/wizard/stock_receipt_bill_wizard.py:0
+msgid "A single bill cannot cover receipts from different companies."
+msgstr ""
+"Une même facture ne peut pas couvrir des réceptions de sociétés différentes."
+
+#. module: stock_receipt_vendor_bill
+#. odoo-python
+#: code:addons/stock_receipt_vendor_bill/models/stock_picking.py:0
+msgid "Set the vendor on receipt %s before uploading its invoice."
+msgstr ""
+"Renseignez le fournisseur sur la réception %s avant de charger sa facture."
+
+#. module: stock_receipt_vendor_bill
+#. odoo-python
+#: code:addons/stock_receipt_vendor_bill/models/stock_picking.py:0
+msgid "No purchase journal is configured for %s."
+msgstr "Aucun journal d'achat n'est configuré pour %s."
+
+
+#. module: stock_receipt_vendor_bill
+#. odoo-python
+#: code:addons/stock_receipt_vendor_bill/models/stock_picking.py:0
+msgid "Creating a vendor bill from a receipt requires the Billing access right."
+msgstr ""
+"Créer une facture fournisseur depuis une réception requiert le droit d'accès "
+"Facturation."

@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_fec_import_log_list" model="ir.ui.view">
+        <field name="name">fec.import.log.list</field>
+        <field name="model">fec.import.log</field>
+        <field name="arch" type="xml">
+            <list string="Imports FEC"
+                  decoration-success="state == 'done'"
+                  decoration-muted="state == 'cancelled'">
+                <field name="name"/>
+                <field name="import_date"/>
+                <field name="file_name"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+                <field name="user_id"/>
+                <field name="nb_moves_created"/>
+                <field name="nb_accounts_created"/>
+                <field name="nb_partners_created"/>
+                <field name="state" widget="badge"
+                       decoration-success="state == 'done'"
+                       decoration-muted="state == 'cancelled'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_fec_import_log_form" model="ir.ui.view">
+        <field name="name">fec.import.log.form</field>
+        <field name="model">fec.import.log</field>
+        <field name="arch" type="xml">
+            <form string="Import FEC">
+                <header>
+                    <button name="action_cancel_import"
+                            string="Annuler l'import"
+                            type="object"
+                            invisible="state != 'done'"
+                            confirm="Cela supprimera toutes les pièces créées par cet import. Confirmer ?"
+                            class="btn-danger"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_moves" type="object"
+                                class="oe_stat_button" icon="fa-book">
+                            <field name="move_count" widget="statinfo"
+                                   string="Pièces"/>
+                        </button>
+                    </div>
+                    <h1><field name="name" readonly="1"/></h1>
+                    <group>
+                        <group>
+                            <field name="company_id"
+                                   groups="base.group_multi_company"/>
+                            <field name="user_id"/>
+                            <field name="import_date"/>
+                        </group>
+                        <group>
+                            <field name="file_name"/>
+                            <field name="file_data" filename="file_name"/>
+                        </group>
+                    </group>
+                    <group string="Statistiques">
+                        <group>
+                            <field name="nb_lines_total"/>
+                            <field name="nb_moves_created"/>
+                        </group>
+                        <group>
+                            <field name="nb_accounts_created"/>
+                            <field name="nb_journals_created"/>
+                            <field name="nb_partners_created"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Rapport">
+                            <field name="notes"/>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_fec_import_log_search" model="ir.ui.view">
+        <field name="name">fec.import.log.search</field>
+        <field name="model">fec.import.log</field>
+        <field name="arch" type="xml">
+            <search string="Imports FEC">
+                <field name="name"/>
+                <field name="file_name"/>
+                <field name="user_id"/>
+                <filter string="Importés" name="done"
+                        domain="[('state', '=', 'done')]"/>
+                <filter string="Annulés" name="cancelled"
+                        domain="[('state', '=', 'cancelled')]"/>
+                <separator/>
+                <group>
+                    <filter string="Statut" name="group_state"
+                            context="{'group_by': 'state'}"/>
+                    <filter string="Utilisateur" name="group_user"
+                            context="{'group_by': 'user_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_fec_import_log" model="ir.actions.act_window">
+        <field name="name">Historique des imports FEC</field>
+        <field name="res_model">fec.import.log</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_fec_import_log_search"/>
+        <field name="context">{'create': False}</field>
+    </record>
+
+</odoo>

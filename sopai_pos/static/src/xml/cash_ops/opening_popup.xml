@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates id="template" xml:space="preserve">
+
+    <t t-name="sopai_pos.OpeningControlPopup">
+        <Dialog size="'md'">
+            <t t-set-slot="header">
+                <h4 class="modal-title text-break">Ouverture de caisse</h4>
+            </t>
+
+            <div class="mb-3" t-if="orderCount > 0">
+                <div class="alert alert-info" role="alert">
+                    Il reste <span t-esc="orderCount"/> commande(s) ouverte(s)
+                    pour les prochains jours.
+                </div>
+            </div>
+
+            <!-- Provenance du billetage pré-rempli -->
+            <div class="alert alert-success py-2" t-if="state.fund">
+                Fonds de caisse <strong t-esc="state.fund.fund"/> —
+                billetage pré-rempli avec la composition du fonds
+                constitué (corrigée des approvisionnements exécutés).
+                Vérifiez les espèces en caisse et corrigez si besoin.
+            </div>
+            <div class="alert alert-warning py-2" t-else="">
+                Aucun fonds de caisse constitué pour ce point de vente :
+                saisissez le billetage du fonds de caisse.
+            </div>
+
+            <!-- Billetage du fonds -->
+            <SopaiBilletageGrid counts="state.billetage"
+                                title="'Billetage du fonds de caisse'"/>
+
+            <!-- Montant d'ouverture (découle du billetage) -->
+            <div class="d-flex justify-content-between pt-3 fs-4 fw-bold border-top mt-2">
+                <span>Fonds d'ouverture</span>
+                <span t-esc="env.utils.formatCurrency(billetageTotal)"/>
+            </div>
+
+            <t t-set-slot="footer">
+                <button class="button btn btn-lg btn-primary"
+                        t-if="!(this.pos.cashier._role === 'minimal')"
+                        t-on-click="confirm"
+                        t-att-disabled="billetageTotal &lt;= 0">
+                    Ouvrir la caisse
+                </button>
+                <button class="backend-button button btn btn-lg btn-secondary"
+                        t-on-click="() => this.pos.showLoginScreen()">
+                    Abandonner
+                </button>
+            </t>
+        </Dialog>
+    </t>
+
+</templates>

@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Catégorie de module (toujours utilisée pour regrouper
+         dans Settings > Users en Odoo 19) -->
+    <record id="module_category_fec" model="ir.module.category">
+        <field name="name">FEC</field>
+        <field name="description">Fichier des Écritures Comptables</field>
+        <field name="sequence">25</field>
+    </record>
+
+    <!-- En Odoo 19, les groupes ne pointent plus directement vers une
+         ir.module.category mais via un res.groups.privilege intermédiaire.
+         Structure : ir.module.category → res.groups.privilege → res.groups. -->
+    <record id="res_groups_privilege_fec" model="res.groups.privilege">
+        <field name="name">FEC</field>
+        <field name="sequence">10</field>
+        <field name="category_id" ref="module_category_fec"/>
+    </record>
+
+    <record id="group_fec_user" model="res.groups">
+        <field name="name">Utilisateur FEC</field>
+        <field name="privilege_id" ref="res_groups_privilege_fec"/>
+        <field name="implied_ids" eval="[(4, ref('account.group_account_invoice'))]"/>
+        <field name="comment">Peut exporter le FEC et consulter l'historique.</field>
+    </record>
+
+    <record id="group_fec_manager" model="res.groups">
+        <field name="name">Gestionnaire FEC</field>
+        <field name="privilege_id" ref="res_groups_privilege_fec"/>
+        <field name="implied_ids" eval="[(4, ref('group_fec_user')), (4, ref('account.group_account_manager'))]"/>
+        <field name="comment">Peut importer un FEC et annuler des imports. Réservé aux comptables responsables.</field>
+    </record>
+
+</odoo>

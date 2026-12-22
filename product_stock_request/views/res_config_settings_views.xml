@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="res_config_settings_stock_request" model="ir.ui.view">
+        <field name="name">res.config.settings.stock.request.follower</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="stock.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//block[@name='operations_setting_container']"
+                   position="after">
+                <block title="Demandes de stock" id="stock_request_setting_block">
+                    <setting string="Entrepôt émetteur par défaut"
+                             help="Entrepôt qui envoie par défaut : il pré-remplit le champ « Entrepôt » de chaque nouvelle demande de stock.">
+                        <field name="stock_request_default_warehouse_id"
+                               options="{'no_create': True}"/>
+                    </setting>
+                    <setting string="Abonnés automatiques"
+                             help="Ces contacts sont ajoutés en abonnés de chaque demande de stock (soumission, vérification, réception validée/refusée) et reçoivent les notifications.">
+                        <field name="stock_request_follower_ids"
+                               widget="many2many_tags"/>
+                    </setting>
+                </block>
+            </xpath>
+        </field>
+    </record>
+</odoo>

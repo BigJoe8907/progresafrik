@@ -1,0 +1,276 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="paperformat_invoice_ola" model="report.paperformat">
+        <field name="name">Facture OLA A4</field>
+        <field name="format">A4</field>
+        <field name="orientation">Portrait</field>
+        <field name="margin_top">5</field>
+        <field name="margin_bottom">12</field>
+        <field name="margin_left">5</field>
+        <field name="margin_right">5</field>
+        <field name="header_line" eval="False"/>
+        <field name="header_spacing">0</field>
+        <field name="dpi">96</field>
+    </record>
+
+    <record id="action_report_invoice_ola" model="ir.actions.report">
+        <field name="name">Facture OLA</field>
+        <field name="model">account.move</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">ola_account_invoice_report.report_invoice_ola</field>
+        <field name="report_file">ola_account_invoice_report.report_invoice_ola</field>
+        <field name="print_report_name">'Facture - %s' % (object.name or '').replace('/', '_')</field>
+        <field name="paperformat_id" ref="paperformat_invoice_ola"/>
+        <field name="binding_model_id" ref="account.model_account_move"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <!-- ================================================================ -->
+    <template id="report_invoice_ola_document">
+        <t t-set="bank"
+           t-value="o.partner_bank_id or o.company_id.partner_id.bank_ids[:1]"/>
+        <t t-set="disc"
+           t-value="sum((l.quantity or 0.0) * (l.price_unit or 0.0) * (l.discount or 0.0) / 100.0 for l in o.invoice_line_ids if l.display_type == 'product')"/>
+        <t t-set="doc_title"
+           t-value="'AVOIR' if o.move_type in ('out_refund', 'in_refund') else 'FACTURE'"/>
+        <!-- Les taxes de vente de la SOPAI sont paramétrées « prix TTC »,
+             celles d'OLA HOLDING « prix HT ». Le prix unitaire d'Odoo suit ce
+             réglage : afficher ce prix en face d'un total hors taxes mettait
+             deux bases différentes sur la même ligne — 600 F l'unité pour un
+             total de 50 847 F. La colonne des totaux suit donc la même base
+             que celle des prix unitaires, et les en-têtes le disent. -->
+        <t t-set="prix_ttc"
+           t-value="any(l.tax_ids.filtered(lambda t: t.price_include) for l in o.invoice_line_ids if l.display_type == 'product')"/>
+        <t t-set="base_label" t-value="'TTC' if prix_ttc else 'HT'"/>
+
+        <t t-call="ola_account_invoice_report.ola_styles"/>
+
+        <!-- La facture réserve 12 mm en bas pour la pagination : son cadre
+             couvre donc 280 mm imprimables, soit 350 mm à l'échelle de rendu.
+             Le devis et le bon de commande gardent les 358 mm du style
+             partagé, leurs marges étant restées à 5 mm. -->
+        <style>
+            .ola-invoice { min-height: 350mm; }
+        </style>
+
+        <!-- Pagination, sous le cadre, sur chaque page.
+             Aucun rappel d'en-tête n'est imprimé sur les pages suivantes :
+             wkhtmltopdf cale le contenu de l'en-tête au ras de la marge et
+             rogne tout dégagement, si bien que le bloc mordait toujours sur
+             le tableau. La pagination, elle, vit dans la marge basse, où
+             rien ne la gêne : c'est ce qui indique au lecteur qu'une page
+             en suit une autre. -->
+        <div class="footer" style="margin:0; padding:0;">
+            <div style="box-sizing:border-box; padding:0 44px; font-family:Helvetica,Arial,sans-serif; font-size:9px; color:#8a8a8a; text-align:right;">
+                Page <span class="page"/> / <span class="topage"/>
+            </div>
+        </div>
+
+        <div class="page ola-inv ola-invoice">
+            <div class="ola-frame"/>
+            <div class="ola-corner-tl"/>
+            <div class="ola-corner-br"/>
+
+            <div class="ola-body">
+                <!-- En-tête : logo + titre -->
+                <table class="ola-two">
+                    <tr>
+                        <td class="ola-head-logo">
+                            <img t-if="o.company_id.logo"
+                                 t-att-src="image_data_uri(o.company_id.logo)"
+                                 style="height:120px; width:auto; max-width:340px;"/>
+                        </td>
+                        <td><div class="ola-title"><t t-esc="doc_title"/></div></td>
+                    </tr>
+                </table>
+
+                <div class="ola-line-sep"/>
+
+                <!-- Dates + numéro -->
+                <table class="ola-two ola-meta">
+                    <tr>
+                        <td>
+                            <div><span class="ola-b">DATE : </span>
+                                <span t-field="o.invoice_date"/></div>
+                            <div><span class="ola-b">ÉCHÉANCE : </span>
+                                <span t-field="o.invoice_date_due"/></div>
+                        </td>
+                        <td class="ola-right">
+                            <div class="ola-num"><span class="ola-b">
+                                <t t-esc="doc_title"/> N° : </span>
+                                <span t-field="o.name"/></div>
+                            <div t-if="o.move_type in ('out_refund', 'in_refund') and o.reversed_entry_id.secu_codemecefdgi">
+                                <span class="ola-b">Origine : </span>
+                                <span t-field="o.reversed_entry_id.secu_codemecefdgi"/>
+                            </div>
+                        </td>
+                    </tr>
+                </table>
+
+                <!-- Émetteur / Destinataire -->
+                <table class="ola-two ola-parties">
+                    <tr>
+                        <td>
+                            <div class="ola-lbl">ÉMETTEUR :</div>
+                            <div class="ola-strong">
+                                <div class="ola-name" t-field="o.company_id.name"/>
+                                <div t-if="o.company_id.phone" t-field="o.company_id.phone"/>
+                                <div t-if="o.company_id.email" t-field="o.company_id.email"/>
+                                <div t-if="o.company_id.street" t-field="o.company_id.street"/>
+                                <div><span t-field="o.company_id.city"/>
+                                    <span t-if="o.company_id.zip"> </span>
+                                    <span t-field="o.company_id.zip"/></div>
+                                <div t-if="o.company_id.company_ifu">IFU :
+                                    <span t-field="o.company_id.company_ifu"/></div>
+                                <div t-if="o.company_id.company_registry">RCCM :
+                                    <span t-field="o.company_id.company_registry"/></div>
+                            </div>
+                        </td>
+                        <td class="ola-right">
+                            <div class="ola-lbl">DESTINATAIRE :</div>
+                            <div class="ola-strong">
+                                <div class="ola-name" t-field="o.partner_id.name"/>
+                                <div t-if="o.partner_id.email" t-field="o.partner_id.email"/>
+                                <div t-if="o.partner_id.street" t-field="o.partner_id.street"/>
+                                <div><span t-field="o.partner_id.city"/>
+                                    <span t-if="o.partner_id.zip"> </span>
+                                    <span t-field="o.partner_id.zip"/></div>
+                                <div t-if="o.partner_id.vat">IFU :
+                                    <span t-field="o.partner_id.vat"/></div>
+                                <div t-if="o.partner_id.company_registry">RCCM :
+                                    <span t-field="o.partner_id.company_registry"/></div>
+                            </div>
+                        </td>
+                    </tr>
+                </table>
+
+                <!-- Tableau des lignes -->
+                <table class="ola-table">
+                    <thead>
+                        <tr>
+                            <th class="ola-l">Description :</th>
+                            <th class="ola-r">Prix Unitaire <t t-out="base_label"/> :</th>
+                            <th class="ola-c">Quantité :</th>
+                            <th class="ola-r">Total <t t-out="base_label"/> :</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr t-foreach="o.invoice_line_ids" t-as="l"
+                            t-if="l.display_type == 'product'">
+                            <td class="ola-l"><span t-field="l.name"/></td>
+                            <td class="ola-r"><span t-out="l.price_unit"
+                                t-options='{"widget": "monetary", "display_currency": o.currency_id}'/></td>
+                            <td class="ola-c"><span t-out="l.quantity"
+                                t-options='{"widget": "float", "precision": 2}'/></td>
+                            <td class="ola-r"><span t-out="l.price_total if prix_ttc else l.price_subtotal"
+                                t-options='{"widget": "monetary", "display_currency": o.currency_id}'/></td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <!-- Règlement + totaux -->
+                <table class="ola-two">
+                    <tr>
+                        <td style="vertical-align:bottom; width:55%;">
+                            <div class="ola-lbl">RÈGLEMENT :</div>
+                            <t t-if="bank">
+                                <div>Par virement bancaire :</div>
+                                <div t-if="bank.bank_id">Banque :
+                                    <span t-field="bank.bank_id.name"/></div>
+                                <div>Compte : <span t-field="bank.acc_number"/></div>
+                            </t>
+                            <div t-if="o.invoice_payment_term_id"
+                                 t-field="o.invoice_payment_term_id.name"/>
+                            <div t-if="o.narration or o.company_id.invoice_terms"
+                                 style="margin-top:10px;">
+                                <div class="ola-lbl" style="margin-bottom:2px;">Conditions générales :</div>
+                                <div class="ola-cgv" t-if="o.narration"
+                                     t-field="o.narration"/>
+                                <div class="ola-cgv"
+                                     t-elif="o.company_id.invoice_terms"
+                                     t-field="o.company_id.invoice_terms"/>
+                            </div>
+                        </td>
+                        <td style="vertical-align:bottom; width:45%;">
+                            <table class="ola-tot">
+                                <tr>
+                                    <td class="ola-b">TOTAL HT :</td>
+                                    <td class="v"><span t-field="o.amount_untaxed"/></td>
+                                </tr>
+                                <tr>
+                                    <td class="ola-b">TVA :</td>
+                                    <td class="v"><span t-field="o.amount_tax"/></td>
+                                </tr>
+                                <tr>
+                                    <td class="ola-b">REMISE :</td>
+                                    <td class="v">
+                                        <span t-if="disc" t-out="disc"
+                                              t-options='{"widget": "monetary", "display_currency": o.currency_id}'/>
+                                        <span t-if="not disc">-</span></td>
+                                </tr>
+                                <tr class="ola-ttc">
+                                    <td>TOTAL TTC :</td>
+                                    <td class="v"><span t-field="o.amount_total"/></td>
+                                </tr>
+                            </table>
+                        </td>
+                    </tr>
+                </table>
+
+                <!-- Mentions légales dans le flux, avant la normalisation.
+                     Les pénalités de retard et frais de recouvrement ne sont
+                     plus mentionnés : ils relèvent des conventions
+                     commerciales, pas du gabarit (demande OLA HOLDING du
+                     22/09/2026). -->
+                <div class="ola-footer"
+                     t-if="o.company_id.ola_invoice_legal_note or o.company_id.website">
+                    <p t-if="o.company_id.ola_invoice_legal_note" style="margin:0 0 4px 0;"
+                       t-field="o.company_id.ola_invoice_legal_note"/>
+                    <p t-if="o.company_id.website" style="margin:0;">Conditions
+                        générales de vente consultables sur le site :
+                        <span t-field="o.company_id.website"/></p>
+                </div>
+
+                <!-- Normalisation e-MECeF / DGI -->
+                <div class="ola-dgi" t-if="o.is_normalized or o.secu_codemecefdgi">
+                    <table>
+                        <tr>
+                            <td style="width:110px;">
+                                <img t-if="o.secu_qr_code_image"
+                                     t-att-src="image_data_uri(o.secu_qr_code_image)"
+                                     style="width:96px; height:96px;"/>
+                            </td>
+                            <td>
+                                <div class="h">Facture normalisée e-MECeF / DGI</div>
+                                <div t-if="o.company_id.company_ifu">
+                                    <span class="k">IFU : </span>
+                                    <span t-field="o.company_id.company_ifu"/></div>
+                                <div><span class="k">Code MECeF/DGI : </span>
+                                    <span t-field="o.secu_codemecefdgi"/></div>
+                                <div><span class="k">NIM : </span>
+                                    <span t-field="o.secu_nim"/></div>
+                                <div><span class="k">Compteurs : </span>
+                                    <span t-field="o.secu_counters"/></div>
+                                <div><span class="k">Date de normalisation : </span>
+                                    <span t-field="o.secu_datetime"/></div>
+                            </td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </template>
+
+    <!-- ================================================================ -->
+    <template id="report_invoice_ola">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="web.basic_layout">
+                    <t t-call="ola_account_invoice_report.report_invoice_ola_document"/>
+                </t>
+            </t>
+        </t>
+    </template>
+
+</odoo>

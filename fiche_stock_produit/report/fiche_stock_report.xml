@@ -1,0 +1,129 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="action_report_fiche_stock" model="ir.actions.report">
+        <field name="name">Fiche de stock</field>
+        <field name="model">fiche.stock.wizard</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">fiche_stock_produit.report_fiche_stock</field>
+        <field name="report_file">fiche_stock_produit.report_fiche_stock</field>
+        <field name="print_report_name">"Fiche de stock - %s" % (object.date_to)</field>
+        <field name="paperformat_id" ref="base.paperformat_euro"/>
+        <field name="binding_model_id" eval="False"/>
+    </record>
+
+    <template id="report_fiche_stock_document">
+        <t t-call="web.external_layout">
+            <t t-set="company" t-value="doc.company_id"/>
+            <div class="page" style="font-size: 12px;">
+
+                <div class="text-center mb-4">
+                    <h2 style="margin-bottom: 2px;">Fiche de stock</h2>
+                    <div style="color: #6c757d;">
+                        <span t-esc="doc._scope_name()"/> —
+                        du <span t-field="doc.date_from"/>
+                        au <span t-field="doc.date_to"/>
+                    </div>
+                </div>
+
+                <t t-foreach="doc._grouped_lines()" t-as="group">
+                    <t t-set="initial" t-value="group['initial']"/>
+                    <t t-set="final" t-value="group['final']"/>
+                    <div class="mb-4" style="page-break-inside: avoid;">
+
+                        <div style="background-color: #f1f3f5; border-left: 4px solid #714B67; padding: 6px 10px; margin-bottom: 6px;">
+                            <strong t-esc="group['product'].display_name"/>
+                            <span t-if="group['product'].uom_id"
+                                  style="color: #6c757d;">
+                                — unité : <span t-esc="group['product'].uom_id.name"/>
+                            </span>
+                        </div>
+
+                        <table class="table table-sm" style="width: 100%; border-collapse: collapse;">
+                            <thead>
+                                <tr style="background-color: #714B67; color: #ffffff;">
+                                    <th style="padding: 4px 6px;">Date</th>
+                                    <th style="padding: 4px 6px;">Référence origine</th>
+                                    <th style="padding: 4px 6px;">Référence mouvement</th>
+                                    <th style="padding: 4px 6px;">Emplacement</th>
+                                    <th class="text-end" style="padding: 4px 6px;">Entrée</th>
+                                    <th class="text-end" style="padding: 4px 6px;">Sortie</th>
+                                    <th class="text-end" style="padding: 4px 6px;">Stock restant</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr t-if="initial"
+                                    style="background-color: #eef2ff;">
+                                    <td colspan="4" style="padding: 4px 6px;">
+                                        <em>Stock initial au <span t-field="doc.date_from"/></em>
+                                    </td>
+                                    <td class="text-end" style="padding: 4px 6px;"/>
+                                    <td class="text-end" style="padding: 4px 6px;"/>
+                                    <td class="text-end" style="padding: 4px 6px;">
+                                        <strong t-field="initial.balance"/>
+                                    </td>
+                                </tr>
+
+                                <tr t-foreach="group['moves']" t-as="line"
+                                    style="border-bottom: 1px solid #e9ecef;">
+                                    <td style="padding: 3px 6px;">
+                                        <span t-field="line.date"
+                                              t-options="{'widget': 'datetime', 'format': 'dd/MM/yyyy HH:mm'}"/>
+                                    </td>
+                                    <td style="padding: 3px 6px;">
+                                        <span t-esc="line.origin"/>
+                                    </td>
+                                    <td style="padding: 3px 6px; color: #6c757d;">
+                                        <span t-esc="line.reference"/>
+                                    </td>
+                                    <td style="padding: 3px 6px;">
+                                        <span t-esc="line.location_id.display_name or ''"/>
+                                    </td>
+                                    <td class="text-end" style="padding: 3px 6px; color: #1e7e34; font-weight: bold;">
+                                        <span t-if="line.qty_in" t-field="line.qty_in"/>
+                                    </td>
+                                    <td class="text-end" style="padding: 3px 6px; color: #c0392b; font-weight: bold;">
+                                        <span t-if="line.qty_out" t-field="line.qty_out"/>
+                                    </td>
+                                    <td class="text-end" style="padding: 3px 6px;">
+                                        <span t-field="line.balance"/>
+                                    </td>
+                                </tr>
+
+                                <tr t-if="final"
+                                    style="background-color: #e8f5e9; border-top: 2px solid #714B67;">
+                                    <td colspan="4" style="padding: 5px 6px;">
+                                        <strong>Stock final au <span t-field="doc.date_to"/></strong>
+                                    </td>
+                                    <td class="text-end" style="padding: 5px 6px; color: #1e7e34; font-weight: bold;">
+                                        <span t-field="final.qty_in"/>
+                                    </td>
+                                    <td class="text-end" style="padding: 5px 6px; color: #c0392b; font-weight: bold;">
+                                        <span t-field="final.qty_out"/>
+                                    </td>
+                                    <td class="text-end" style="padding: 5px 6px;">
+                                        <strong t-field="final.balance"/>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </t>
+
+                <div t-if="not doc.line_ids" class="text-center mt-5"
+                     style="color: #6c757d;">
+                    Aucun mouvement sur la période.
+                </div>
+            </div>
+        </t>
+    </template>
+
+    <template id="report_fiche_stock">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="doc">
+                <t t-call="fiche_stock_produit.report_fiche_stock_document"/>
+            </t>
+        </t>
+    </template>
+
+</odoo>

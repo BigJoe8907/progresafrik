@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+
+        <!-- Password expiry check (daily) -->
+        <record id="cron_password_expiry" model="ir.cron">
+            <field name="name">NC: Check Password Expiry</field>
+            <field name="model_id" ref="base.model_res_users"/>
+            <field name="state">code</field>
+            <field name="code">model._cron_check_password_expiry()</field>
+            <field name="interval_number">1</field>
+            <field name="interval_type">days</field>
+            <field name="active" eval="True"/>
+        </record>
+
+        <!-- Session log cleanup (daily) -->
+        <record id="cron_session_cleanup" model="ir.cron">
+            <field name="name">NC: Cleanup Old Sessions</field>
+            <field name="model_id" ref="model_nc_session_activity"/>
+            <field name="state">code</field>
+            <field name="code">model._cron_cleanup_old()</field>
+            <field name="interval_number">1</field>
+            <field name="interval_type">days</field>
+            <field name="active" eval="True"/>
+        </record>
+
+    </data>
+</odoo>

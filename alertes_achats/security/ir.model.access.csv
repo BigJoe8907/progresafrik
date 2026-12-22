@@ -1,0 +1,3 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_purchase_alert_manager,purchase.alert.manager,model_purchase_alert,group_alert_manager,1,1,1,1
+access_purchase_alert_admin,purchase.alert.admin,model_purchase_alert,group_alert_admin,1,1,1,1

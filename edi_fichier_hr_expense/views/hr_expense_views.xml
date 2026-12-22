@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!--
+        Ajoute un onglet « Fichier EDI » sur la note de frais : taxe
+        AIB au paiement + statut de la retenue après remboursement.
+        Comme pour les factures fournisseurs, l'écriture est créée
+        intégrée au paiement (write-off natif), pas dans un journal
+        d'OD séparé.
+    -->
+    <record id="view_hr_expense_form_aib_payment" model="ir.ui.view">
+        <field name="name">hr.expense.form.aib.payment</field>
+        <field name="model">hr.expense</field>
+        <field name="inherit_id" ref="hr_expense.hr_expense_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//notebook" position="inside">
+                <page name="aib_payment" string="Retenue AIB">
+                    <group>
+                        <group>
+                            <!-- Interrupteur ON/OFF principal -->
+                            <field name="apply_aib_withholding"
+                                   widget="boolean_toggle"
+                                   readonly="aib_payment_processed"/>
+                            <field name="aib_payment_tax_id"
+                                   options="{'no_create': True}"
+                                   invisible="not apply_aib_withholding"
+                                   required="apply_aib_withholding and not aib_payment_processed"
+                                   readonly="aib_payment_processed"/>
+                            <field name="aib_payment_amount"
+                                   invisible="not apply_aib_withholding or not aib_payment_tax_id"/>
+                        </group>
+                        <group invisible="not aib_payment_processed">
+                            <field name="aib_payment_processed"
+                                   widget="boolean_toggle"
+                                   readonly="1"/>
+                            <field name="aib_payment_date" readonly="1"/>
+                            <field name="aib_payment_entry_id"
+                                   readonly="1"
+                                   string="Paiement"/>
+                        </group>
+                    </group>
+                    <div class="alert alert-secondary"
+                         invisible="apply_aib_withholding or aib_payment_processed">
+                        La retenue AIB est désactivée pour cette
+                        dépense. Activez l'interrupteur ci-dessus si
+                        la dépense correspond à une prestation de
+                        service soumise à l'AIB.
+                    </div>
+                    <div class="alert alert-info"
+                         invisible="not apply_aib_withholding or aib_payment_processed">
+                        Sélectionnez la taxe AIB correspondante (AIB
+                        3 % typiquement). La retenue sera comptabilisée
+                        automatiquement au moment du remboursement de
+                        la note de frais : le paiement au salarié
+                        sortira un montant net, et l'AIB sera créditée
+                        sur le compte « AIB à reverser » de la taxe.
+                        La ligne apparaîtra dans la déclaration EDI
+                        AIB du mois du remboursement, avec le vrai
+                        fournisseur (et non l'employé).
+                    </div>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

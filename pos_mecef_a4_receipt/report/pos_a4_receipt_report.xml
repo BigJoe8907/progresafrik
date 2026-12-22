@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+
+        <record id="action_report_pos_a4_receipt" model="ir.actions.report">
+            <field name="name">Reçu POS A4 (MECEF)</field>
+            <field name="model">pos.order</field>
+            <field name="report_type">qweb-pdf</field>
+            <field name="report_name">pos_mecef_a4_receipt.report_pos_a4_receipt_document</field>
+            <field name="report_file">pos_mecef_a4_receipt.report_pos_a4_receipt_document</field>
+            <field name="paperformat_id" ref="pos_mecef_a4_receipt.paperformat_a4_mecef"/>
+            <field name="binding_model_id" ref="point_of_sale.model_pos_order"/>
+            <field name="binding_type">report</field>
+        </record>
+
+    </data>
+</odoo>

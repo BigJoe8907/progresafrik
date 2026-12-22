@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="pos_encaissement_wizard_view_form" model="ir.ui.view">
+        <field name="name">pos.encaissement.wizard.form</field>
+        <field name="model">pos.encaissement.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Etat des encaissements">
+                <div class="alert alert-info" role="alert">
+                    L'etat donne, pour chaque jour et chaque caisse, le total encaisse
+                    par mode de paiement, avec un sous-total par caisse et un total
+                    general. Choisir les colonnes par journal comptable pour le
+                    rapprocher directement du releve bancaire.
+                    <div class="mt-1">
+                        Il porte sur l'argent reellement entre en caisse : reglements
+                        de vente et <strong>acomptes encaisses</strong>. Les
+                        imputations d'acompte sur une vente en sont exclues — elles
+                        soldent une avance deja encaissee et ne font entrer aucun
+                        argent.
+                    </div>
+                    <div class="mt-1">
+                        Un mode de paiement ayant recu des acomptes donne
+                        <strong>deux colonnes</strong> : « Especes » pour les ventes,
+                        « Especes (acompte) » pour les acomptes, remboursements
+                        deduits. Le total par caisse reste le montant encaisse.
+                    </div>
+                </div>
+                <group>
+                    <group>
+                        <field name="date_from"/>
+                        <field name="date_to"/>
+                    </group>
+                    <group>
+                        <field name="config_ids" widget="many2many_tags"
+                               options="{'no_create': True}"
+                               placeholder="Toutes les caisses"/>
+                        <field name="column_mode" widget="radio"/>
+                        <field name="company_id" groups="base.group_multi_company"/>
+                    </group>
+                </group>
+                <footer>
+                    <button name="action_export_xlsx" type="object" string="Excel"
+                            class="btn-primary" icon="fa-file-excel-o"/>
+                    <button name="action_export_pdf" type="object" string="PDF"
+                            class="btn-primary" icon="fa-file-pdf-o"/>
+                    <button name="action_open_pivot" type="object"
+                            string="Afficher a l'ecran" class="btn-secondary"/>
+                    <button string="Annuler" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_pos_encaissement_wizard" model="ir.actions.act_window">
+        <field name="name">Etat des encaissements</field>
+        <field name="res_model">pos.encaissement.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+</odoo>

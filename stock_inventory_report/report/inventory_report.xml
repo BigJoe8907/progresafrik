@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="paperformat_inventory_landscape" model="report.paperformat">
+        <field name="name">Rapport d'inventaire — A4 paysage</field>
+        <field name="default" eval="False"/>
+        <field name="format">A4</field>
+        <field name="orientation">Landscape</field>
+        <field name="margin_top">28</field>
+        <field name="margin_bottom">12</field>
+        <field name="margin_left">6</field>
+        <field name="margin_right">6</field>
+        <field name="header_line" eval="False"/>
+        <field name="header_spacing">22</field>
+        <field name="dpi">90</field>
+    </record>
+
+    <record id="action_report_stock_inventory" model="ir.actions.report">
+        <field name="name">Rapport d'inventaire</field>
+        <field name="model">stock.inventory.report</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">stock_inventory_report.report_stock_inventory</field>
+        <field name="report_file">stock_inventory_report.report_stock_inventory</field>
+        <field name="binding_model_id" ref="model_stock_inventory_report"/>
+        <field name="binding_type">report</field>
+        <field name="paperformat_id" ref="paperformat_inventory_landscape"/>
+    </record>
+</odoo>

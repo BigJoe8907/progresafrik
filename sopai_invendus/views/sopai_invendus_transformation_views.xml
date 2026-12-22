@@ -1,0 +1,133 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="sopai_invendus_transformation_view_form" model="ir.ui.view">
+        <field name="name">sopai.invendus.transformation.form</field>
+        <field name="model">sopai.invendus.transformation</field>
+        <field name="arch" type="xml">
+            <form string="Transformation d'invendus">
+                <header>
+                    <button name="action_load_invendus_to_transform" type="object"
+                            string="Récupérer les invendus à transformer"
+                            invisible="state != 'draft'"/>
+                    <button name="action_validate" type="object"
+                            string="Valider" class="btn-primary"
+                            invisible="state != 'draft' or not line_ids"/>
+                    <button name="action_generate_account_move" type="object"
+                            string="Générer écritures comptables" class="btn-primary"
+                            invisible="state != 'done' or account_move_id"/>
+                    <button name="action_cancel" type="object" string="Annuler"
+                            invisible="state in ('done', 'cancel')"/>
+                    <field name="state" widget="statusbar"
+                           statusbar_visible="draft,done"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_move" type="object"
+                                class="oe_stat_button" icon="fa-book"
+                                invisible="not account_move_id">
+                            <div class="o_stat_info">
+                                <span class="o_stat_text">Écriture</span>
+                                <span class="o_stat_text">comptable</span>
+                            </div>
+                        </button>
+                    </div>
+                    <widget name="web_ribbon" title="Transformé" bg_color="text-bg-success"
+                            invisible="state != 'done'"/>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name" readonly="1"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="warehouse_id"
+                                   readonly="state != 'draft'"
+                                   options="{'no_create': True}"/>
+                        </group>
+                        <group>
+                            <field name="date" readonly="1"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page name="lines" string="Invendus à transformer">
+                            <field name="line_ids" readonly="state != 'draft'">
+                                <list editable="bottom">
+                                    <field name="product_id"
+                                           domain="[('type', '=', 'consu')]"/>
+                                    <field name="quantity"/>
+                                    <field name="product_uom_id"/>
+                                    <field name="transform_product_id"/>
+                                    <field name="output_qty"/>
+                                    <field name="output_uom_id" optional="show"/>
+                                </list>
+                            </field>
+                            <p class="text-muted">
+                                Clique « Récupérer les invendus à transformer » pour
+                                charger le stock « à transformer » de l'atelier. À la
+                                validation, les invendus sont consommés et le
+                                <b>produit obtenu</b> est produit (stock + prix de
+                                vente). Pièce 361300 / 361200 générée.
+                            </p>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="sopai_invendus_transformation_view_list" model="ir.ui.view">
+        <field name="name">sopai.invendus.transformation.list</field>
+        <field name="model">sopai.invendus.transformation</field>
+        <field name="arch" type="xml">
+            <list string="Transformations"
+                  decoration-muted="state == 'cancel'"
+                  decoration-warning="state == 'draft'"
+                  decoration-success="state == 'done'">
+                <field name="name"/>
+                <field name="date"/>
+                <field name="warehouse_id"/>
+                <field name="state" widget="badge"
+                       decoration-warning="state == 'draft'"
+                       decoration-success="state == 'done'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="sopai_invendus_transformation_view_search" model="ir.ui.view">
+        <field name="name">sopai.invendus.transformation.search</field>
+        <field name="model">sopai.invendus.transformation</field>
+        <field name="arch" type="xml">
+            <search string="Transformations">
+                <field name="name"/>
+                <field name="warehouse_id"/>
+                <filter name="state_draft" string="À valider"
+                        domain="[('state', '=', 'draft')]"/>
+                <filter name="state_done" string="Transformés"
+                        domain="[('state', '=', 'done')]"/>
+                <group name="group_by">
+                    <filter name="group_wh" string="Atelier"
+                            context="{'group_by': 'warehouse_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_sopai_invendus_transformation" model="ir.actions.act_window">
+        <field name="name">Transformation</field>
+        <field name="res_model">sopai.invendus.transformation</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="sopai_invendus_transformation_view_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Transformez les invendus</p>
+            <p>Créez une transformation, cliquez « Récupérer les invendus à
+               transformer », puis validez pour produire les produits obtenus.</p>
+        </field>
+    </record>
+
+    <menuitem id="menu_sopai_invendus_transformation" name="Transformation"
+              parent="menu_sopai_invendus_root"
+              action="action_sopai_invendus_transformation" sequence="35"/>
+
+</odoo>

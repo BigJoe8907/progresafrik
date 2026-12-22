@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="module_category_segregation" model="ir.module.category">
+        <field name="name">Separation des Fonctions</field>
+        <field name="description">Roles et controles de separation des taches du circuit Achats (procedure achats).</field>
+        <field name="sequence">22</field>
+    </record>
+
+    <record id="privilege_segregation" model="res.groups.privilege">
+        <field name="name">Controle Achats</field>
+        <field name="category_id" ref="module_category_segregation"/>
+        <field name="description">Profil d'audit en lecture seule.</field>
+        <field name="sequence">22</field>
+    </record>
+
+    <!-- Controleur : lecture seule sur achats, factures, paiements, stocks. -->
+    <record id="group_controller" model="res.groups">
+        <field name="name">Controleur (lecture seule)</field>
+        <field name="privilege_id" ref="privilege_segregation"/>
+        <field name="comment">Acces en lecture seule sur les bons de commande, factures fournisseurs, paiements, receptions, stocks, fournisseurs et demandes de validation. Aucun droit d'ecriture, de creation ou de suppression.</field>
+    </record>
+
+    <!-- Roles du circuit Achats : chaque personne se voit attribuer UN role.
+         Les regles de separation s'appuient sur ces roles. -->
+    <record id="privilege_sf_roles" model="res.groups.privilege">
+        <field name="name">Role circuit Achats</field>
+        <field name="category_id" ref="module_category_segregation"/>
+        <field name="description">Role de la personne dans le circuit Achats (separation des fonctions).</field>
+        <field name="sequence">23</field>
+    </record>
+
+    <record id="group_sf_acheteur" model="res.groups">
+        <field name="name">Acheteur</field>
+        <field name="privilege_id" ref="privilege_sf_roles"/>
+        <field name="comment">Passe les bons de commande. NE PEUT PAS valider les receptions fournisseurs (Acheteur != Receptionnaire).</field>
+    </record>
+
+    <record id="group_sf_receptionnaire" model="res.groups">
+        <field name="name">Receptionnaire</field>
+        <field name="privilege_id" ref="privilege_sf_roles"/>
+        <field name="comment">Valide les receptions fournisseurs.</field>
+    </record>
+
+    <record id="group_sf_comptable" model="res.groups">
+        <field name="name">Comptable</field>
+        <field name="privilege_id" ref="privilege_sf_roles"/>
+        <field name="comment">Comptabilise les factures fournisseurs. NE PEUT PAS valider les paiements (Comptable != Payeur).</field>
+    </record>
+
+    <record id="group_sf_caissier" model="res.groups">
+        <field name="name">Caissier</field>
+        <field name="privilege_id" ref="privilege_sf_roles"/>
+        <field name="comment">Valide les paiements fournisseurs, dans la limite des plafonds especes journalier et hebdomadaire.</field>
+    </record>
+
+</odoo>

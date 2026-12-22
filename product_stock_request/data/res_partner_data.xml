@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+
+    <record id="partner_boulangerie" model="res.partner">
+        <field name="name">BOULANGERIE</field>
+        <field name="company_type">company</field>
+        <field name="is_delivery_destination" eval="True"/>
+    </record>
+
+    <record id="partner_patisserie" model="res.partner">
+        <field name="name">PATISSERIE</field>
+        <field name="company_type">company</field>
+        <field name="is_delivery_destination" eval="True"/>
+    </record>
+
+    <record id="partner_snacking" model="res.partner">
+        <field name="name">SNACKING</field>
+        <field name="company_type">company</field>
+        <field name="is_delivery_destination" eval="True"/>
+    </record>
+
+    <record id="partner_boutique" model="res.partner">
+        <field name="name">BOUTIQUE</field>
+        <field name="company_type">company</field>
+        <field name="is_delivery_destination" eval="True"/>
+    </record>
+
+    <record id="partner_magasin" model="res.partner">
+        <field name="name">MAGASIN</field>
+        <field name="company_type">company</field>
+        <field name="is_delivery_destination" eval="True"/>
+    </record>
+
+</odoo>

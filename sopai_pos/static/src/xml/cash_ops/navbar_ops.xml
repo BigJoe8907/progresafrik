@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates id="template" xml:space="preserve">
+
+    <t t-name="sopai_pos.NavbarCashOps"
+       t-inherit="point_of_sale.Navbar" t-inherit-mode="extension">
+
+        <!-- Opérations de caisse SOPAI, après le Cash In/Out natif -->
+        <xpath expr="//DropdownItem[contains(@t-if, 'showCashMoveButton')]"
+               position="after">
+            <DropdownItem t-if="showCashMoveButton and this.pos.cashier._role != 'minimal'"
+                          onSelected="() => this.sopaiOpenCashOut('recette')">
+                Sortie recette
+            </DropdownItem>
+            <DropdownItem t-if="showCashMoveButton and this.pos.cashier._role != 'minimal'"
+                          onSelected="() => this.sopaiOpenCashOut('fond')">
+                Sortie fond de caisse
+            </DropdownItem>
+        </xpath>
+
+    </t>
+
+</templates>

@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_edi_aib_withholding_list" model="ir.ui.view">
+        <field name="name">edi.aib.withholding.list</field>
+        <field name="model">edi.aib.withholding</field>
+        <field name="arch" type="xml">
+            <list string="Retenues à la source" create="false">
+                <field name="date"/>
+                <field name="direction"/>
+                <field name="move_id"/>
+                <field name="partner_id"/>
+                <field name="tax_id"/>
+                <field name="origin"/>
+                <field name="paid_amount" sum="Total"/>
+                <field name="base_amount" sum="Total"/>
+                <field name="amount" sum="Total"/>
+                <field name="entry_move_id"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+                <field name="currency_id" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_edi_aib_withholding_form" model="ir.ui.view">
+        <field name="name">edi.aib.withholding.form</field>
+        <field name="model">edi.aib.withholding</field>
+        <field name="arch" type="xml">
+            <form string="Retenue à la source" create="false" edit="false">
+                <header>
+                    <button name="action_cancel" type="object"
+                            string="Annuler la retenue"
+                            class="btn-secondary"
+                            confirm="Cette retenue sera annulée, ainsi que le paiement ou l'OD qui la porte. Confirmer ?"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group string="Facture">
+                            <field name="move_id"/>
+                            <field name="direction"/>
+                            <field name="partner_id"/>
+                            <field name="tax_id"/>
+                            <field name="origin"/>
+                        </group>
+                        <group string="Retenue">
+                            <field name="date"/>
+                            <field name="paid_amount"/>
+                            <field name="base_amount"/>
+                            <field name="amount"/>
+                            <field name="entry_move_id"/>
+                            <field name="payment_id"/>
+                            <field name="currency_id" invisible="1"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_edi_aib_withholding_search" model="ir.ui.view">
+        <field name="name">edi.aib.withholding.search</field>
+        <field name="model">edi.aib.withholding</field>
+        <field name="arch" type="xml">
+            <search string="Retenues à la source">
+                <field name="move_id"/>
+                <field name="partner_id"/>
+                <field name="tax_id"/>
+                <filter name="filter_date" string="Date" date="date"/>
+                <separator/>
+                <group>
+                    <filter name="group_month" string="Mois"
+                            context="{'group_by': 'date:month'}"/>
+                    <filter name="group_partner" string="Fournisseur"
+                            context="{'group_by': 'partner_id'}"/>
+                    <filter name="group_tax" string="Taxe"
+                            context="{'group_by': 'tax_id'}"/>
+                    <filter name="group_direction" string="Sens"
+                            context="{'group_by': 'direction'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_edi_aib_withholding" model="ir.actions.act_window">
+        <field name="name">Retenues à la source</field>
+        <field name="res_model">edi.aib.withholding</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{'search_default_group_month': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Aucune retenue à la source pour le moment
+            </p>
+            <p>
+                Les retenues sont créées automatiquement à chaque paiement
+                d'une facture fournisseur portant une « Taxe retenue » (AIB, TVATE, PRNR, RIRF),
+                au prorata du montant réglé.
+            </p>
+        </field>
+    </record>
+
+    <menuitem id="menu_edi_aib_withholdings"
+              name="Retenues à la source"
+              parent="menu_edi_root"
+              action="action_edi_aib_withholding"
+              groups="group_edi_user"
+              sequence="30"/>
+
+</odoo>

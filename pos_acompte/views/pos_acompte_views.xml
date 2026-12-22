@@ -1,0 +1,265 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="pos_acompte_view_list" model="ir.ui.view">
+        <field name="name">pos.acompte.list</field>
+        <field name="model">pos.acompte</field>
+        <field name="arch" type="xml">
+            <list string="Acomptes de commande"
+                  decoration-success="state == 'used'"
+                  decoration-muted="state == 'refunded'">
+                <field name="name"/>
+                <field name="date"/>
+                <field name="partner_id"/>
+                <field name="date_pickup" optional="show"/>
+                <field name="config_id" optional="show"/>
+                <field name="payment_method_id" optional="hide"/>
+                <field name="amount" sum="Acomptes versés"/>
+                <field name="amount_used" optional="show" sum="Imputé"/>
+                <field name="amount_refunded" optional="hide" sum="Remboursé"/>
+                <field name="amount_residual" sum="Solde disponible"/>
+                <field name="state" widget="badge"
+                       decoration-info="state == 'open'"
+                       decoration-success="state == 'used'"/>
+                <field name="currency_id" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="pos_acompte_view_form" model="ir.ui.view">
+        <field name="name">pos.acompte.form</field>
+        <field name="model">pos.acompte</field>
+        <field name="arch" type="xml">
+            <form string="Acompte de commande">
+                <header>
+                    <button name="action_open_refund" type="object"
+                            string="Rembourser" class="btn-primary"
+                            invisible="amount_residual &lt;= 0"
+                            groups="point_of_sale.group_pos_manager"/>
+                    <button name="action_print_receipt" type="object"
+                            string="Imprimer le reçu"/>
+                    <!-- Rattrapage : une commande POS supprimee efface son
+                         imputation en SQL sans que le solde se recalcule.
+                         L'acompte parait alors solde a tort. -->
+                    <button name="action_recompute_amounts" type="object"
+                            string="Recalculer le solde"
+                            help="Recalcule le montant imputé et le solde à partir
+                                  des imputations réellement enregistrées."
+                            groups="point_of_sale.group_pos_manager"/>
+                    <button name="action_open_reset" type="object"
+                            string="Remettre en cours"
+                            help="Rend la totalité du montant versé disponible et
+                                  extourne l'écriture de remboursement."
+                            invisible="state == 'open' and amount_used == 0 and amount_refunded == 0"
+                            groups="point_of_sale.group_pos_manager"/>
+                    <field name="state" widget="statusbar"
+                           statusbar_visible="open,used"/>
+                </header>
+                <sheet>
+                    <widget name="web_ribbon" title="Remboursé" bg_color="text-bg-danger"
+                            invisible="state != 'refunded'"/>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name" readonly="1"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="partner_id" readonly="1"/>
+                            <field name="amount" readonly="1"/>
+                            <field name="payment_method_id" readonly="1"/>
+                            <field name="date_pickup"/>
+                            <field name="currency_id" invisible="1"/>
+                        </group>
+                        <group>
+                            <field name="amount_used" readonly="1"/>
+                            <field name="amount_refunded" readonly="1"
+                                   invisible="not amount_refunded"/>
+                            <field name="amount_residual" readonly="1"/>
+                            <field name="date" readonly="1"/>
+                            <field name="user_id" readonly="1"/>
+                            <field name="config_id" readonly="1"/>
+                        </group>
+                    </group>
+                    <field name="note" placeholder="Commande du client : contenu, précisions de fabrication, coordonnées…"/>
+                    <notebook>
+                        <page name="usages" string="Imputations sur ventes">
+                            <field name="usage_ids" readonly="1">
+                                <list>
+                                    <field name="date"/>
+                                    <field name="order_id"/>
+                                    <field name="amount"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page name="accounting" string="Comptabilité"
+                              groups="account.group_account_readonly">
+                            <div class="alert alert-info" role="alert"
+                                 invisible="move_id">
+                                L'écriture comptable de cet acompte sera passée
+                                à la clôture de la session de caisse, avec les
+                                autres écritures du point de vente
+                                (débit trésorerie / crédit 419100).
+                            </div>
+                            <group>
+                                <field name="move_id" readonly="1"/>
+                                <field name="statement_line_id" readonly="1"/>
+                                <field name="session_id" readonly="1"/>
+                            </group>
+                            <group string="Remboursement" invisible="not amount_refunded">
+                                <field name="refund_date" readonly="1"/>
+                                <field name="refund_move_id" readonly="1"/>
+                                <field name="refund_amount_posted" readonly="1"/>
+                                <field name="refund_statement_line_id" readonly="1"/>
+                                <field name="refund_session_id" readonly="1"/>
+                                <field name="refund_reason" readonly="1"/>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="pos_acompte_view_search" model="ir.ui.view">
+        <field name="name">pos.acompte.search</field>
+        <field name="model">pos.acompte</field>
+        <field name="arch" type="xml">
+            <search string="Acomptes">
+                <field name="name"/>
+                <field name="partner_id"/>
+                <field name="note"/>
+                <filter name="state_open" string="En cours"
+                        domain="[('state', '=', 'open')]"/>
+                <filter name="state_used" string="Soldés"
+                        domain="[('state', '=', 'used')]"/>
+                <filter name="state_refunded" string="Remboursés"
+                        domain="[('state', '=', 'refunded')]"/>
+                <separator/>
+                <filter name="pickup_late" string="Retrait dépassé"
+                        domain="[('date_pickup', '&lt;', context_today().strftime('%Y-%m-%d')), ('state', '=', 'open')]"/>
+                <group name="group_by">
+                    <filter name="group_partner" string="Client"
+                            context="{'group_by': 'partner_id'}"/>
+                    <filter name="group_config" string="Point de vente"
+                            context="{'group_by': 'config_id'}"/>
+                    <filter name="group_state" string="État"
+                            context="{'group_by': 'state'}"/>
+                    <filter name="group_date" string="Date"
+                            context="{'group_by': 'date'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_pos_acompte" model="ir.actions.act_window">
+        <field name="name">Acomptes de commande</field>
+        <field name="res_model">pos.acompte</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="pos_acompte_view_search"/>
+        <field name="context">{'search_default_state_open': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Aucun acompte enregistré</p>
+            <p>Les acomptes se saisissent en caisse (bouton « Acompte client »
+               dans le menu du point de vente) : aucun reçu normalisé n'est
+               émis, seul un reçu d'acompte interne est imprimé. Au retrait de
+               la commande, le mode de paiement « Acompte » impute le solde.</p>
+        </field>
+    </record>
+
+    <record id="pos_acompte_refund_view_form" model="ir.ui.view">
+        <field name="name">pos.acompte.refund.form</field>
+        <field name="model">pos.acompte.refund</field>
+        <field name="arch" type="xml">
+            <form string="Rembourser l'acompte">
+                <field name="acompte_id" invisible="1"/>
+                <field name="is_cash" invisible="1"/>
+                <field name="currency_id" invisible="1"/>
+                <group>
+                    <group>
+                        <field name="partner_id"/>
+                        <field name="payment_method_id"/>
+                        <field name="amount"/>
+                    </group>
+                    <group>
+                        <field name="session_id" invisible="not is_cash"
+                               required="is_cash" options="{'no_create': True}"/>
+                        <field name="reason" placeholder="Commande annulée par le client…"/>
+                    </group>
+                </group>
+                <div class="alert alert-warning" role="alert" invisible="not is_cash">
+                    Acompte versé en espèces : le remboursement crée une sortie
+                    de caisse sur la session choisie. Remettez l'argent au
+                    client et faites signer le justificatif imprimé.
+                </div>
+                <footer>
+                    <button name="action_refund" type="object"
+                            string="Rembourser" class="btn-primary"/>
+                    <button string="Annuler" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="pos_acompte_reset_view_form" model="ir.ui.view">
+        <field name="name">pos.acompte.reset.form</field>
+        <field name="model">pos.acompte.reset</field>
+        <field name="arch" type="xml">
+            <form string="Remettre l'acompte en cours">
+                <field name="acompte_id" invisible="1"/>
+                <field name="currency_id" invisible="1"/>
+                <field name="has_orders" invisible="1"/>
+                <div class="alert alert-info" role="alert">
+                    La totalité du montant versé redevient disponible.
+                    L'écriture d'encaissement est conservée — l'argent a bien
+                    été reçu. L'écriture de remboursement, elle, est extournée.
+                </div>
+                <group>
+                    <group>
+                        <field name="partner_id"/>
+                        <field name="amount"/>
+                    </group>
+                    <group>
+                        <field name="amount_used"
+                               invisible="not amount_used"/>
+                        <field name="amount_refunded"
+                               invisible="not amount_refunded"/>
+                        <field name="refund_move_id"
+                               invisible="not refund_move_id"/>
+                    </group>
+                </group>
+                <div class="alert alert-danger" role="alert"
+                     invisible="not has_orders">
+                    <p>
+                        Cet acompte est imputé sur <field name="order_names"
+                        class="oe_inline" readonly="1" nolabel="1"/>.
+                    </p>
+                    <p>
+                        La contrepartie comptable de ces imputations est déjà
+                        passée (débit 419100 / crédit 411). Rendre le solde
+                        disponible sans annuler la vente permettrait au client
+                        d'imputer une seconde fois un argent déjà consommé.
+                        <b>Annulez ou remboursez la vente d'abord.</b>
+                    </p>
+                    <field name="force"/>
+                </div>
+                <group>
+                    <field name="reason"
+                           placeholder="Acompte imputé sur la mauvaise vente…"/>
+                </group>
+                <footer>
+                    <button name="action_reset" type="object"
+                            string="Remettre en cours" class="btn-primary"/>
+                    <button string="Annuler" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <menuitem id="menu_pos_acompte" name="Acomptes de commande"
+              parent="point_of_sale.menu_point_root"
+              action="action_pos_acompte" sequence="45"
+              groups="point_of_sale.group_pos_user"/>
+
+</odoo>

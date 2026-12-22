@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="seq_production_delivery" model="ir.sequence">
+        <field name="name">Bon de livraison production → boutique</field>
+        <field name="code">production.delivery</field>
+        <field name="prefix">BL/%(year)s/</field>
+        <field name="padding">4</field>
+        <field name="company_id" eval="False"/>
+    </record>
+
+    <record id="seq_production_delivery_return" model="ir.sequence">
+        <field name="name">Retour d'écart de réception</field>
+        <field name="code">production.delivery.return</field>
+        <field name="prefix">RET-BL/%(year)s/</field>
+        <field name="padding">4</field>
+        <field name="company_id" eval="False"/>
+    </record>
+
+    <record id="seq_atelier_production" model="ir.sequence">
+        <field name="name">Fiche de production atelier</field>
+        <field name="code">atelier.production</field>
+        <field name="prefix">PROD/%(year)s/</field>
+        <field name="padding">4</field>
+        <field name="company_id" eval="False"/>
+    </record>
+</odoo>

@@ -1,0 +1,5 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_facture_scan_regle_invoice,facture.scan.regle facturation,model_facture_scan_regle,account.group_account_invoice,1,0,0,0
+access_facture_scan_regle_manager,facture.scan.regle responsable,model_facture_scan_regle,account.group_account_manager,1,1,1,1
+access_scan_ia_wizard_user,scan.ia.wizard utilisateur,model_scan_ia_wizard,base.group_user,1,1,1,0
+access_facture_scan_lecture_manager,facture.scan.lecture responsable,model_facture_scan_lecture,account.group_account_manager,1,0,0,1

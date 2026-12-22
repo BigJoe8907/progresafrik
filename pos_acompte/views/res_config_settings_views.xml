@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="res_config_settings_view_form_pos_acompte" model="ir.ui.view">
+        <field name="name">res.config.settings.form.pos.acompte</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="point_of_sale.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//app[@name='point_of_sale']" position="inside">
+                <block title="Acomptes de commande" id="pos_acompte_block">
+                    <setting string="Comptabilité des acomptes"
+                             help="Un acompte encaissé en caisse ne crée aucune commande POS : aucun reçu normalisé n'est émis. Il est crédité au compte d'avances clients, puis imputé sur la vente au retrait par le mode de paiement « Acompte ». Le bouton prépare le compte, le journal et le mode de paiement.">
+                        <button name="action_setup_pos_acompte" type="object"
+                                string="Configurer les acomptes" class="btn-primary mb-3"
+                                confirm="Rattacher le compte 419100 (avances clients), le journal d'OD et créer le mode de paiement « Acompte » sur les points de vente ?"/>
+                        <div class="row mt8">
+                            <label for="pos_acompte_account_id" class="col-lg-5 o_light_label"/>
+                            <field name="pos_acompte_account_id"/>
+                        </div>
+                        <div class="row mt8">
+                            <label for="pos_acompte_journal_id" class="col-lg-5 o_light_label"/>
+                            <field name="pos_acompte_journal_id"/>
+                        </div>
+                    </setting>
+                </block>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

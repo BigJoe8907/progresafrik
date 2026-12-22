@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="res_config_settings_view_form_internal_use" model="ir.ui.view">
+        <field name="name">res.config.settings.form.internal.use</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="stock.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//app[@name='stock']" position="inside">
+                <block title="Internal Consumption" name="internal_use_setting_container">
+                    <setting id="internal_use_account_setting"
+                             string="Internal Consumption Expense Account"
+                             help="Account charged when the warehouse keeper consumes goods internally. The product categories involved must use automated inventory valuation for the entry to be generated.">
+                        <field name="internal_use_account_id"
+                               options="{'no_create': True}"/>
+                    </setting>
+                    <setting id="internal_use_warehouse_setting"
+                             string="Default Warehouse"
+                             help="Warehouse the internal consumption transfers start from. It only fills in a new transfer: the warehouse stays free to change on each of them.">
+                        <field name="internal_use_warehouse_id"
+                               domain="[('company_id', '=', company_id)]"
+                               options="{'no_create': True}"/>
+                    </setting>
+                </block>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="marge_compute_wizard_view_form" model="ir.ui.view">
+        <field name="name">marge.compute.wizard.form</field>
+        <field name="model">marge.compute.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Calculer l'analyse des marges">
+                <div class="alert alert-info" role="alert">
+                    Le calcul reprend les prix, les couts et les ventes de la periode
+                    choisie. Il porte sur les articles vendus sur la periode ainsi que
+                    sur ceux qui restent en stock sans s'etre vendus, ces derniers
+                    immobilisant de la tresorerie sans contrepartie.
+                </div>
+                <group>
+                    <group>
+                        <field name="company_id" groups="base.group_multi_company"/>
+                    </group>
+                    <group>
+                        <field name="date_from"/>
+                        <field name="date_to"/>
+                    </group>
+                </group>
+                <footer>
+                    <button name="action_compute" type="object" string="Calculer"
+                            class="btn-primary"/>
+                    <button string="Annuler" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_marge_compute_wizard" model="ir.actions.act_window">
+        <field name="name">Calculer l'analyse</field>
+        <field name="res_model">marge.compute.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+</odoo>

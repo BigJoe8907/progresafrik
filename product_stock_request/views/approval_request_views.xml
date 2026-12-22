@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="approval_request_view_form_product" model="ir.ui.view">
+        <field name="name">approval.request.form.product.request</field>
+        <field name="model">approval.request</field>
+        <field name="inherit_id" ref="approvals.approval_request_view_form"/>
+        <field name="arch" type="xml">
+
+            <xpath expr="//field[@name='request_status']" position="before">
+                <button name="action_create_product" type="object"
+                        string="Creer le produit" class="btn-primary"
+                        groups="product_stock_request.group_product_request_responsible"
+                        invisible="not is_product_request or request_status != 'approved' or created_product_tmpl_id"/>
+            </xpath>
+
+            <xpath expr="//field[@name='approval_type']" position="after">
+                <field name="is_product_request" invisible="1"/>
+            </xpath>
+
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_view_created_product" type="object"
+                        class="oe_stat_button" icon="fa-cube"
+                        invisible="not created_product_tmpl_id">
+                    <div class="o_stat_info">
+                        <span class="o_stat_text">Produit cree</span>
+                    </div>
+                </button>
+            </xpath>
+
+            <xpath expr="//notebook" position="inside">
+                <page name="product_request_page" string="Creation de produit"
+                      invisible="not is_product_request">
+                    <group>
+                        <group string="Produit demande">
+                            <field name="product_designation"
+                                   required="is_product_request"
+                                   readonly="request_status != 'new'"/>
+                            <field name="product_uom_id"
+                                   required="is_product_request"
+                                   readonly="request_status != 'new'"/>
+                            <field name="created_product_tmpl_id" readonly="1"/>
+                        </group>
+                    </group>
+                    <separator string="Caracteristique / Description"/>
+                    <field name="product_characteristic"
+                           readonly="request_status != 'new'"
+                           placeholder="Decrivez les caracteristiques du produit recherche..."/>
+                </page>
+            </xpath>
+
+        </field>
+    </record>
+
+</odoo>

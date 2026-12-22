@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_res_bank_paie" model="ir.actions.act_window">
+        <field name="name">Banques Employés</field>
+        <field name="res_model">res.bank</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Ajouter une nouvelle banque
+            </p>
+        </field>
+    </record>
+
+    <menuitem id="menu_hr_bank_paie" name="Banques Employés" sequence="10"/>
+    <menuitem id="menu_hr_bank_paie_ajout"
+              name="Ajout Banques Employés"
+              parent="menu_hr_bank_paie"
+              action="action_res_bank_paie"
+              sequence="10"/>
+
+    <!--
+        << Générer ordre de virement >> a été retiré de la barre de menus.
+
+        L'assistant exige un lot de paie, et ouvert depuis un menu il n'en a
+        aucun : il s'ouvrait donc toujours sur un champ vide. Le geste utile
+        part du lot lui-même, où le bouton existe déjà. Une entrée de menu
+        qui ne peut pas aboutir apprend à se méfier de toutes les autres.
+
+        L'assistant, lui, reste : c'est le lot qui l'appelle quand la banque
+        source n'est pas renseignée. Une migration retire l'entrée des bases
+        où elle a déjà été créée.
+    -->
+</odoo>

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates id="template" xml:space="preserve">
+
+    <t t-name="sopai_pos.ClosePosPopupBrouillard"
+       t-inherit="point_of_sale.ClosePosPopup" t-inherit-mode="extension">
+        <xpath expr="//button[@t-on-click='downloadSalesReport']" position="replace">
+            <button class="button icon btn btn-secondary"
+                    t-on-click="downloadSalesReport"
+                    t-att-class="this.ui.isSmall ? 'w-100' : 'btn-lg ms-auto'"
+                    title="Imprimer le brouillard de caisse de la session">
+                Brouillard de caisse
+                <i t-if="!this.ui.isSmall" class="fa fa-print" role="img"/>
+            </button>
+        </xpath>
+    </t>
+
+</templates>

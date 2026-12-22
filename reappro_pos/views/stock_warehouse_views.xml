@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Chaque entrepot porte sa source : la superette se pilote sur la
+         caisse, le magasin de matieres premieres sur la consommation. -->
+    <record id="view_warehouse_form_reappro" model="ir.ui.view">
+        <field name="name">stock.warehouse.form.reappro</field>
+        <field name="model">stock.warehouse</field>
+        <field name="inherit_id" ref="stock.view_warehouse"/>
+        <field name="arch" type="xml">
+            <field name="code" position="after">
+                <field name="reappro_source"/>
+                <field name="reappro_categ_ids" widget="many2many_tags"
+                       options="{'no_create': True}"/>
+                <field name="reappro_excluded_categ_ids" widget="many2many_tags"
+                       options="{'no_create': True}"/>
+            </field>
+        </field>
+    </record>
+
+    <!-- Vue dediee : on regle la source de tous les entrepots d'un coup,
+         avant le premier calcul, plutot que fiche par fiche. -->
+    <record id="view_warehouse_list_reappro" model="ir.ui.view">
+        <field name="name">stock.warehouse.list.reappro</field>
+        <field name="model">stock.warehouse</field>
+        <field name="arch" type="xml">
+            <list string="Source de la demande par entrepot"
+                  editable="bottom" create="false" delete="false">
+                <field name="name" readonly="1"/>
+                <field name="code" readonly="1"/>
+                <field name="company_id" readonly="1"
+                       groups="base.group_multi_company"/>
+                <field name="reappro_source"/>
+                <field name="reappro_categ_ids" widget="many2many_tags"
+                       options="{'no_create': True}"/>
+                <field name="reappro_excluded_categ_ids"
+                       widget="many2many_tags"
+                       options="{'no_create': True}"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_reappro_warehouses" model="ir.actions.act_window">
+        <field name="name">Source de la demande par entrepot</field>
+        <field name="res_model">stock.warehouse</field>
+        <field name="view_mode">list</field>
+        <field name="view_id" ref="view_warehouse_list_reappro"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Aucun entrepot</p>
+            <p>
+                Chaque entrepot mesure sa demande a sa maniere : une superette
+                sur les tickets de caisse, un magasin de matieres premieres sur
+                ce qui part vers les ateliers. Reglez la source ici une fois
+                pour toutes ; le calcul respectera ensuite ce choix sans qu'on
+                ait a le redire.
+            </p>
+        </field>
+    </record>
+
+</odoo>

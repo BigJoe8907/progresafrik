@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+
+    <record id="cron_negative_stock" model="ir.cron">
+        <field name="name">Alertes - Detection stock theorique negatif</field>
+        <field name="model_id" ref="model_purchase_alert"/>
+        <field name="state">code</field>
+        <field name="code">model.cron_check_negative_stock()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">days</field>
+        <field name="active" eval="True"/>
+    </record>
+
+    <record id="cron_management_purchases" model="ir.cron">
+        <field name="name">Alertes - Detection multiplication achats gerance</field>
+        <field name="model_id" ref="model_purchase_alert"/>
+        <field name="state">code</field>
+        <field name="code">model.cron_check_management_purchases()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">days</field>
+        <field name="active" eval="True"/>
+    </record>
+
+    <record id="cron_new_supplier_payments" model="ir.cron">
+        <field name="name">Alertes - Fournisseurs crees puis payes immediatement</field>
+        <field name="model_id" ref="model_purchase_alert"/>
+        <field name="state">code</field>
+        <field name="code">model.cron_check_new_supplier_payments()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">days</field>
+        <field name="active" eval="True"/>
+    </record>
+
+    <record id="cron_duplicate_suppliers" model="ir.cron">
+        <field name="name">Alertes - Detection des doublons de fournisseurs</field>
+        <field name="model_id" ref="model_purchase_alert"/>
+        <field name="state">code</field>
+        <field name="code">model.cron_check_duplicate_suppliers()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">days</field>
+        <field name="active" eval="True"/>
+    </record>
+
+    <record id="cron_single_source" model="ir.cron">
+        <field name="name">Alertes - Recours durable a un fournisseur unique</field>
+        <field name="model_id" ref="model_purchase_alert"/>
+        <field name="state">code</field>
+        <field name="code">model.cron_check_single_source()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">months</field>
+        <field name="active" eval="True"/>
+    </record>
+
+</odoo>

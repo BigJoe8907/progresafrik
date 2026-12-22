@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="hr_payslip_run_view_form_inherit_ordre_virement" model="ir.ui.view">
+        <field name="name">hr.payslip.run.view.form.inherit.ordre.virement</field>
+        <field name="model">hr.payslip.run</field>
+        <field name="inherit_id" ref="hr_payroll.hr_payslip_run_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//group[1]" position="after">
+                <group string="Configuration Virement">
+                    <field name="bank_id" placeholder="Banque de l'entreprise qui paie"/>
+                </group>
+                <div class="o_row mb-3" invisible="not id">
+                    <button name="action_generate_virement"
+                            string="Générer Ordre de virement"
+                            type="object"
+                            icon="fa-money"
+                            class="btn-primary"/>
+                    <!--
+                        Deux documents, deux usages. L'ordre de virement
+                        s'imprime et se signe. L'export Excel, lui, se remet
+                        à la banque ou se charge sur son portail de
+                        virements groupés, quelle qu'elle soit.
+                    -->
+                    <button name="action_exporter_virements_excel"
+                            string="Export Excel des virements"
+                            type="object"
+                            icon="fa-file-excel-o"
+                            class="btn-secondary"/>
+                </div>
+            </xpath>
+        </field>
+    </record>
+</odoo>

@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates id="template" xml:space="preserve">
+
+   <!-- Extending PaymentScreenPaymentLines to add payment reference button -->
+   <t t-name="PosPaymentScreenPaymentLines"
+      t-inherit="point_of_sale.PaymentScreenPaymentLines"
+      t-inherit-mode="extension">
+
+      <!-- FIRST BUTTON BLOCK -->
+      <xpath expr="//span[hasclass('payment-name')]" position="after">
+         <t t-if="line.payment_method_id and this.pos.config.payment_reference_restrict 
+                  and this.pos.config.pay_ref_payment_method_ids.map((pm) => pm.id).includes(line.payment_method_id.id)">
+            <div class="button payment_reference_popup" 
+                 t-on-click="() => this.props.paymentReferencePopup(line)">
+               <t t-if="line.payment_reference">
+                  <b>
+                     <t t-esc="line.payment_reference"/>
+                  </b>
+               </t>
+               <t t-else="">
+                  <i class="fa fa-university"> Payment Reference</i>
+               </t>
+            </div>
+         </t>
+      </xpath>
+
+      <!-- SECOND BUTTON BLOCK -->
+      <xpath expr="//div[hasclass('payment-infos')]/t[@t-esc='line.payment_method_id?.name']" position="after">
+         <t t-if="line.payment_method_id and this.pos.config.payment_reference_restrict 
+                  and this.pos.config.pay_ref_payment_method_ids.map((pm) => pm.id).includes(line.payment_method_id.id)">
+            <div class="button payment_reference_popup" 
+                 t-on-click="() => this.props.paymentReferencePopup(line)">
+               <t t-if="line.payment_reference">
+                  <b>
+                     <t t-esc="line.payment_reference"/>
+                  </b>
+               </t>
+               <t t-else="">
+                  <i class="fa fa-university"> Payment Reference</i>
+               </t>
+            </div>
+         </t>
+      </xpath>
+   </t>
+
+   <!-- Extending PaymentScreen to customize payment method display -->
+   <t t-name="PosPaymentScreen"
+      t-inherit="point_of_sale.PaymentScreen"
+      t-inherit-mode="extension">
+
+      <!-- Main Payment Screen Layout -->
+      <xpath expr="//div[@class='payment-screen screen d-flex flex-column h-100 p-2 overflow-hidden gap-2']" position="replace">
+         <div class="payment-screen screen d-flex flex-column h-100 p-2 overflow-hidden gap-2">
+            <t t-call="point_of_sale.PaymentScreenDue"/>
+            <div class="d-flex flex-grow-1 flex-column overflow-y-auto gap-1">
+               <t t-call="point_of_sale.PaymentScreenMethods"/>
+            </div>
+            <PaymentScreenPaymentLines
+                paymentLines="paymentLines"
+                deleteLine.bind="deletePaymentLine"
+                sendForceDone.bind="sendForceDone"
+                sendPaymentReverse.bind="sendPaymentReverse"
+                sendPaymentCancel.bind="sendPaymentCancel"
+                sendPaymentRequest.bind="sendPaymentRequest"
+                selectLine.bind="selectPaymentLine"
+                updateSelectedPaymentline.bind="updateSelectedPaymentline"
+                paymentReferencePopup.bind="paymentReferencePopupFunction"
+                isRefundOrder="isRefundOrder"/>
+            <PaymentScreenStatus order="currentOrder"/>
+            <t t-call="point_of_sale.PaymentScreenButtons"/>
+            <div t-attf-class="d-flex switchpane gap-2 mt-2">
+               <t t-call="point_of_sale.PaymentScreenBack"/>
+               <t t-call="point_of_sale.PaymentScreenValidate"/>
+            </div>
+         </div>
+      </xpath>
+
+      <!-- Payment Summary Section -->
+      <xpath expr="//div[@class='payment-summary d-flex flex-grow-1 flex-column gap-1 overflow-y-auto py-3']" position="replace">
+         <div t-if="paymentLines.length" 
+              class="payment-summary d-flex flex-grow-1 flex-column gap-1 overflow-y-auto py-3">
+            <PaymentScreenStatus order="currentOrder"/>
+            <PaymentScreenPaymentLines
+                paymentLines="paymentLines"
+                deleteLine.bind="deletePaymentLine"
+                sendForceDone.bind="sendForceDone"
+                sendPaymentReverse.bind="sendPaymentReverse"
+                sendPaymentCancel.bind="sendPaymentCancel"
+                sendPaymentRequest.bind="sendPaymentRequest"
+                selectLine.bind="selectPaymentLine"
+                updateSelectedPaymentline.bind="updateSelectedPaymentline"
+                paymentReferencePopup.bind="paymentReferencePopupFunction"
+                isRefundOrder="isRefundOrder"/>
+         </div>
+      </xpath>
+   </t>
+</templates>

@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Colonne « Échéance » À L'ÉCRAN sur les échéanciers natifs.
+
+         Le moteur natif (_aged_partner_report_custom_engine_common) calcule
+         déjà une valeur `due_date` (COALESCE(date_maturity, date)) pour
+         chaque ligne, mais aucune colonne ne la publie. On déclare donc la
+         colonne + l'expression qui la lit (subformula = clé du dict retourné
+         par le moteur). Le repositionnement juste après « Date facture » est
+         fait par _custom_options_initializer dans le handler. -->
+
+    <!-- Échéancier clients (Aged Receivable) -->
+    <record id="aged_receivable_report_due_date" model="account.report.column">
+        <field name="name">Échéance</field>
+        <field name="expression_label">due_date</field>
+        <field name="figure_type">date</field>
+        <field name="sortable" eval="True"/>
+        <field name="sequence">99</field>
+        <field name="report_id" ref="account_reports.aged_receivable_report"/>
+    </record>
+    <record id="aged_receivable_line_due_date" model="account.report.expression">
+        <field name="label">due_date</field>
+        <field name="engine">custom</field>
+        <field name="formula">_report_custom_engine_aged_receivable</field>
+        <field name="subformula">due_date</field>
+        <field name="auditable" eval="False"/>
+        <field name="report_line_id" ref="account_reports.aged_receivable_line"/>
+    </record>
+
+    <!-- Échéancier fournisseurs (Aged Payable) -->
+    <record id="aged_payable_report_due_date" model="account.report.column">
+        <field name="name">Échéance</field>
+        <field name="expression_label">due_date</field>
+        <field name="figure_type">date</field>
+        <field name="sortable" eval="True"/>
+        <field name="sequence">99</field>
+        <field name="report_id" ref="account_reports.aged_payable_report"/>
+    </record>
+    <record id="aged_payable_line_due_date" model="account.report.expression">
+        <field name="label">due_date</field>
+        <field name="engine">custom</field>
+        <field name="formula">_report_custom_engine_aged_payable</field>
+        <field name="subformula">due_date</field>
+        <field name="auditable" eval="False"/>
+        <field name="report_line_id" ref="account_reports.aged_payable_line"/>
+    </record>
+</odoo>

@@ -1,0 +1,283 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_avance_achat_form" model="ir.ui.view">
+        <field name="name">avance.achat.form</field>
+        <field name="model">avance.achat</field>
+        <field name="arch" type="xml">
+            <form string="Demande d'achat direct">
+                <header>
+                    <button name="action_confirm" type="object"
+                            string="Confirmer" class="btn-primary"
+                            invisible="state != 'draft'"/>
+                    <button name="action_approve" type="object"
+                            string="Autoriser" class="btn-primary"
+                            invisible="state != 'to_approve'"
+                            groups="avance_achat.group_avance_approver"/>
+                    <button name="action_refuse" type="object" string="Refuser"
+                            invisible="state not in ('to_approve', 'approved')"
+                            groups="avance_achat.group_avance_approver"/>
+                    <button name="action_create_bill" type="object"
+                            string="Charger une facture" class="btn-primary"
+                            invisible="state not in ('approved', 'received', 'closed') or invoice_status == 'invoiced'"/>
+                    <button name="action_close" type="object"
+                            string="Cloturer"
+                            invisible="state != 'received'"/>
+                    <button name="action_correct" type="object"
+                            string="Corriger"
+                            invisible="state not in ('to_approve', 'approved', 'received')"
+                            groups="avance_achat.group_avance_admin"/>
+                    <button name="action_cancel" type="object" string="Annuler"
+                            invisible="state in ('received', 'closed', 'cancelled', 'refused')"/>
+                    <button name="action_reset_draft" type="object"
+                            string="Remettre en brouillon"
+                            invisible="state not in ('refused', 'cancelled', 'to_approve')"/>
+                    <field name="state" widget="statusbar"
+                           statusbar_visible="draft,to_approve,approved,received,closed"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_pickings" type="object"
+                                class="oe_stat_button" icon="fa-truck"
+                                invisible="picking_count == 0">
+                            <field name="picking_count" widget="statinfo"
+                                   string="Receptions"/>
+                        </button>
+                        <button name="action_view_bills" type="object"
+                                class="oe_stat_button" icon="fa-file-text-o"
+                                invisible="bill_count == 0">
+                            <field name="bill_count" widget="statinfo"
+                                   string="Factures"/>
+                        </button>
+                        <button name="action_view_payments" type="object"
+                                class="oe_stat_button" icon="fa-money"
+                                invisible="payment_count == 0">
+                            <field name="payment_count" widget="statinfo"
+                                   string="Paiements"/>
+                        </button>
+                    </div>
+                    <div class="alert alert-info" role="alert"
+                         invisible="state != 'approved'">
+                        Demande autorisee. Une <b>reception en attente</b> a
+                        ete generee : des que le receptionnaire la valide, la
+                        demande passe d'elle-meme en « Receptionnee » et les
+                        quantites recues remontent sur les lignes.
+                    </div>
+                    <div class="alert alert-danger" role="alert"
+                         invisible="state != 'refused'">
+                        <b>Demande refusee.</b>
+                        <field name="refuse_reason" readonly="1" nolabel="1"/>
+                    </div>
+                    <div class="oe_title">
+                        <h1><field name="name" readonly="1"/></h1>
+                    </div>
+                    <group>
+                        <group string="Demande">
+                            <field name="requester_id"
+                                   readonly="state != 'draft'"/>
+                            <field name="request_date"
+                                   readonly="state != 'draft'"/>
+                            <field name="warehouse_id"
+                                   readonly="state not in ('draft', 'to_approve')"/>
+                            <field name="destination_partner_id"
+                                   readonly="state not in ('draft', 'to_approve')"/>
+                            <field name="company_id"
+                                   groups="base.group_multi_company"/>
+                            <field name="currency_id" invisible="1"/>
+                        </group>
+                        <group string="Motif du recours a l'achat direct">
+                            <field name="reason"
+                                   readonly="state not in ('draft', 'to_approve')"/>
+                            <field name="nature_id"
+                                   readonly="state not in ('draft', 'to_approve')"/>
+                            <field name="reason_note"
+                                   readonly="state not in ('draft', 'to_approve')"/>
+                            <field name="origin" invisible="not origin"/>
+                        </group>
+                    </group>
+                    <group>
+                        <group string="Suivi">
+                            <field name="receipt_status"
+                                   invisible="state in ('draft', 'to_approve')"/>
+                            <field name="invoice_status"
+                                   invisible="state in ('draft', 'to_approve')"/>
+                            <field name="amount_residual"
+                                   invisible="bill_count == 0"/>
+                            <field name="amount_estimated"
+                                   readonly="state not in ('draft', 'to_approve')"/>
+                            <field name="amount_authorized"
+                                   readonly="state != 'to_approve'"
+                                   invisible="state == 'draft'"/>
+                        </group>
+                        <group string="Autorisation" invisible="state == 'draft'">
+                            <field name="approver_id"/>
+                            <field name="approve_date"/>
+                            <field name="receipt_user_id"
+                                   invisible="not receipt_user_id"/>
+                            <field name="receipt_date"
+                                   invisible="not receipt_date"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page name="lines" string="Articles">
+                            <field name="line_ids"
+                                   readonly="state not in ('draft', 'to_approve')">
+                                <list editable="bottom">
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="product_id"
+                                           options="{'no_create': True}"/>
+                                    <field name="name"/>
+                                    <field name="abc_class" optional="show"
+                                           widget="badge"
+                                           decoration-danger="abc_class == 'a'"
+                                           decoration-warning="abc_class == 'b'"
+                                           decoration-muted="abc_class == 'c'"/>
+                                    <field name="demand_profile" optional="show"/>
+                                    <field name="reappro_alert" optional="show"
+                                           widget="badge"
+                                           decoration-danger="reappro_alert in ('rupture', 'no_sale')"
+                                           decoration-warning="reappro_alert in ('dormant', 'low_rotation', 'trend_up', 'trend_down')"/>
+                                    <field name="qty_available" optional="show"/>
+                                    <field name="safety_stock" optional="show"/>
+                                    <field name="qty_to_order" optional="show"/>
+                                    <field name="quantity"/>
+                                    <field name="qty_received"/>
+                                    <field name="qty_invoiced"/>
+                                    <field name="product_uom_id"
+                                           groups="uom.group_uom"/>
+                                    <field name="price_unit"/>
+                                    <field name="price_subtotal" sum="Total"/>
+                                    <field name="partner_id"
+                                           options="{'no_create': True}"
+                                           width="180"/>
+                                    <field name="purchase_place" optional="hide"/>
+                                    <field name="purchase_date" optional="hide"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                </list>
+                            </field>
+                            <group class="oe_subtotal_footer oe_right">
+                                <field name="amount_total"/>
+                                <field name="amount_invoiced"/>
+                            </group>
+                        </page>
+                        <page name="receipt" string="Reception"
+                              invisible="state in ('draft', 'to_approve')">
+                            <group>
+                                <group string="Constat">
+                                    <field name="receipt_user_id"/>
+                                    <field name="receipt_date"/>
+                                    <field name="receipt_conform"/>
+                                </group>
+                                <group string="Observations">
+                                    <field name="receipt_note" nolabel="1"
+                                           placeholder="Quantite, qualite, destination, conformite avec la demande..."/>
+                                </group>
+                            </group>
+                        </page>
+                        <page name="note" string="Remarques">
+                            <field name="note" nolabel="1"/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_avance_achat_list" model="ir.ui.view">
+        <field name="name">avance.achat.list</field>
+        <field name="model">avance.achat</field>
+        <field name="arch" type="xml">
+            <list string="Demandes d'achat direct"
+                  decoration-info="state in ('draft', 'to_approve')"
+                  decoration-warning="state == 'approved'"
+                  decoration-muted="state in ('refused', 'cancelled')"
+                  decoration-success="state == 'closed'">
+                <field name="name"/>
+                <field name="request_date"/>
+                <field name="requester_id"/>
+                <field name="warehouse_id" optional="show"/>
+                <field name="destination_partner_id" optional="show"/>
+                <field name="nature_id" optional="hide"/>
+                <field name="amount_total" sum="Total"/>
+                <field name="amount_invoiced" sum="Facture"/>
+                <field name="amount_residual" sum="Reste a payer" optional="show"/>
+                <field name="receipt_status" widget="badge"
+                       decoration-warning="receipt_status == 'pending'"
+                       decoration-success="receipt_status == 'full'"/>
+                <field name="invoice_status" widget="badge"
+                       decoration-warning="invoice_status == 'to_invoice'"
+                       decoration-success="invoice_status == 'invoiced'"/>
+                <field name="state" widget="badge"
+                       decoration-warning="state == 'approved'"
+                       decoration-success="state == 'closed'"
+                       decoration-danger="state == 'refused'"/>
+                <field name="currency_id" column_invisible="1"/>
+                <field name="company_id" groups="base.group_multi_company"
+                       optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_avance_achat_search" model="ir.ui.view">
+        <field name="name">avance.achat.search</field>
+        <field name="model">avance.achat</field>
+        <field name="arch" type="xml">
+            <search string="Demandes d'achat direct">
+                <field name="name"/>
+                <field name="requester_id"/>
+                <field name="warehouse_id"/>
+                <field name="nature_id"/>
+                <filter name="filter_to_approve" string="A autoriser"
+                        domain="[('state', '=', 'to_approve')]"/>
+                <filter name="filter_to_receive" string="A receptionner"
+                        domain="[('state', '=', 'approved')]"/>
+                <filter name="filter_to_invoice" string="A facturer"
+                        domain="[('invoice_status', 'in', ('to_invoice', 'partial')), ('state', 'in', ('approved', 'received'))]"/>
+                <filter name="filter_open" string="En cours"
+                        domain="[('state', 'not in', ('closed', 'refused', 'cancelled'))]"/>
+                <separator/>
+                <filter name="filter_mine" string="Mes demandes"
+                        domain="[('requester_id', '=', uid)]"/>
+                <group name="group_by">
+                    <filter name="group_requester" string="Demandeur"
+                            context="{'group_by': 'requester_id'}"/>
+                    <filter name="group_warehouse" string="Entrepot"
+                            context="{'group_by': 'warehouse_id'}"/>
+                    <filter name="group_state" string="Etat"
+                            context="{'group_by': 'state'}"/>
+                    <filter name="group_month" string="Mois"
+                            context="{'group_by': 'request_date:month'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_avance_achat" model="ir.actions.act_window">
+        <field name="name">Demandes d'achat direct</field>
+        <field name="res_model">avance.achat</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_avance_achat_search"/>
+        <field name="context">{'search_default_filter_open': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Aucune demande d'achat direct</p>
+            <p>
+                Le circuit direct est derogatoire : il ne doit pas devenir un
+                mode normal d'approvisionnement pour des articles recurrents,
+                planifiables et disponibles aupres de fournisseurs references.
+            </p>
+        </field>
+    </record>
+
+    <record id="action_avance_achat_unsettled" model="ir.actions.act_window">
+        <field name="name">A receptionner</field>
+        <field name="res_model">avance.achat</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_avance_achat_search"/>
+        <field name="domain">[('state', '=', 'approved')]</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Aucune demande en attente de reception</p>
+        </field>
+    </record>
+
+</odoo>

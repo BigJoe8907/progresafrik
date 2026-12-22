@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <record id="view_pos_config_inherit_form" model="ir.ui.view">
+        <field name="name">pos.payment.pos.config.type</field>
+        <field name="model">pos.config</field>
+        <field name="inherit_id" ref="point_of_sale.pos_config_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[@id='title']" position="after">
+                <div class="row mt16 o_settings_container" >`
+                    <div class="col-12 col-lg-6 o_setting_box">
+                        <div class="o_setting_left_pane">
+                            <field name="payment_reference_restrict" readonly="has_active_session"  />
+                        </div>
+                        <div class="o_setting_right_pane" >
+                            <label for="payment_reference_restrict"/>
+                            <div class="text-muted">
+                                Allow to Payment Reference per session and payment method
+                            </div>
+
+                            <div class="content-group" >
+                               
+
+                                <div class="row" invisible="not payment_reference_restrict" >
+                                    <div class="text-muted">
+                                       <b> Select payment method</b>
+                                    </div>
+                                    <field name="payment_method_ids" invisible="1"/>
+                                    <field name="pay_ref_payment_method_ids" colspan="10" nolabel="1" widget="many2many_tags" readonly="has_active_session" options="{'no_create': True}" domain="[('id','in',payment_method_ids)]"/>
+                                </div>
+
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </xpath>
+        </field>
+    </record>
+    <record id="view_pos_pos_form" model="ir.ui.view">
+        <field name="name">pos.order.pos.order.type</field>
+        <field name="model">pos.order</field>
+        <field name="inherit_id" ref="point_of_sale.view_pos_pos_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//page[@name='payments']//field[@name='payment_method_id']" position="after">
+                <field name="payment_reference" />
+                <field name="other_details" />
+            </xpath>
+        </field>
+    </record>
+    <record id="view_pos_payment_inherit_form" model="ir.ui.view">
+        <field name="name">pos.payment.pos.payment.type</field>
+        <field name="model">pos.payment</field>
+        <field name="inherit_id" ref="point_of_sale.view_pos_payment_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='session_id']" position="after">
+                <field name="payment_reference"/>
+                <field name="other_details"/>
+            </xpath>
+        </field>
+    </record>
+    <record id="view_pos_payment_inherit_tree" model="ir.ui.view">
+        <field name="name">pos.payment.pos.payment.type.tree</field>
+        <field name="model">pos.payment</field>
+        <field name="inherit_id" ref="point_of_sale.view_pos_payment_tree"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='payment_method_id']" position="after">
+                <field name="payment_reference"/>
+                <field name="other_details"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- List view -->
+    <record id="nc_user_profile_view_list" model="ir.ui.view">
+        <field name="name">nc.user.profile.list</field>
+        <field name="model">nc.user.profile</field>
+        <field name="arch" type="xml">
+            <list string="Profiles" decoration-muted="not is_active_now">
+                <field name="name"/>
+                <field name="user_ids" widget="many2many_tags" optional="show"/>
+                <field name="date_from" optional="hide"/>
+                <field name="date_to" optional="hide"/>
+                <field name="is_active_now" widget="boolean_toggle" optional="show"/>
+                <field name="color" widget="color_picker" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Form view -->
+    <record id="nc_user_profile_view_form" model="ir.ui.view">
+        <field name="name">nc.user.profile.form</field>
+        <field name="model">nc.user.profile</field>
+        <field name="arch" type="xml">
+            <form string="Profile">
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_users" type="object"
+                                class="oe_stat_button" icon="fa-users">
+                            <field name="user_ids" widget="statinfo" string="Users"/>
+                        </button>
+                    </div>
+                    <widget name="web_ribbon" title="Inactive"
+                            bg_color="text-bg-danger"
+                            invisible="is_active_now"/>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name" placeholder="Profile name..."/></h1>
+                    </div>
+                    <group>
+                        <group string="Validity">
+                            <field name="date_from"/>
+                            <field name="date_to"/>
+                            <field name="is_active_now" readonly="1"/>
+                        </group>
+                        <group string="Display">
+                            <field name="color" widget="color_picker"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Users" name="users">
+                            <field name="user_ids" widget="many2many_tags"/>
+                        </page>
+                        <page string="Permissions" name="permissions">
+                            <field name="implied_ids" widget="many2many_tags"
+                                   string="Inherited Groups"/>
+                            <field name="model_access" mode="list" readonly="1">
+                                <list>
+                                    <field name="model_id"/>
+                                    <field name="perm_read"/>
+                                    <field name="perm_write"/>
+                                    <field name="perm_create"/>
+                                    <field name="perm_unlink"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Description" name="description">
+                            <field name="description" placeholder="Free-form notes..."/>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- Search view -->
+    <record id="nc_user_profile_view_search" model="ir.ui.view">
+        <field name="name">nc.user.profile.search</field>
+        <field name="model">nc.user.profile</field>
+        <field name="arch" type="xml">
+            <search string="Search Profiles">
+                <field name="name"/>
+                <field name="user_ids"/>
+                <!-- V19: filtering / group-by on the date-derived
+                     ``is_active_now`` compute is rejected by the search-view
+                     validator even when ``store=True``.  Use date filters
+                     instead. -->
+                <filter name="has_validity_window" string="Has validity window"
+                        domain="['|', ('date_from','!=',False), ('date_to','!=',False)]"/>
+            </search>
+        </field>
+    </record>
+
+    <!-- Action -->
+    <record id="nc_user_profile_action" model="ir.actions.act_window">
+        <field name="name">Profiles</field>
+        <field name="res_model">nc.user.profile</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="nc_user_profile_view_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Create your first access profile.</p>
+            <p>A profile wraps an Odoo group with extra metadata (users, dates, colour).</p>
+        </field>
+    </record>
+
+</odoo>

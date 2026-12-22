@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_stock_internal_use_report_pivot" model="ir.ui.view">
+        <field name="name">stock.internal.use.report.pivot</field>
+        <field name="model">stock.internal.use.report</field>
+        <field name="arch" type="xml">
+            <pivot string="Internal Consumption" sample="1">
+                <field name="product_id" type="row"/>
+                <field name="date" interval="month" type="col"/>
+                <field name="value" type="measure"/>
+                <field name="quantity" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="view_stock_internal_use_report_graph" model="ir.ui.view">
+        <field name="name">stock.internal.use.report.graph</field>
+        <field name="model">stock.internal.use.report</field>
+        <field name="arch" type="xml">
+            <graph string="Internal Consumption" type="bar" sample="1">
+                <field name="date" interval="month"/>
+                <field name="value" type="measure"/>
+            </graph>
+        </field>
+    </record>
+
+    <record id="view_stock_internal_use_report_list" model="ir.ui.view">
+        <field name="name">stock.internal.use.report.list</field>
+        <field name="model">stock.internal.use.report</field>
+        <field name="arch" type="xml">
+            <list string="Internal Consumption" create="false" sample="1">
+                <field name="date"/>
+                <field name="picking_id"/>
+                <field name="product_id"/>
+                <field name="product_categ_id" optional="hide"/>
+                <field name="quantity" sum="Quantity"/>
+                <field name="product_uom_id" string="Unit"/>
+                <field name="location_id" optional="hide"/>
+                <field name="user_id" optional="show"/>
+                <field name="recipient" optional="show"/>
+                <field name="reason" optional="show"/>
+                <field name="warehouse_id" optional="hide"/>
+                <field name="currency_id" column_invisible="1"/>
+                <field name="value" sum="Value" widget="monetary"/>
+                <field name="company_id" groups="base.group_multi_company"
+                       optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_stock_internal_use_report_search" model="ir.ui.view">
+        <field name="name">stock.internal.use.report.search</field>
+        <field name="model">stock.internal.use.report</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="product_id"/>
+                <field name="picking_id"/>
+                <field name="user_id"/>
+                <field name="product_categ_id"/>
+                <field name="recipient"/>
+                <field name="reason"/>
+                <filter name="consumption" string="Consumption Only" domain="[('quantity', '&gt;', 0)]"/>
+                <filter name="returns" string="Returns to Stock Only" domain="[('quantity', '&lt;', 0)]"/>
+                <filter name="group_product" string="Product" context="{'group_by': 'product_id'}"/>
+                <filter name="group_categ" string="Product Category" context="{'group_by': 'product_categ_id'}"/>
+                <filter name="group_user" string="Warehouse Keeper" context="{'group_by': 'user_id'}"/>
+                <filter name="group_recipient" string="Recipient" context="{'group_by': 'recipient'}"/>
+                <filter name="group_reason" string="Reason for Consumption" context="{'group_by': 'reason'}"/>
+                <filter name="group_warehouse" string="Warehouse" context="{'group_by': 'warehouse_id'}"/>
+                <filter name="group_location" string="Stock Location" context="{'group_by': 'location_id'}"/>
+                <filter name="group_date" string="Month" context="{'group_by': 'date:month'}"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_stock_internal_use_report" model="ir.actions.act_window">
+        <field name="name">Internal Consumption</field>
+        <field name="res_model">stock.internal.use.report</field>
+        <field name="view_mode">list,pivot,graph</field>
+        <field name="search_view_id" ref="view_stock_internal_use_report_search"/>
+        <field name="context">{'search_default_group_product': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                No internal consumption recorded yet
+            </p>
+            <p>
+                Every transfer validated with the <b>Internal Consumption</b> operation
+                type shows up here, with the quantity and the value taken out of
+                the stock.
+            </p>
+        </field>
+    </record>
+
+    <menuitem id="menu_stock_internal_use_report"
+              name="Internal Consumption"
+              parent="stock.menu_warehouse_report"
+              action="action_stock_internal_use_report"
+              sequence="55"
+              groups="stock.group_stock_user"/>
+
+</odoo>

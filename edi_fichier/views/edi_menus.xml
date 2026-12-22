@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!--
+        Le module s'intègre dans le module Comptabilité, sous l'onglet
+        « Comptabilité » (account.menu_finance_entries), totalement en
+        bas (sequence très élevée).
+    -->
+    <menuitem id="menu_edi_root"
+              name="Fichier EDI"
+              parent="account.menu_finance_entries"
+              sequence="999"/>
+
+    <menuitem id="menu_edi_generate"
+              name="Générer un fichier EDI"
+              parent="menu_edi_root"
+              action="action_edi_export_wizard"
+              groups="group_edi_user"
+              sequence="10"/>
+
+    <menuitem id="menu_edi_declarations"
+              name="Déclarations EDI"
+              parent="menu_edi_root"
+              action="action_edi_declaration"
+              groups="group_edi_user"
+              sequence="20"/>
+
+    <menuitem id="menu_edi_configuration"
+              name="Configuration EDI"
+              parent="menu_edi_root"
+              groups="group_edi_manager"
+              sequence="90"/>
+
+    <menuitem id="menu_edi_config_templates"
+              name="Modèles EDI"
+              parent="menu_edi_configuration"
+              action="action_edi_template"
+              groups="group_edi_manager"
+              sequence="10"/>
+
+</odoo>

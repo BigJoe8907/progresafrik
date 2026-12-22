@@ -1,0 +1,198 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="production_delivery_view_form" model="ir.ui.view">
+        <field name="name">production.delivery.form</field>
+        <field name="model">production.delivery</field>
+        <field name="arch" type="xml">
+            <form string="Bon de livraison production → boutique">
+                <header>
+                    <button name="action_load_atelier_stock" type="object"
+                            string="Charger le stock de l'atelier"
+                            invisible="state != 'draft'"/>
+                    <button name="action_send" type="object" string="Envoyer à la boutique"
+                            class="btn-primary" invisible="state != 'draft'"/>
+                    <button name="action_confirm_reception" type="object"
+                            string="Valider la réception" class="btn-primary"
+                            invisible="state != 'sent' or is_atelier_worker"/>
+                    <button name="action_refuse_reception" type="object"
+                            string="Refuser la réception"
+                            invisible="state != 'sent' or is_atelier_worker"/>
+                    <button name="action_reset_draft" type="object"
+                            string="Remettre en brouillon"
+                            invisible="state not in ('refused', 'cancel')"/>
+                    <button name="action_cancel" type="object" string="Annuler"
+                            invisible="state in ('received', 'cancel')"/>
+                    <button name="action_cancel" type="object"
+                            string="Annuler (avec retour du stock)"
+                            invisible="state != 'received'"
+                            confirm="Annuler ce bon reçu ? Les produits seront repris de la boutique vers l'atelier par un mouvement de retour."/>
+                    <field name="state" widget="statusbar"
+                           statusbar_visible="draft,sent,received"/>
+                </header>
+                <sheet>
+                    <widget name="web_ribbon" title="Reçue" bg_color="text-bg-success"
+                            invisible="state != 'received'"/>
+                    <widget name="web_ribbon" title="Refusée" bg_color="text-bg-danger"
+                            invisible="state != 'refused'"/>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_picking" type="object"
+                                class="oe_stat_button" icon="fa-truck"
+                                invisible="picking_count == 0 or not can_see_sent_qty">
+                            <field name="picking_count" widget="statinfo" string="Transfert"/>
+                        </button>
+                        <button name="action_view_returns" type="object"
+                                class="oe_stat_button" icon="fa-reply"
+                                invisible="return_count == 0">
+                            <field name="return_count" widget="statinfo" string="Retours d'écart"/>
+                        </button>
+                    </div>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name" readonly="1"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="source_warehouse_id"
+                                   readonly="state != 'draft'"/>
+                            <field name="boutique_warehouse_id"
+                                   readonly="state != 'draft'"/>
+                            <field name="date" readonly="state != 'draft'"/>
+                        </group>
+                        <group>
+                            <field name="sent_by_id" invisible="state == 'draft'"/>
+                            <field name="sent_date" invisible="state == 'draft'"/>
+                            <field name="received_by_id"
+                                   invisible="state not in ('received',)"/>
+                            <field name="reception_date"
+                                   invisible="state not in ('received',)"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+                    <field name="refusal_reason" invisible="state != 'refused'"
+                           readonly="1"/>
+                    <field name="allowed_category_ids" invisible="1"/>
+                    <field name="is_atelier_worker" invisible="1"/>
+                    <field name="can_see_sent_qty" invisible="1"/>
+                    <div class="alert alert-info" role="alert"
+                         invisible="state != 'sent' or can_see_sent_qty">
+                        Réception à l'aveugle : saisissez dans « Quantité reçue »
+                        ce que vous avez <b>physiquement compté</b>, produit par
+                        produit. Les quantités envoyées par l'atelier ne sont pas
+                        affichées ; le système calcule les écarts à la validation
+                        et les envoie à l'atelier pour confirmation.
+                    </div>
+                    <notebook>
+                        <page name="lines" string="Produits">
+                            <field name="line_ids">
+                                <list editable="bottom">
+                                    <field name="product_id"
+                                           domain="[('type', '=', 'consu'), ('categ_id', 'in', parent.allowed_category_ids)]"
+                                           readonly="parent.state != 'draft'"/>
+                                    <field name="available_qty"
+                                           readonly="1" optional="show"
+                                           column_invisible="not parent.can_see_sent_qty"/>
+                                    <field name="quantity"
+                                           readonly="parent.state != 'draft'"
+                                           column_invisible="not parent.can_see_sent_qty"/>
+                                    <field name="received_qty"
+                                           readonly="parent.state != 'sent'"/>
+                                    <field name="reception_diff"
+                                           decoration-danger="reception_diff != 0"
+                                           optional="show"
+                                           column_invisible="not parent.can_see_sent_qty"/>
+                                    <field name="product_uom_id"/>
+                                    <field name="sale_price"
+                                           readonly="parent.state != 'draft'"/>
+                                    <!-- Valeur envoyée = quantité envoyée × prix :
+                                         soumise à la MÊME restriction que la
+                                         quantité, sinon la réception à l'aveugle
+                                         se déduit par division. -->
+                                    <field name="sale_value" sum="Total"
+                                           optional="show"
+                                           column_invisible="not parent.can_see_sent_qty"/>
+                                    <field name="received_value" sum="Total"
+                                           optional="show"/>
+                                </list>
+                            </field>
+                            <group class="oe_subtotal_footer oe_right">
+                                <field name="total_sale_value"
+                                       invisible="not can_see_sent_qty"/>
+                                <field name="total_received_value"
+                                       invisible="state != 'received'"/>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="production_delivery_view_list" model="ir.ui.view">
+        <field name="name">production.delivery.list</field>
+        <field name="model">production.delivery</field>
+        <field name="arch" type="xml">
+            <list string="Bons de livraison production → boutique"
+                  decoration-muted="state == 'cancel'"
+                  decoration-info="state == 'sent'"
+                  decoration-success="state == 'received'"
+                  decoration-danger="state == 'refused'">
+                <field name="name"/>
+                <field name="date"/>
+                <field name="source_warehouse_id"/>
+                <field name="boutique_warehouse_id" optional="show"/>
+                <field name="sent_by_id" optional="hide"/>
+                <field name="received_by_id" optional="hide"/>
+                <field name="total_received_value" sum="Total" optional="show"/>
+                <field name="state" widget="badge"
+                       decoration-info="state == 'sent'"
+                       decoration-success="state == 'received'"
+                       decoration-danger="state == 'refused'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="production_delivery_view_search" model="ir.ui.view">
+        <field name="name">production.delivery.search</field>
+        <field name="model">production.delivery</field>
+        <field name="arch" type="xml">
+            <search string="Bons de livraison">
+                <field name="name"/>
+                <field name="source_warehouse_id"/>
+                <filter name="state_draft" string="Brouillon"
+                        domain="[('state', '=', 'draft')]"/>
+                <filter name="state_sent" string="À réceptionner"
+                        domain="[('state', '=', 'sent')]"/>
+                <filter name="state_received" string="Reçues"
+                        domain="[('state', '=', 'received')]"/>
+                <filter name="state_refused" string="Refusées"
+                        domain="[('state', '=', 'refused')]"/>
+                <group name="group_by">
+                    <filter name="group_source" string="Atelier"
+                            context="{'group_by': 'source_warehouse_id'}"/>
+                    <filter name="group_state" string="État"
+                            context="{'group_by': 'state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_production_delivery" model="ir.actions.act_window">
+        <field name="name">Bons de livraison production → boutique</field>
+        <field name="res_model">production.delivery</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="production_delivery_view_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Créez un bon de livraison</p>
+            <p>L'atelier envoie les produits à la boutique, qui valide la réception.</p>
+        </field>
+    </record>
+
+    <menuitem id="menu_production_delivery_root" name="Atelier"
+              parent="stock.menu_stock_root" sequence="15"/>
+    <menuitem id="menu_production_delivery" name="Livraisons → boutique"
+              parent="menu_production_delivery_root"
+              action="action_production_delivery" sequence="20"/>
+
+</odoo>

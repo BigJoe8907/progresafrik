@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="action_purchase_alerts" model="ir.actions.act_window">
+        <field name="name">Alertes Achats</field>
+        <field name="res_model">purchase.alert</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="purchase_alert_view_search"/>
+        <field name="context">{'search_default_state_open': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Aucune alerte sur le circuit achats</p>
+        </field>
+    </record>
+
+    <menuitem id="menu_alerts_root" name="Alertes Achats"
+              action="action_purchase_alerts" sequence="80"
+              groups="alertes_achats.group_alert_manager"/>
+
+</odoo>

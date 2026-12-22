@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="reappro_compute_wizard_view_form" model="ir.ui.view">
+        <field name="name">reappro.compute.wizard.form</field>
+        <field name="model">reappro.compute.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Calculer l'analyse de reapprovisionnement">
+                <div class="alert alert-info" role="alert">
+                    Le calcul relit l'historique sur la periode choisie et en
+                    deduit, pour chaque produit et chaque entrepot, la
+                    consommation journaliere, le stock de securite et le point
+                    de commande. Tous les entrepots de la societe sont traites,
+                    <b>chacun selon la source reglee sur sa fiche</b> : caisse
+                    pour la superette, consommation pour les matieres
+                    premieres. Les references exclues du pilotage sont
+                    recalculees mais ne remontent ni dans les alertes ni dans
+                    les regles de reappro.
+                </div>
+                <group>
+                    <group>
+                        <field name="company_id" groups="base.group_multi_company"/>
+                        <field name="warehouse_ids" invisible="1"/>
+                        <field name="source" invisible="1"/>
+                        <field name="sync_orderpoint"/>
+                    </group>
+                    <group>
+                        <field name="date_from"/>
+                        <field name="date_to"/>
+                    </group>
+                </group>
+                <div class="text-muted">
+                    <a type="action"
+                       name="%(reappro_pos.action_reappro_warehouses)d">
+                        Verifier la source de chaque entrepot
+                    </a>
+                </div>
+                <footer>
+                    <button name="action_compute" type="object" string="Calculer"
+                            class="btn-primary"/>
+                    <button string="Annuler" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_reappro_compute_wizard" model="ir.actions.act_window">
+        <field name="name">Calculer l'analyse</field>
+        <field name="res_model">reappro.compute.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+</odoo>

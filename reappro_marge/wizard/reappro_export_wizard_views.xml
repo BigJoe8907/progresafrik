@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="reappro_export_wizard_view_form" model="ir.ui.view">
+        <field name="name">reappro.export.wizard.form</field>
+        <field name="model">reappro.export.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Exporter le rapport">
+                <div class="alert alert-info" role="alert">
+                    Le classeur exporte reprend, pour chaque entrepot retenu,
+                    une feuille nommee d'apres le magasin avec le detail des
+                    references qui correspondent aux filtres choisis, plus
+                    une feuille <b>Marge et rentabilite</b> avec la situation
+                    de marge de ces memes articles. Chaque filtre est
+                    optionnel, et chacun accepte plusieurs cases cochees a la
+                    fois (ex. Urgent + Prioritaire, ou Classe A + Classe B) :
+                    ne rien cocher sur un critere revient a ne pas filtrer
+                    dessus.
+                </div>
+                <group>
+                    <group>
+                        <field name="company_id" groups="base.group_multi_company"/>
+                        <field name="warehouse_ids" widget="many2many_tags"
+                               domain="[('company_id', '=', company_id)]"/>
+                        <field name="categ_ids" widget="many2many_tags"/>
+                    </group>
+                </group>
+                <group>
+                    <group string="Urgence">
+                        <field name="urgency_critical"/>
+                        <field name="urgency_high"/>
+                        <field name="urgency_medium"/>
+                        <field name="urgency_none"/>
+                    </group>
+                    <group string="Classe ABC">
+                        <field name="abc_a"/>
+                        <field name="abc_b"/>
+                        <field name="abc_c"/>
+                    </group>
+                    <group string="Profil de demande">
+                        <field name="profile_regular"/>
+                        <field name="profile_erratic"/>
+                        <field name="profile_intermittent"/>
+                        <field name="profile_lumpy"/>
+                        <field name="profile_none"/>
+                    </group>
+                </group>
+                <footer>
+                    <button name="action_export" type="object" string="Exporter"
+                            class="btn-primary"/>
+                    <button string="Annuler" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_reappro_export_wizard" model="ir.actions.act_window">
+        <field name="name">Exporter le rapport</field>
+        <field name="res_model">reappro.export.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+</odoo>

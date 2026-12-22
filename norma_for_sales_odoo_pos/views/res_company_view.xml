@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <record id="res_company_custom_inherit_form_view" model="ir.ui.view">
+            <field name="name">res_company_inherit.inherit_form_view</field>
+            <field name="model">res.company</field>
+            <field name="inherit_id" ref="base.view_company_form" />
+            <field name="arch" type="xml">
+                <xpath expr="//page[@name='general_info']" position="after">
+                    <page string="Paramètres Normalisation">
+                        <group>
+                            <group>
+                                <field name="pos_normalization_active" widget="boolean_toggle"/>
+                                <div colspan="2" class="text-muted" invisible="pos_normalization_active">
+                                    Normalisation P.O.S désactivée : les encaissements sont enregistrés
+                                    sans envoi à la DGI et marqués « À normaliser ».
+                                </div>
+                                <field name="pos_normalization_failure_threshold"
+                                       invisible="not pos_normalization_active"/>
+                                <field name="pos_normalization_auto_paused" invisible="1"/>
+                                <div colspan="2" class="alert alert-warning" role="alert"
+                                     invisible="not pos_normalization_auto_paused">
+                                    <strong>Normalisation suspendue automatiquement.</strong>
+                                    e-MECeF n'a pas répondu à plusieurs reprises : les encaissements
+                                    passent sans attente et sont marqués « À normaliser ». La reprise
+                                    est automatique dès que la DGI répond de nouveau (vérification
+                                    toutes les 15 minutes).
+                                    <field name="pos_normalization_paused_since" readonly="1"/>
+                                    <field name="pos_normalization_last_error" readonly="1"/>
+                                    <button name="action_resume_normalization" string="Tester et reprendre maintenant"
+                                            icon="fa-refresh" type="object" class="btn btn-warning"/>
+                                </div>
+                                <field name="company_ifu"/>
+                                <field name="company_rccm"/>
+                                <field name="company_regime"/>
+                                <field name="company_token" widget="text"/>
+                                <field name="company_gecart"/>
+                                <field name="company_ecart" invisible="not company_gecart" required="company_gecart"/>
+                                <field name="company_mode" widget="radio" options="{'horizontal': true}"/>
+                            </group>
+                            <group colspan="2" col="2" style="margin-top:30px">
+                                <button name="check_status" invisible="not company_token or company_token==''" string="Tester la connexion" icon="fa-gear" type="object" class="btn btn-info"/>
+                            </group>
+                        </group>
+                    </page>
+                </xpath>
+            </field>
+        </record>
+    </data>
+</odoo>

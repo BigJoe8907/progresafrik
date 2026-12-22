@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="analytic_plan_destination" model="account.analytic.plan">
+        <field name="name">Destination invendu</field>
+    </record>
+    <record id="analytic_plan_point_de_vente" model="account.analytic.plan">
+        <field name="name">Point de vente</field>
+    </record>
+    <record id="analytic_plan_famille" model="account.analytic.plan">
+        <field name="name">Famille produit</field>
+    </record>
+    <record id="analytic_plan_cause" model="account.analytic.plan">
+        <field name="name">Cause</field>
+    </record>
+</odoo>

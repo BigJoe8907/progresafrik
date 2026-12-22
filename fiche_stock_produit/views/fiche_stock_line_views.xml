@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="fiche_stock_line_view_list" model="ir.ui.view">
+        <field name="name">fiche.stock.line.list</field>
+        <field name="model">fiche.stock.line</field>
+        <field name="arch" type="xml">
+            <list string="Fiche de stock" create="false" delete="false"
+                  edit="false" default_order="product_id, sequence, date, id"
+                  decoration-bf="line_type != 'move'"
+                  decoration-info="line_type == 'initial'"
+                  decoration-success="line_type == 'final'">
+                <field name="date"/>
+                <field name="product_id"/>
+                <field name="origin"/>
+                <field name="reference"/>
+                <field name="location_id"/>
+                <field name="qty_in" sum="Total entrées"
+                       class="text-success fw-bold"/>
+                <field name="qty_out" sum="Total sorties"
+                       class="text-danger fw-bold"/>
+                <field name="balance" class="fw-bold"/>
+                <field name="partner_id" optional="hide"/>
+                <field name="lot_id" optional="hide"
+                       groups="stock.group_production_lot"/>
+                <field name="product_uom_id" optional="hide"
+                       groups="uom.group_uom"/>
+                <field name="line_type" column_invisible="True"/>
+                <field name="sequence" column_invisible="True"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="fiche_stock_line_view_search" model="ir.ui.view">
+        <field name="name">fiche.stock.line.search</field>
+        <field name="model">fiche.stock.line</field>
+        <field name="arch" type="xml">
+            <search string="Fiche de stock">
+                <field name="product_id"/>
+                <field name="origin" string="Référence origine"/>
+                <field name="reference" string="Référence mouvement"/>
+                <field name="location_id"/>
+                <filter name="moves_only" string="Mouvements seuls"
+                        domain="[('line_type', '=', 'move')]"/>
+                <filter name="entries" string="Entrées"
+                        domain="[('qty_in', '&gt;', 0)]"/>
+                <filter name="exits" string="Sorties"
+                        domain="[('qty_out', '&gt;', 0)]"/>
+                <group name="group_by">
+                    <filter name="group_product" string="Produit"
+                            context="{'group_by': 'product_id'}"/>
+                    <filter name="group_location" string="Emplacement"
+                            context="{'group_by': 'location_id'}"/>
+                    <filter name="group_date" string="Date"
+                            context="{'group_by': 'date:month'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+</odoo>

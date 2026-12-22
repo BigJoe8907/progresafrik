@@ -1,0 +1,243 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- ============================================================ -->
+    <!-- Formulaire de la commande                                     -->
+    <!-- ============================================================ -->
+    <record id="purchase_order_form_circuit" model="ir.ui.view">
+        <field name="name">purchase.order.form.circuit.commande</field>
+        <field name="model">purchase.order</field>
+        <field name="inherit_id" ref="purchase.purchase_order_form"/>
+        <field name="priority">120</field>
+        <field name="arch" type="xml">
+
+            <!-- Confirmer devient « Soumettre au contrôle » -->
+            <xpath expr="//header/button[@id='draft_confirm']" position="attributes">
+                <attribute name="invisible">state != 'draft' or circuit_enabled</attribute>
+            </xpath>
+            <xpath expr="//header/button[@id='bid_confirm']" position="attributes">
+                <attribute name="invisible">state != 'sent' or circuit_enabled</attribute>
+            </xpath>
+            <!-- Boutons du moteur d'origine remplacés par ceux du circuit -->
+            <xpath expr="//header/button[@name='button_approve']" position="attributes">
+                <attribute name="invisible">circuit_enabled or not is_current_approver</attribute>
+            </xpath>
+            <xpath expr="//header/button[@name='button_reject']" position="attributes">
+                <attribute name="invisible">circuit_enabled or not can_reject</attribute>
+            </xpath>
+            <!-- Le moteur d'origine affiche ce bloc en permanence (attribut
+                 « modifiers » ignoré depuis Odoo 17) -->
+            <xpath expr="//field[@name='rejection_reason']/.." position="attributes">
+                <attribute name="invisible">not rejection_reason</attribute>
+            </xpath>
+
+            <xpath expr="//header" position="inside">
+                <field name="circuit_enabled" invisible="1"/>
+                <field name="circuit_can_decide" invisible="1"/>
+                <field name="circuit_can_withdraw" invisible="1"/>
+                <field name="circuit_is_final_stage" invisible="1"/>
+                <field name="can_reject" invisible="1"/>
+                <button name="action_circuit_submit" type="object"
+                        string="Soumettre au contrôle" class="oe_highlight"
+                        invisible="not circuit_enabled or state not in ('draft', 'sent')"
+                        data-hotkey="q"/>
+                <button name="action_circuit_validate" type="object"
+                        string="Valider le contrôle" class="oe_highlight"
+                        invisible="not circuit_can_decide or circuit_is_final_stage"
+                        data-hotkey="z"/>
+                <button name="action_circuit_validate" type="object"
+                        string="Approuver la commande" class="oe_highlight"
+                        invisible="not circuit_can_decide or not circuit_is_final_stage"
+                        data-hotkey="z"/>
+                <button name="action_circuit_send_back" type="object"
+                        string="Renvoyer en correction"
+                        invisible="not circuit_can_decide"/>
+                <button name="action_circuit_refuse" type="object"
+                        string="Refuser" class="btn-danger"
+                        invisible="not circuit_can_decide or not circuit_is_final_stage"/>
+                <button name="action_circuit_withdraw" type="object"
+                        string="Retirer la soumission"
+                        invisible="not circuit_can_withdraw"
+                        confirm="La commande reviendra en préparation et le circuit repartira de la première étape. Continuer ?"/>
+            </xpath>
+
+            <!-- Où en est la commande -->
+            <xpath expr="//div[hasclass('oe_title')]" position="before">
+                <div class="alert alert-warning" role="alert"
+                     invisible="not circuit_enabled or circuit_step != 'correction'">
+                    <div class="d-flex align-items-baseline gap-1 fw-bold">
+                        <span>Correction demandée par</span>
+                        <field name="circuit_correction_uid" readonly="1"
+                               options="{'no_open': True}"/>
+                    </div>
+                    <field name="circuit_correction_reason" readonly="1"/>
+                </div>
+                <div class="alert alert-info" role="alert"
+                     invisible="not circuit_enabled or circuit_step not in ('control', 'approval')">
+                    <div class="d-flex align-items-baseline gap-1">
+                        <field name="circuit_step" readonly="1" class="fw-bold"/>
+                        <span>— décision attendue de</span>
+                        <field name="circuit_waiting_user_ids" readonly="1"
+                               widget="many2many_tags"/>
+                    </div>
+                </div>
+            </xpath>
+
+            <!-- Ce qui a été contrôlé est ce qui sera approuvé -->
+            <xpath expr="//field[@name='partner_id'][@widget='res_partner_many2one']" position="attributes">
+                <attribute name="readonly" add="(circuit_enabled and state == 'to approve')" separator=" or "/>
+            </xpath>
+            <xpath expr="//field[@name='order_line']" position="attributes">
+                <attribute name="readonly" add="(circuit_enabled and state == 'to approve')" separator=" or "/>
+            </xpath>
+            <xpath expr="//field[@name='partner_ref']" position="attributes">
+                <attribute name="readonly" add="(circuit_enabled and state == 'to approve')" separator=" or "/>
+            </xpath>
+            <xpath expr="//field[@name='date_order']" position="attributes">
+                <attribute name="readonly" add="(circuit_enabled and state == 'to approve')" separator=" or "/>
+            </xpath>
+            <xpath expr="//field[@name='date_planned']" position="attributes">
+                <attribute name="readonly" add="(circuit_enabled and state == 'to approve')" separator=" or "/>
+            </xpath>
+            <xpath expr="//field[@name='payment_term_id']" position="attributes">
+                <attribute name="readonly" add="(circuit_enabled and state == 'to approve')" separator=" or "/>
+            </xpath>
+            <xpath expr="//field[@name='fiscal_position_id']" position="attributes">
+                <attribute name="readonly" add="(circuit_enabled and state == 'to approve')" separator=" or "/>
+            </xpath>
+            <!-- Le circuit de la société s'applique d'office -->
+            <xpath expr="//field[@name='approval_route_id']" position="attributes">
+                <attribute name="readonly">circuit_enabled or state != 'draft'</attribute>
+                <attribute name="required">use_approval_route == 'required' and not circuit_enabled</attribute>
+            </xpath>
+
+            <xpath expr="//notebook" position="inside">
+                <page name="circuit_commande" string="Circuit de validation"
+                      invisible="not circuit_enabled">
+                    <group>
+                        <group string="Préparation">
+                            <field name="circuit_submit_uid"/>
+                            <field name="circuit_submit_date"/>
+                            <field name="circuit_correction_count"/>
+                            <field name="circuit_correction_uid"
+                                   invisible="not circuit_correction_uid"/>
+                            <field name="circuit_correction_date"
+                                   invisible="not circuit_correction_date"/>
+                        </group>
+                        <group string="Contrôle">
+                            <field name="circuit_control_uid"/>
+                            <field name="circuit_control_date"/>
+                        </group>
+                        <group string="Approbation">
+                            <field name="circuit_approve_uid"/>
+                            <field name="circuit_approve_date"/>
+                            <field name="circuit_refuse_uid"
+                                   invisible="not circuit_refuse_uid"/>
+                            <field name="circuit_refuse_date"
+                                   invisible="not circuit_refuse_date"/>
+                            <field name="circuit_refuse_reason"
+                                   invisible="not circuit_refuse_reason"/>
+                        </group>
+                        <group string="Transmission au fournisseur">
+                            <field name="circuit_sent_uid"/>
+                            <field name="circuit_sent_date"/>
+                        </group>
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- ============================================================ -->
+    <!-- Listes                                                        -->
+    <!-- ============================================================ -->
+    <record id="purchase_order_kpis_tree_circuit" model="ir.ui.view">
+        <field name="name">purchase.order.kpis.list.circuit.commande</field>
+        <field name="model">purchase.order</field>
+        <field name="inherit_id" ref="purchase.purchase_order_kpis_tree"/>
+        <field name="priority">120</field>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='state']" position="after">
+                <field name="circuit_step" string="Circuit" widget="badge"
+                       optional="show"
+                       decoration-info="circuit_step == 'control'"
+                       decoration-warning="circuit_step in ('approval', 'correction')"
+                       decoration-success="circuit_step == 'approved'"/>
+                <field name="circuit_waiting_user_ids"
+                       widget="many2many_avatar_user" optional="show"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="purchase_order_view_tree_circuit" model="ir.ui.view">
+        <field name="name">purchase.order.list.circuit.commande</field>
+        <field name="model">purchase.order</field>
+        <field name="inherit_id" ref="purchase.purchase_order_view_tree"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='user_id']" position="after">
+                <field name="circuit_control_uid" optional="hide"
+                       widget="many2one_avatar_user"/>
+                <field name="circuit_approve_uid" optional="hide"
+                       widget="many2one_avatar_user"/>
+                <field name="circuit_sent_date" optional="hide"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- ============================================================ -->
+    <!-- Recherche                                                     -->
+    <!-- ============================================================ -->
+    <record id="view_purchase_order_filter_circuit" model="ir.ui.view">
+        <field name="name">request.quotation.select.circuit.commande</field>
+        <field name="model">purchase.order</field>
+        <field name="inherit_id" ref="purchase.view_purchase_order_filter"/>
+        <field name="arch" type="xml">
+            <xpath expr="//filter[@name='draft_rfqs']" position="before">
+                <filter name="circuit_my_decision" string="Ma décision attendue"
+                        domain="[('circuit_enabled', '=', True), ('circuit_step', 'in', ('control', 'approval')), ('current_approval_stage_id.user_ids', 'in', [uid])]"/>
+                <filter name="circuit_control" string="À contrôler"
+                        domain="[('circuit_step', '=', 'control')]"/>
+                <filter name="circuit_approval" string="À approuver"
+                        domain="[('circuit_step', '=', 'approval')]"/>
+                <filter name="circuit_correction" string="En correction"
+                        domain="[('circuit_step', '=', 'correction')]"/>
+                <separator/>
+            </xpath>
+            <xpath expr="//filter[@name='representative']" position="after">
+                <filter string="Étape du circuit" name="group_circuit_step"
+                        domain="[]" context="{'group_by': 'circuit_step'}"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- ============================================================ -->
+    <!-- Menu « Contrôle et approbation »                              -->
+    <!-- ============================================================ -->
+    <record id="action_circuit_commande_a_decider" model="ir.actions.act_window">
+        <field name="name">Contrôle et approbation</field>
+        <field name="res_model">purchase.order</field>
+        <field name="view_mode">list,form,activity</field>
+        <field name="view_id" ref="purchase.purchase_order_kpis_tree"/>
+        <field name="search_view_id" ref="purchase.view_purchase_order_filter"/>
+        <field name="domain">[('circuit_enabled', '=', True), ('circuit_step', 'in', ('control', 'approval', 'correction'))]</field>
+        <field name="context">{'quotation_only': True, 'search_default_circuit_my_decision': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Aucune commande n'attend votre décision.
+            </p>
+            <p>
+                Les commandes soumises par l'acheteur apparaissent ici à
+                l'étape de contrôle, puis à l'étape d'approbation. Retirez
+                le filtre « Ma décision attendue » pour voir tout le circuit.
+            </p>
+        </field>
+    </record>
+
+    <menuitem id="menu_circuit_commande_a_decider"
+              name="Contrôle et approbation"
+              parent="purchase.menu_procurement_management"
+              action="action_circuit_commande_a_decider"
+              sequence="1"
+              groups="purchase.group_purchase_user"/>
+
+</odoo>

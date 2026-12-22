@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates id="template" xml:space="preserve">
+
+    <t t-name="sopai_pos.BilletageGrid">
+        <div class="pt-2">
+            <div class="fw-bold pb-1" t-if="props.title" t-esc="props.title"/>
+            <div class="d-flex flex-wrap" style="gap: 4px;">
+                <div t-foreach="denoms" t-as="denom" t-key="denom"
+                     class="d-flex align-items-center"
+                     style="width: 48%; gap: 6px;">
+                    <span style="width: 70px; text-align: right;"
+                          t-esc="env.utils.formatCurrency(denom)"/>
+                    <input type="number" min="0"
+                           class="form-control form-control-sm"
+                           t-att-value="props.counts[denom] || 0"
+                           t-on-input="(ev) => this.setCount(denom, ev)"/>
+                </div>
+            </div>
+            <div class="d-flex justify-content-between pt-2 fw-bold">
+                <span>Total</span>
+                <span t-esc="env.utils.formatCurrency(total)"/>
+            </div>
+        </div>
+    </t>
+
+</templates>

@@ -1,0 +1,3 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_financial_accounting_statement,financial.accounting.statement,model_financial_accounting_statement,account.group_account_user,1,1,1,1
+access_ecf_dgi_config,ecf.dgi.config,model_ecf_dgi_config,account.group_account_user,1,1,1,1

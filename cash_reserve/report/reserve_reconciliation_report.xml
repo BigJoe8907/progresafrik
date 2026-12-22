@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="action_report_reserve_reconciliation" model="ir.actions.report">
+        <field name="name">État de rapprochement de la réserve</field>
+        <field name="model">cash.reserve</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">cash_reserve.report_reserve_reconciliation</field>
+        <field name="report_file">cash_reserve.report_reserve_reconciliation</field>
+        <field name="binding_model_id" ref="model_cash_reserve"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <template id="report_reserve_reconciliation_document">
+        <t t-call="web.basic_layout">
+            <div class="page">
+                <h2 class="text-center">État de rapprochement de la réserve de monnaie</h2>
+                <h4 class="text-center text-muted" t-out="o.name"/>
+                <div class="row mt-3 mb-2">
+                    <div class="col-6">
+                        <div><strong>Société : </strong><span t-out="o.company_id.display_name"/></div>
+                        <div><strong>Montant cible : </strong>
+                            <span t-out="o.target_amount"
+                                  t-options='{"widget": "monetary", "display_currency": o.currency_id}'/></div>
+                    </div>
+                    <div class="col-6 text-end">
+                        <div><strong>Édité le : </strong>
+                            <span t-esc="context_timestamp(datetime.datetime.now()).strftime('%d/%m/%Y %H:%M')"/></div>
+                    </div>
+                </div>
+
+                <t t-set="rows" t-value="o._reconciliation_rows()"/>
+                <table class="table table-sm table-bordered">
+                    <thead>
+                        <tr>
+                            <th rowspan="2" class="align-middle">Dénomination</th>
+                            <th colspan="2" class="text-center">Théorique</th>
+                            <th colspan="2" class="text-center">Physique</th>
+                            <th colspan="2" class="text-center">Écart</th>
+                            <th class="text-end align-middle">Cible (qté)</th>
+                        </tr>
+                        <tr>
+                            <th class="text-end">Qté</th>
+                            <th class="text-end">Montant</th>
+                            <th class="text-end">Qté</th>
+                            <th class="text-end">Montant</th>
+                            <th class="text-end">Qté</th>
+                            <th class="text-end">Montant</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr t-foreach="rows" t-as="r">
+                            <td class="text-end">
+                                <span t-esc="'{:,}'.format(r['denom']).replace(',', ' ')"/>
+                            </td>
+                            <td class="text-end"><span t-esc="int(r['theo_qty'])"/></td>
+                            <td class="text-end">
+                                <span t-out="r['theo_amount']"
+                                      t-options='{"widget": "monetary", "display_currency": o.currency_id}'/>
+                            </td>
+                            <td class="text-end"><span t-esc="int(r['phys_qty'])"/></td>
+                            <td class="text-end">
+                                <span t-out="r['phys_amount']"
+                                      t-options='{"widget": "monetary", "display_currency": o.currency_id}'/>
+                            </td>
+                            <td class="text-end"
+                                t-attf-style="{{ 'color:#b00020;' if r['ecart_qty'] else '' }}">
+                                <span t-esc="int(r['ecart_qty'])"/>
+                            </td>
+                            <td class="text-end"
+                                t-attf-style="{{ 'color:#b00020;' if r['ecart_amount'] else '' }}">
+                                <span t-out="r['ecart_amount']"
+                                      t-options='{"widget": "monetary", "display_currency": o.currency_id}'/>
+                            </td>
+                            <td class="text-end"><span t-esc="int(r['target_qty'])"/></td>
+                        </tr>
+                    </tbody>
+                    <tfoot>
+                        <tr style="font-weight:bold;">
+                            <td>TOTAL</td>
+                            <td/>
+                            <td class="text-end">
+                                <span t-out="o.theoretical_amount"
+                                      t-options='{"widget": "monetary", "display_currency": o.currency_id}'/>
+                            </td>
+                            <td/>
+                            <td class="text-end">
+                                <span t-out="o.physical_amount"
+                                      t-options='{"widget": "monetary", "display_currency": o.currency_id}'/>
+                            </td>
+                            <td/>
+                            <td class="text-end">
+                                <span t-out="o.difference_amount"
+                                      t-options='{"widget": "monetary", "display_currency": o.currency_id}'/>
+                            </td>
+                            <td/>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        </t>
+    </template>
+
+    <template id="report_reserve_reconciliation">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="cash_reserve.report_reserve_reconciliation_document"/>
+            </t>
+        </t>
+    </template>
+
+</odoo>

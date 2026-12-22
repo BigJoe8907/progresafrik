@@ -1,0 +1,7 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_stock_request_demandeur,stock.request.demandeur,model_stock_request,group_stock_request_user,1,1,1,0
+access_stock_request_magasinier,stock.request.magasinier,model_stock_request,group_stock_request_magasinier,1,1,0,0
+access_stock_request_line_demandeur,stock.request.line.demandeur,model_stock_request_line,group_stock_request_user,1,1,1,1
+access_stock_request_line_magasinier,stock.request.line.magasinier,model_stock_request_line,group_stock_request_magasinier,1,1,1,1
+access_stock_request_refuse_wizard_user,stock.request.refuse.wizard.user,model_stock_request_refuse_wizard,group_stock_request_user,1,1,1,1
+access_stock_request_refuse_wizard_magasinier,stock.request.refuse.wizard.magasinier,model_stock_request_refuse_wizard,group_stock_request_magasinier,1,1,1,1

@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Comptabilite > Comptabilite > Cheques.
+         Ouvert des la consultation : le registre se lit sans droit de saisie
+         (cf. security/security.xml). La saisie reste gardee par les droits
+         d'acces des modeles. -->
+    <menuitem id="menu_cheques_racine"
+              name="Cheques"
+              parent="account.menu_finance_entries"
+              groups="cheques_bancaires.group_cheque_consultation"
+              sequence="26"/>
+
+    <menuitem id="menu_cheque_carnet"
+              name="Carnets de cheques"
+              parent="menu_cheques_racine"
+              action="action_cheque_carnet"
+              sequence="10"/>
+
+    <menuitem id="menu_cheque_bancaire"
+              name="Registre des cheques"
+              parent="menu_cheques_racine"
+              action="action_cheque_bancaire"
+              sequence="20"/>
+
+    <menuitem id="menu_cheque_portage"
+              name="Cheques du portage"
+              parent="menu_cheques_racine"
+              action="action_cheque_portage"
+              sequence="25"/>
+
+    <menuitem id="menu_cheque_recu"
+              name="Cheques recus"
+              parent="menu_cheques_racine"
+              action="action_cheque_recu"
+              sequence="30"/>
+
+    <!-- Les lignes de releve relevent de la comptabilite. -->
+    <menuitem id="menu_statement_line_cheque"
+              name="Cheques a rapprocher"
+              parent="menu_cheques_racine"
+              action="action_statement_line_cheque"
+              groups="account.group_account_user"
+              sequence="40"/>
+
+</odoo>

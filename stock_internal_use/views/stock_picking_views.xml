@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_picking_form_internal_use" model="ir.ui.view">
+        <field name="name">stock.picking.form.internal.use</field>
+        <field name="model">stock.picking</field>
+        <field name="inherit_id" ref="stock.view_picking_form"/>
+        <field name="arch" type="xml">
+            <header position="inside">
+                <field name="is_internal_use" invisible="1"/>
+                <field name="internal_use_return_count" invisible="1"/>
+                <button name="action_internal_use_return" type="object"
+                        string="Return to Stock" class="btn-secondary"
+                        invisible="not is_internal_use or state != 'done'
+                                   or internal_use_source_id
+                                   or internal_use_return_count &gt; 0"/>
+            </header>
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_view_internal_use_returns" type="object"
+                        class="oe_stat_button" icon="fa-undo"
+                        invisible="internal_use_return_count == 0">
+                    <field name="internal_use_return_count" string="Returns"
+                           widget="statinfo"/>
+                </button>
+                <button name="action_open_internal_use_source" type="object"
+                        class="oe_stat_button" icon="fa-external-link"
+                        invisible="not internal_use_source_id">
+                    <div class="o_stat_info">
+                        <span class="o_stat_text">Consumption</span>
+                    </div>
+                </button>
+            </xpath>
+            <!-- The reason is required, so it has to be visible without opening
+                 a tab. Responsible and the shipping policy come up from the
+                 Additional Info tab along with it. -->
+            <xpath expr="//field[@name='picking_type_id']" position="after">
+                <field name="internal_use_date"
+                       invisible="not is_internal_use"
+                       required="is_internal_use"/>
+                <field name="internal_use_user_id"
+                       invisible="not is_internal_use"
+                       required="is_internal_use"/>
+                <field name="internal_use_recipient"
+                       invisible="not is_internal_use"
+                       required="is_internal_use"/>
+                <field name="internal_use_warehouse_id"
+                       invisible="not is_internal_use"
+                       readonly="1"/>
+                <field name="internal_use_reason"
+                       invisible="not is_internal_use"
+                       required="is_internal_use"/>
+                <field name="user_id" position="move"/>
+            </xpath>
+            <!-- The warehouse keeper already names the person here, so
+                 Responsible would ask for it twice. It stays in place on the
+                 other operation types, where Odoo relies on it. -->
+            <xpath expr="//field[@name='user_id']" position="attributes">
+                <attribute name="invisible">is_internal_use</attribute>
+            </xpath>
+            <xpath expr="//field[@name='origin']" position="after">
+                <field name="internal_use_source_id"
+                       invisible="not internal_use_source_id"/>
+                <field name="move_type" position="move"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_picking_internal_search_internal_use" model="ir.ui.view">
+        <field name="name">stock.picking.search.internal.use</field>
+        <field name="model">stock.picking</field>
+        <field name="inherit_id" ref="stock.view_picking_internal_search"/>
+        <field name="arch" type="xml">
+            <xpath expr="//filter[@name='backorder']" position="after">
+                <separator/>
+                <filter name="internal_use" string="Internal Consumption"
+                        domain="[('is_internal_use', '=', True)]"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="action_stock_internal_use_picking" model="ir.actions.act_window">
+        <field name="name">Internal Consumption</field>
+        <field name="res_model">stock.picking</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('is_internal_use', '=', True)]</field>
+        <field name="context">{'internal_use_menu': True}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Record what the warehouse keeper consumes
+            </p>
+            <p>
+                Add the products taken out of the stock for internal consumption, pick a
+                reason and validate. What you validate here feeds the Consumption
+                Analysis report.
+            </p>
+        </field>
+    </record>
+
+    <menuitem id="menu_stock_internal_use_picking"
+              name="Internal Consumption"
+              parent="stock.menu_stock_warehouse_mgmt"
+              action="action_stock_internal_use_picking"
+              sequence="15"
+              groups="stock.group_stock_user"/>
+
+</odoo>

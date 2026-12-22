@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <!-- OAuth consent screen shown by /mcp/oauth/authorize.
+
+         Standalone page on purpose: web.frontend_layout is extended by the
+         website module with nodes that require the `website` key in the render
+         values, which is only set on website=True routes. The OAuth endpoints
+         must stay website-agnostic, so we render our own shell and pull in the
+         frontend CSS only. -->
+    <template id="oauth_consent" name="MCP OAuth Consent">&lt;!DOCTYPE html&gt;
+        <html>
+            <head>
+                <meta charset="utf-8" />
+                <meta name="viewport" content="width=device-width, initial-scale=1" />
+                <title>Authorize MCP access</title>
+                <t t-call-assets="web.assets_frontend" t-js="false" />
+            </head>
+            <body>
+                <div class="container" style="max-width: 480px; margin-top: 60px;">
+                    <div class="card shadow-sm">
+                        <div class="card-body p-4">
+                            <h4 class="card-title mb-3">Authorize MCP access</h4>
+                            <p class="text-muted">
+                                <strong t-esc="client_name" /> is requesting access to your Odoo
+                                account (<span t-esc="user_name" />) via the Model Context Protocol.
+                            </p>
+                            <ul class="text-muted small">
+                                <li>Scope requested: <code t-esc="scope" /></li>
+                                <li>
+                                    Access runs under your own Odoo permissions and is recorded
+                                    in the MCP audit log.
+                                </li>
+                            </ul>
+                            <form action="/mcp/oauth/authorize/decision" method="post" class="mt-4">
+                                <input type="hidden" name="consent_token" t-att-value="consent_token" />
+                                <input type="hidden" name="state" t-att-value="state" />
+                                <div class="d-flex gap-2 justify-content-end">
+                                    <button type="submit" name="decision" value="deny"
+                                            class="btn btn-secondary">Deny</button>
+                                    <button type="submit" name="decision" value="approve"
+                                            class="btn btn-primary">Approve</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </body>
+        </html>
+    </template>
+</odoo>

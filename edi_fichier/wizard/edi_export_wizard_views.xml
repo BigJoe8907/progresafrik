@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_edi_export_wizard_form" model="ir.ui.view">
+        <field name="name">edi.export.wizard.form</field>
+        <field name="model">edi.export.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Générer un fichier EDI">
+                <sheet>
+                    <div class="oe_title">
+                        <h1>Nouvelle déclaration EDI</h1>
+                    </div>
+                    <group>
+                        <group string="Déclaration">
+                            <field name="declaration_type" widget="radio"/>
+                            <field name="company_id"
+                                   groups="base.group_multi_company"/>
+                        </group>
+                        <group string="Période">
+                            <field name="period_month"/>
+                            <field name="period_year"/>
+                        </group>
+                    </group>
+                    <div class="text-muted">
+                        L'assistant analyse les factures comptabilisées
+                        sur la période (ou les fiches de paie validées
+                        pour la déclaration DGI-CNSS) et prépare la
+                        déclaration. La nature de la déduction / retenue,
+                        le prorata et les taux sont lus directement sur
+                        la fiche de chaque taxe — il n'y a rien à
+                        choisir ici. Seules les annexes activées par
+                        vos taxes (catégorie EDI) sont proposées ; la
+                        DGI-CNSS apparaît avec le module de paie.
+                    </div>
+                </sheet>
+                <footer>
+                    <button name="action_generate" type="object"
+                            string="Préparer la déclaration"
+                            class="btn-primary"/>
+                    <button string="Annuler" class="btn-secondary"
+                            special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_edi_export_wizard" model="ir.actions.act_window">
+        <field name="name">Générer un fichier EDI</field>
+        <field name="res_model">edi.export.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+</odoo>

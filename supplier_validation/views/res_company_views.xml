@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_company_form_supplier_validation" model="ir.ui.view">
+        <field name="name">res.company.form.supplier.validation</field>
+        <field name="model">res.company</field>
+        <field name="inherit_id" ref="base.view_company_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//notebook" position="inside">
+                <page string="Referencement fournisseurs" name="supplier_validation_page">
+                    <group>
+                        <group string="Activation">
+                            <field name="supplier_validation_enabled"/>
+                        </group>
+                        <group string="Controles" invisible="not supplier_validation_enabled">
+                            <field name="supplier_strict_segregation"/>
+                            <field name="supplier_require_identification"/>
+                        </group>
+                    </group>
+                    <p class="text-muted" invisible="supplier_validation_enabled">
+                        La validation des fournisseurs est desactivee pour
+                        cette societe : les fournisseurs sont utilisables des
+                        leur creation.
+                    </p>
+                    <p class="text-muted" invisible="not supplier_validation_enabled">
+                        Le referencement d'un fournisseur et la decision de lui
+                        attribuer une commande sont deux decisions distinctes :
+                        un fournisseur reference n'a aucun droit automatique a
+                        recevoir des commandes. Un fournisseur non valide ne
+                        peut etre utilise ni sur un bon de commande ni sur une
+                        facture.
+                    </p>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

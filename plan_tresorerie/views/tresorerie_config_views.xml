@@ -1,0 +1,189 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- ===================== Parametres ===================== -->
+    <record id="tresorerie_config_view_form" model="ir.ui.view">
+        <field name="name">tresorerie.config.form</field>
+        <field name="model">tresorerie.config</field>
+        <field name="arch" type="xml">
+            <form string="Parametres du plan de tresorerie" create="0" delete="0">
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="company_id" readonly="1"/></h1>
+                    </div>
+                    <group>
+                        <group string="Seuil et alertes">
+                            <field name="seuil_alerte"/>
+                            <field name="seuil_confirme"/>
+                            <field name="jours_releve_max"/>
+                            <field name="jours_cheque_max"/>
+                            <field name="jours_transit_max"/>
+                            <field name="currency_id" invisible="1"/>
+                        </group>
+                        <group string="Prevision des ventes">
+                            <field name="nb_observations"/>
+                            <field name="semaines_historique"/>
+                        </group>
+                        <group string="Engagements">
+                            <field name="jours_commande_max"/>
+                            <field name="delai_paiement_defaut"/>
+                            <field name="creances_echues"/>
+                            <field name="taux_eur"/>
+                        </group>
+                        <group string="Analyse des ecarts">
+                            <field name="ecart_pct"/>
+                            <field name="ecart_montant"/>
+                            <field name="depassement_pct"/>
+                            <field name="imprevu_montant"/>
+                        </group>
+                        <group string="Horizon et arbitrage">
+                            <field name="nb_semaines"/>
+                            <field name="report_max_jours"/>
+                            <field name="palier_double_validation"/>
+                        </group>
+                        <group string="Controles automatiques">
+                            <field name="delais_clients"/>
+                            <field name="inhabituel_facteur"/>
+                            <field name="inhabituel_nouveau"/>
+                        </group>
+                        <group string="Alertes">
+                            <field name="alertes_actives"/>
+                            <field name="alertes_user_ids" widget="many2many_tags"
+                                   invisible="not alertes_actives"/>
+                            <field name="synthese_lundi"/>
+                        </group>
+                        <group string="Assistant IA">
+                            <field name="ia_active"/>
+                            <field name="ia_anonymiser" invisible="not ia_active"/>
+                            <field name="ia_modele" invisible="not ia_active"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Seuils par periode" name="seuils">
+                            <field name="seuil_periode_ids">
+                                <list editable="bottom">
+                                    <field name="date_debut"/>
+                                    <field name="date_fin"/>
+                                    <field name="montant"/>
+                                    <field name="name"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                </list>
+                            </field>
+                            <div class="text-muted">
+                                Sur une periode couverte, le seuil retenu est le plus eleve des seuils
+                                declares (ex. paie et 13e mois en decembre) ; ailleurs, le seuil d'alerte general.
+                            </div>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="tresorerie_config_view_list" model="ir.ui.view">
+        <field name="name">tresorerie.config.list</field>
+        <field name="model">tresorerie.config</field>
+        <field name="arch" type="xml">
+            <list create="0" delete="0">
+                <field name="company_id"/>
+                <field name="seuil_alerte"/>
+                <field name="seuil_confirme"/>
+                <field name="currency_id" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_tresorerie_config" model="ir.actions.server">
+        <field name="name">Parametres</field>
+        <field name="model_id" ref="model_tresorerie_config"/>
+        <field name="state">code</field>
+        <field name="code">
+config = model._pour_societe(env.company)
+action = {
+    'type': 'ir.actions.act_window',
+    'name': 'Parametres du plan de tresorerie',
+    'res_model': 'tresorerie.config',
+    'res_id': config.id,
+    'view_mode': 'form',
+    'views': [(False, 'form')],
+}
+        </field>
+        <field name="group_ids" eval="[Command.link(ref('group_tresorerie_lecture'))]"/>
+    </record>
+
+    <!-- ===================== Rubriques ===================== -->
+    <record id="tresorerie_rubrique_view_list" model="ir.ui.view">
+        <field name="name">tresorerie.rubrique.list</field>
+        <field name="model">tresorerie.rubrique</field>
+        <field name="arch" type="xml">
+            <list string="Rubriques" editable="bottom">
+                <field name="sequence" widget="handle"/>
+                <field name="code"/>
+                <field name="name"/>
+                <field name="sens"/>
+                <field name="source"/>
+                <field name="priorite"/>
+                <field name="prefixes"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+                <field name="active" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_tresorerie_rubrique" model="ir.actions.act_window">
+        <field name="name">Rubriques</field>
+        <field name="res_model">tresorerie.rubrique</field>
+        <field name="view_mode">list</field>
+    </record>
+
+    <!-- ===================== Calendrier des ventes ===================== -->
+    <record id="tresorerie_jour_special_view_list" model="ir.ui.view">
+        <field name="name">tresorerie.jour.special.list</field>
+        <field name="model">tresorerie.jour.special</field>
+        <field name="arch" type="xml">
+            <list string="Fermetures et dates atypiques" editable="top">
+                <field name="date"/>
+                <field name="type"/>
+                <field name="name"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_tresorerie_jour_special" model="ir.actions.act_window">
+        <field name="name">Fermetures et dates atypiques</field>
+        <field name="res_model">tresorerie.jour.special</field>
+        <field name="view_mode">list</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Aucune date declaree</p>
+            <p>Une fermeture prevue met la prevision du jour a zero. Une date atypique (fete, greve, inventaire) est ecartee de l'historique des ventes.</p>
+        </field>
+    </record>
+
+    <record id="tresorerie_coef_view_list" model="ir.ui.view">
+        <field name="name">tresorerie.coef.saisonnier.list</field>
+        <field name="model">tresorerie.coef.saisonnier</field>
+        <field name="arch" type="xml">
+            <list string="Coefficients saisonniers" editable="top">
+                <field name="name"/>
+                <field name="date_debut"/>
+                <field name="date_fin"/>
+                <field name="coefficient"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+                <field name="active" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_tresorerie_coef" model="ir.actions.act_window">
+        <field name="name">Coefficients saisonniers</field>
+        <field name="res_model">tresorerie.coef.saisonnier</field>
+        <field name="view_mode">list</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Aucun coefficient</p>
+            <p>Sans coefficient, la prevision est la moyenne des observations retenues. 1,20 = ventes attendues a +20 % sur la periode.</p>
+        </field>
+    </record>
+
+</odoo>

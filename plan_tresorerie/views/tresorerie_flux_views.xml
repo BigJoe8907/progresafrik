@@ -1,0 +1,148 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="tresorerie_flux_view_list" model="ir.ui.view">
+        <field name="name">tresorerie.flux.list</field>
+        <field name="model">tresorerie.flux</field>
+        <field name="arch" type="xml">
+            <list string="Flux" create="0" edit="0" delete="0"
+                  decoration-muted="etat == 'realise'" decoration-info="etat == 'engage'"
+                  decoration-danger="en_retard">
+                <field name="date"/>
+                <field name="semaine" optional="hide"/>
+                <field name="rubrique_id"/>
+                <field name="priorite" optional="show"/>
+                <field name="etat" widget="badge" decoration-success="etat == 'realise'"
+                       decoration-info="etat == 'engage'" decoration-warning="etat == 'prevu'"/>
+                <field name="partner_id" optional="show"/>
+                <field name="libelle"/>
+                <field name="compte_id" optional="show"/>
+                <field name="date_echeance" optional="hide"/>
+                <field name="date_valeur" optional="hide"/>
+                <field name="encaissement" sum="Total" optional="show"/>
+                <field name="decaissement" sum="Total" optional="show"/>
+                <field name="montant" sum="Total"/>
+                <field name="source_ref" optional="show"/>
+                <button name="action_ouvrir_source" type="object" icon="fa-external-link" title="Ouvrir la piece"
+                        invisible="not source_ref"/>
+                <field name="en_retard" column_invisible="1"/>
+                <field name="currency_id" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="tresorerie_flux_view_form" model="ir.ui.view">
+        <field name="name">tresorerie.flux.form</field>
+        <field name="model">tresorerie.flux</field>
+        <field name="arch" type="xml">
+            <form string="Flux" create="0" edit="0" delete="0">
+                <header>
+                    <button name="action_ouvrir_source" type="object" string="Ouvrir la piece" class="btn-primary"
+                            invisible="not source_ref"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h2><field name="libelle"/></h2>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="date"/>
+                            <field name="date_echeance"/>
+                            <field name="date_valeur"/>
+                            <field name="en_retard"/>
+                            <field name="semaine"/>
+                        </group>
+                        <group>
+                            <field name="montant"/>
+                            <field name="rubrique_id"/>
+                            <field name="priorite"/>
+                            <field name="etat"/>
+                            <field name="compte_id"/>
+                            <field name="partner_id"/>
+                            <field name="source_ref"/>
+                            <field name="plan_id"/>
+                            <field name="currency_id" invisible="1"/>
+                        </group>
+                    </group>
+                    <group string="Hypothese">
+                        <field name="hypothese" nolabel="1" colspan="2"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- Le plan « classique » : rubriques en lignes, semaines en colonnes.
+         Exportable en Excel, insertable dans un tableur Odoo. -->
+    <record id="tresorerie_flux_view_pivot" model="ir.ui.view">
+        <field name="name">tresorerie.flux.pivot</field>
+        <field name="model">tresorerie.flux</field>
+        <field name="arch" type="xml">
+            <pivot string="Plan de tresorerie" disable_linking="0">
+                <field name="sens" type="row"/>
+                <field name="rubrique_id" type="row"/>
+                <field name="semaine" type="col" interval="day"/>
+                <field name="montant" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="tresorerie_flux_view_graph" model="ir.ui.view">
+        <field name="name">tresorerie.flux.graph</field>
+        <field name="model">tresorerie.flux</field>
+        <field name="arch" type="xml">
+            <graph string="Flux par semaine" type="bar" stacked="1">
+                <field name="semaine" interval="day"/>
+                <field name="sens"/>
+                <field name="montant" type="measure"/>
+            </graph>
+        </field>
+    </record>
+
+    <record id="tresorerie_flux_view_search" model="ir.ui.view">
+        <field name="name">tresorerie.flux.search</field>
+        <field name="model">tresorerie.flux</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="libelle"/>
+                <field name="partner_id"/>
+                <field name="rubrique_id"/>
+                <field name="compte_id"/>
+                <filter name="entrees" string="Encaissements" domain="[('sens', '=', 'entree')]"/>
+                <filter name="sorties" string="Decaissements" domain="[('sens', '=', 'sortie')]"/>
+                <separator/>
+                <filter name="prevu" string="Prevu" domain="[('etat', '=', 'prevu')]"/>
+                <filter name="engage" string="Engage" domain="[('etat', '=', 'engage')]"/>
+                <filter name="realise" string="Realise" domain="[('etat', '=', 'realise')]"/>
+                <separator/>
+                <filter name="p1" string="P1 - Incompressible" domain="[('priorite', '=', 'p1')]"/>
+                <filter name="p2" string="P2 - Exploitation" domain="[('priorite', '=', 'p2')]"/>
+                <filter name="p3" string="P3 - Differable" domain="[('priorite', '=', 'p3')]"/>
+                <separator/>
+                <filter name="detail" string="Semaines 1 et 2" domain="[('jour_detaille', '=', True)]"/>
+                <filter name="en_retard" string="Arrieres" domain="[('en_retard', '=', True)]"/>
+                <group>
+                    <filter name="groupby_rubrique" string="Rubrique" context="{'group_by': 'rubrique_id'}"/>
+                    <filter name="groupby_priorite" string="Priorite" context="{'group_by': 'priorite'}"/>
+                    <filter name="groupby_etat" string="Etat" context="{'group_by': 'etat'}"/>
+                    <filter name="groupby_compte" string="Compte" context="{'group_by': 'compte_id'}"/>
+                    <filter name="groupby_partner" string="Tiers" context="{'group_by': 'partner_id'}"/>
+                    <filter name="groupby_semaine" string="Semaine" context="{'group_by': 'semaine:day'}"/>
+                    <filter name="groupby_date" string="Jour" context="{'group_by': 'date:day'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_tresorerie_flux_courant" model="ir.actions.act_window">
+        <field name="name">Flux du plan courant</field>
+        <field name="res_model">tresorerie.flux</field>
+        <field name="view_mode">pivot,list,graph,form</field>
+        <field name="domain">[('plan_id.state', '=', 'courant')]</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Aucun flux</p>
+            <p>Ouvrir le menu « Plan de tresorerie » pour calculer le plan courant.</p>
+        </field>
+    </record>
+
+</odoo>

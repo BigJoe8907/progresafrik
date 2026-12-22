@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="stock_picking_form_alerts" model="ir.ui.view">
+        <field name="name">stock.picking.form.alerts</field>
+        <field name="model">stock.picking</field>
+        <field name="inherit_id" ref="stock.view_picking_form"/>
+        <field name="arch" type="xml">
+
+            <xpath expr="//sheet" position="inside">
+                <field name="non_conforming" invisible="1"/>
+                <widget name="web_ribbon" title="Non conforme"
+                        bg_color="text-bg-danger" invisible="not non_conforming"/>
+            </xpath>
+
+            <xpath expr="//sheet" position="before">
+                <div class="alert alert-danger mb-0" role="alert"
+                     invisible="not non_conforming">
+                    <i class="fa fa-exclamation-triangle me-1"/>
+                    <strong>Reception signalee non conforme.</strong>
+                    Une alerte a ete generee pour suivi.
+                </div>
+            </xpath>
+
+            <xpath expr="//header" position="inside">
+                <button name="action_flag_non_conforming" type="object"
+                        string="Signaler non-conformite"
+                        invisible="state != 'done' or non_conforming or picking_type_code != 'incoming'"
+                        confirm="Confirmer le signalement comme non conforme ? Une alerte sera generee."/>
+            </xpath>
+
+            <xpath expr="//notebook" position="inside">
+                <page name="non_conformity" string="Non-conformite"
+                      invisible="picking_type_code != 'incoming'">
+                    <group>
+                        <field name="non_conformity_reason"
+                               placeholder="Decrire la nature de la non-conformite..."
+                               readonly="non_conforming"/>
+                    </group>
+                </page>
+            </xpath>
+
+        </field>
+    </record>
+
+</odoo>

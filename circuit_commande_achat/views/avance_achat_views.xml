@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_avance_achat_form_circuit" model="ir.ui.view">
+        <field name="name">avance.achat.form.circuit.commande</field>
+        <field name="model">avance.achat</field>
+        <field name="inherit_id" ref="avance_achat.view_avance_achat_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[hasclass('oe_title')]" position="before">
+                <field name="circuit_enabled" invisible="1"/>
+                <div class="alert alert-warning" role="alert"
+                     invisible="not circuit_enabled or reason == 'denree_fraiche' or not circuit_po_product_names">
+                    Articles habituellement achetés par <b>commande
+                    fournisseur</b> :
+                    <field name="circuit_po_product_names" readonly="1" class="d-inline"/>.
+                    Vérifiez que cet achat ne pouvait pas être préparé et
+                    approuvé à l'avance.
+                </div>
+            </xpath>
+            <xpath expr="//field[@name='reason_note']" position="attributes">
+                <attribute name="required">circuit_enabled and reason in ('urgence', 'indisponibilite', 'autre')</attribute>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

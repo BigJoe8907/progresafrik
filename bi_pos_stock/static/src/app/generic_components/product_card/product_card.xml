@@ -1,0 +1,49 @@
+<templates>
+    <t t-name="ProductCardStockInherit" t-inherit="point_of_sale.ProductCard" t-inherit-mode="extension" owl="1">
+        <xpath expr="//article" position="inside">
+            <t t-if="env.services.pos.config.pos_display_stock 
+                  and !['service', 'combo'].includes(props.product.type)">
+                <t t-set="stockQty" t-value="props.stockQuantity"/>
+                <t t-set="stockClass" t-value="stockQty > 0 ? '' : 'out-of-stock-qty'"/>
+
+                <t t-if="env.services.pos.config.stock_position == 'top_left'">
+                    <span t-att-class="'qty-left-label ' + stockClass">
+                        <t t-esc="stockQty"/>
+                    </span>
+                </t>
+                <t t-if="env.services.pos.config.stock_position == 'top_right'">
+                    <span t-att-class="'qty-tright-label ' + stockClass">
+                        <t t-esc="stockQty"/>
+                    </span>
+                </t>
+                <t t-if="env.services.pos.config.stock_position == 'bottom_right'">
+                    <span t-att-class="'qty-bright-label ' + stockClass">
+                        <t t-esc="stockQty"/>
+                    </span>
+                </t>
+            </t>   
+        </xpath>
+    </t>
+
+    <t t-name="ProductScreen" t-inherit="point_of_sale.ProductScreen" t-inherit-mode="extension" owl="1">
+        <xpath expr="//div[hasclass('product-list')]" position="replace">
+        <div t-foreach="pos.productToDisplayByCateg" t-as="productCateg" t-key="productCateg[0]" class="product-list d-grid gap-1 gap-lg-2 px-2 pt-0 pb-2">
+            <ProductCard
+                t-foreach="productCateg[1]" t-as="product" t-key="product.id"
+                productId="product.id"
+                product="product"
+                class="pos.productViewMode"
+                name="getProductName(product)"
+                color="product.color || product.pos_categ_ids?.at(-1)?.color"
+                imageUrl="pos.config.show_product_images and this.getProductImage(product)"
+                stockQuantity="this.state.stockByProductTmplId[product.id] || 0"
+                onClick.bind="() => this.addProductToOrder(product)"
+                t-on-mousedown="(event) => this.onMouseDown(event, product)"
+                t-on-mouseup="longPressHandlers.onMouseUp"
+                t-on-touchstart="(event) => this.onTouchStart(product)"
+                t-on-touchend="longPressHandlers.onTouchEnd"
+                productCartQty="this.state.quantityByProductTmplId[product.id]" />
+        </div>
+        </xpath>
+    </t>
+</templates>

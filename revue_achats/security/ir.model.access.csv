@@ -1,0 +1,4 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_purchase_price_history_reviewer,purchase.price.history.reviewer,model_purchase_price_history,group_revue_reviewer,1,0,0,0
+access_purchase_price_history_admin,purchase.price.history.admin,model_purchase_price_history,group_revue_admin,1,0,0,0
+access_purchase_price_history_purchase_user,purchase.price.history.purchase.user,model_purchase_price_history,purchase.group_purchase_user,1,0,0,0

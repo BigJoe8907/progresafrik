@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_avance_nature_list" model="ir.ui.view">
+        <field name="name">avance.achat.nature.list</field>
+        <field name="model">avance.achat.nature</field>
+        <field name="arch" type="xml">
+            <list string="Natures d'achat" editable="bottom">
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="code"/>
+                <field name="is_recurrent_allowed"/>
+                <field name="description" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_avance_nature" model="ir.actions.act_window">
+        <field name="name">Natures d'achat direct</field>
+        <field name="res_model">avance.achat.nature</field>
+        <field name="view_mode">list</field>
+    </record>
+
+    <record id="view_company_form_avance" model="ir.ui.view">
+        <field name="name">res.company.form.avance.achat</field>
+        <field name="model">res.company</field>
+        <field name="inherit_id" ref="base.view_company_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//notebook" position="inside">
+                <page string="Achats directs" name="avance_page">
+                    <group>
+                        <field name="avance_enabled"/>
+                    </group>
+                    <group invisible="not avance_enabled">
+                        <group string="Controles">
+                            <field name="avance_receipt_segregation"/>
+                        </group>
+                        <group string="Stock">
+                            <field name="avance_picking_type_id"/>
+                        </group>
+                    </group>
+                    <p class="text-muted">
+                        A l'autorisation, la demande genere une reception en
+                        attente. Le receptionnaire valide les quantites
+                        reellement recues, puis le comptable rattache une ou
+                        plusieurs factures fournisseurs a la demande.
+                    </p>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

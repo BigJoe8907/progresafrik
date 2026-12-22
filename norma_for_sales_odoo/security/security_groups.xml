@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record model="ir.module.category" id="norma_management">
+        <field name="name">Droits du Module Normalisation</field>
+        <field name="description">Droits d'accès pour le module Normalisation</field>
+        <field name="sequence">23</field>
+    </record>
+    
+    <record id="norma_normalizer" model="res.groups">
+        <field name="name">Normalisation de factures</field>
+    </record>
+    
+
+</odoo>
+

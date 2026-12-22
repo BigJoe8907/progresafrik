@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="res_config_settings_view_form_inherit_pos_a4" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.inherit.pos.a4</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="point_of_sale.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//block[@id='pos_bills_and_receipts_section']" position="inside">
+                <setting string="Print A4 Receipt" help="Show a button to print receipts in A4 format">
+                    <field name="pos_print_a4"/>
+                </setting>
+            </xpath>
+        </field>
+    </record>
+</odoo>

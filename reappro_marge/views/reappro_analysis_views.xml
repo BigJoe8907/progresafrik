@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Le verdict se lit avec l'urgence : il vient juste apres. -->
+    <record id="reappro_analysis_view_list_marge" model="ir.ui.view">
+        <field name="name">reappro.analysis.list.marge</field>
+        <field name="model">reappro.analysis</field>
+        <field name="inherit_id" ref="reappro_pos.reappro_analysis_view_list"/>
+        <field name="arch" type="xml">
+            <field name="urgency_reason" position="after">
+                <field name="verdict" optional="show" readonly="1"
+                       widget="badge" class="o_reappro_badge"
+                       decoration-success="verdict == 'order'"
+                       decoration-warning="verdict == 'order_flag'"
+                       decoration-danger="verdict == 'stop'"
+                       decoration-info="verdict == 'fix'"
+                       decoration-muted="verdict == 'none'"/>
+                <field name="verdict_note" optional="hide" readonly="1"/>
+                <field name="markup_rate" optional="show" readonly="1"/>
+                <field name="markup_status" optional="hide" readonly="1"/>
+                <field name="margin_unit" optional="hide" readonly="1"/>
+                <field name="cost_unit" optional="hide" readonly="1"/>
+                <field name="qty_advised" optional="hide" readonly="1"/>
+                <field name="cash_to_engage" optional="hide" sum="Total"
+                       readonly="1"/>
+                <field name="cash_saved" optional="show" sum="Total"
+                       readonly="1"/>
+                <field name="margin_expected" optional="hide" sum="Total"
+                       readonly="1"/>
+                <field name="margin_at_risk_daily" optional="show" sum="Total"
+                       readonly="1"/>
+            </field>
+        </field>
+    </record>
+
+    <record id="reappro_analysis_view_form_marge" model="ir.ui.view">
+        <field name="name">reappro.analysis.form.marge</field>
+        <field name="model">reappro.analysis</field>
+        <field name="inherit_id" ref="reappro_pos.reappro_analysis_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//group[field[@name='urgency']]" position="before">
+                <group string="Verdict d'achat" invisible="verdict == 'none'">
+                    <field name="verdict" readonly="1"/>
+                    <field name="verdict_note" readonly="1" nolabel="1"
+                           colspan="2"/>
+                    <field name="marge_id" readonly="1"
+                           invisible="not marge_id"/>
+                    <field name="markup_rate" readonly="1"/>
+                    <field name="markup_status" readonly="1"/>
+                    <field name="cost_unit" readonly="1"/>
+                    <field name="margin_unit" readonly="1"/>
+                    <field name="qty_advised" readonly="1"/>
+                    <field name="cash_to_engage" readonly="1"/>
+                    <field name="cash_saved" readonly="1"
+                           invisible="verdict != 'stop'"/>
+                    <field name="margin_expected" readonly="1"/>
+                    <field name="margin_at_risk_daily" readonly="1"/>
+                </group>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="reappro_analysis_view_search_marge" model="ir.ui.view">
+        <field name="name">reappro.analysis.search.marge</field>
+        <field name="model">reappro.analysis</field>
+        <field name="inherit_id" ref="reappro_pos.reappro_analysis_view_search"/>
+        <field name="arch" type="xml">
+            <filter name="urgency_now" position="after">
+                <separator/>
+                <filter name="verdict_stop" string="A ne pas reapprovisionner"
+                        domain="[('verdict', '=', 'stop')]"/>
+                <filter name="verdict_flag" string="Marge a renegocier"
+                        domain="[('verdict', '=', 'order_flag')]"/>
+                <filter name="verdict_fix" string="Fiche a corriger"
+                        domain="[('verdict', '=', 'fix')]"/>
+                <filter name="markup_insufficient" string="Sous le seuil de marge"
+                        domain="[('markup_status', '=', 'insufficient')]"/>
+            </filter>
+            <filter name="group_urgency" position="after">
+                <filter name="group_verdict" string="Verdict" domain="[]"
+                        context="{'group_by': 'verdict'}"/>
+                <filter name="group_markup_status" string="Situation de marge"
+                        domain="[]" context="{'group_by': 'markup_status'}"/>
+            </filter>
+        </field>
+    </record>
+
+    <!-- Entree directe sur ce qui appelle un arbitrage. -->
+    <record id="action_reappro_arbitrage" model="ir.actions.act_window">
+        <field name="name">Arbitrage rentabilite</field>
+        <field name="res_model">reappro.analysis</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('verdict', 'in', ['stop', 'order_flag', 'fix'])]</field>
+        <field name="context">{'search_default_group_verdict': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Rien a arbitrer</p>
+            <p>
+                Toutes les references a commander tiennent le seuil de marge,
+                ou pesent assez pour qu'on les garde en rayon. Rien ne s'oppose
+                a passer les commandes telles quelles.
+            </p>
+        </field>
+    </record>
+
+    <menuitem id="menu_reappro_arbitrage" name="Arbitrage rentabilite"
+              parent="reappro_pos.menu_reappro_root"
+              action="action_reappro_arbitrage" sequence="25"/>
+
+</odoo>

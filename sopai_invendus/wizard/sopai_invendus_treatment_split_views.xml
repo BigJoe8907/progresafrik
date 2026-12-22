@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="sopai_invendus_treatment_line_split_view_form" model="ir.ui.view">
+        <field name="name">sopai.invendus.treatment.line.split.form</field>
+        <field name="model">sopai.invendus.treatment.line.split</field>
+        <field name="arch" type="xml">
+            <form string="Fractionner l'invendu">
+                <field name="line_id" invisible="1"/>
+                <group>
+                    <group string="Ligne d'origine">
+                        <field name="product_id"/>
+                        <field name="qty_counted"/>
+                        <field name="quantity_source"/>
+                        <field name="source_action"/>
+                    </group>
+                    <group string="Quantité à détacher">
+                        <label for="quantity"/>
+                        <div class="o_row">
+                            <field name="quantity"/>
+                            <field name="product_uom_id" readonly="1"/>
+                        </div>
+                        <field name="action"/>
+                        <field name="cause"/>
+                    </group>
+                </group>
+                <p class="text-muted">
+                    La quantité détachée est retirée de la ligne d'origine et
+                    affectée à l'action choisie : le total réparti reste égal à
+                    l'invendu compté. Répétez l'opération pour répartir sur plus
+                    de deux actions.
+                </p>
+                <footer>
+                    <button name="action_apply" type="object" string="Fractionner"
+                            class="btn-primary" data-hotkey="q"/>
+                    <button string="Annuler" class="btn-secondary" special="cancel"
+                            data-hotkey="x"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+</odoo>

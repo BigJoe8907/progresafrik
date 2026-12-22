@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="res_config_settings_view_form_ola_invoice" model="ir.ui.view">
+        <field name="name">res.config.settings.form.ola.invoice</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="account.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//block[@id='invoicing_settings']" position="inside">
+                <setting string="Mentions légales du bas de facture"
+                         help="Imprimées sous les totaux du modèle de facture OLA, avant le bloc e-MECeF. Chaque société a les siennes.">
+                    <field name="ola_invoice_legal_note"
+                           placeholder="Pénalités, escompte, réserve de propriété…"/>
+                </setting>
+            </xpath>
+        </field>
+    </record>
+</odoo>

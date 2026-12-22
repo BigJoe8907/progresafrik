@@ -1,0 +1,185 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="stock_request_view_form" model="ir.ui.view">
+        <field name="name">stock.request.form</field>
+        <field name="model">stock.request</field>
+        <field name="arch" type="xml">
+            <form string="Demande de stock">
+                <header>
+                    <button name="action_submit" type="object"
+                            string="Soumettre" class="btn-primary"
+                            invisible="state != 'draft'"/>
+                    <button name="action_verify" type="object"
+                            string="Verifier et creer la livraison"
+                            class="btn-primary"
+                            invisible="state != 'submitted'"
+                            groups="product_stock_request.group_stock_request_magasinier"/>
+                    <button name="action_reset_draft" type="object"
+                            string="Remettre en brouillon"
+                            invisible="state not in ('submitted', 'cancel')"/>
+                    <button name="action_cancel" type="object" string="Annuler"
+                            invisible="state in ('draft', 'done', 'cancel')"/>
+                    <button name="action_cancel" type="object"
+                            string="Annuler (avec retour du stock)"
+                            invisible="state != 'done'"
+                            confirm="Annuler cette demande livrée ? Les produits livrés seront repris vers l'entrepôt source par un mouvement de retour."/>
+                    <button name="action_confirm_reception" type="object"
+                            string="Valider la réception" class="btn-primary"
+                            invisible="state != 'done' or reception_state != 'pending' or requester_id != uid"/>
+                    <button name="action_refuse_reception" type="object"
+                            string="Refuser la réception"
+                            invisible="state != 'done' or reception_state != 'pending' or requester_id != uid"/>
+                    <field name="state" widget="statusbar"
+                           statusbar_visible="draft,submitted,verified,done"/>
+                </header>
+                <sheet>
+                    <widget name="web_ribbon" title="Gerance"
+                            bg_color="text-bg-warning"
+                            invisible="not is_initiated_by_management"/>
+                    <widget name="web_ribbon" title="Reçue"
+                            bg_color="text-bg-success"
+                            invisible="reception_state != 'received'"/>
+                    <widget name="web_ribbon" title="Réception refusée"
+                            bg_color="text-bg-danger"
+                            invisible="reception_state != 'refused'"/>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_picking" type="object"
+                                class="oe_stat_button" icon="fa-truck"
+                                invisible="picking_count == 0">
+                            <field name="picking_count" widget="statinfo" string="Livraison"/>
+                        </button>
+                    </div>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name" readonly="1"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="requester_id" readonly="state != 'draft'"/>
+                            <field name="destination_partner_id" readonly="1"
+                                   help="Destination liée à votre compte (verrouillée)."/>
+                            <field name="request_date" readonly="state != 'draft'"/>
+                            <field name="request_type" readonly="state != 'draft'"/>
+                            <field name="sale_order_id"
+                                   invisible="request_type != 'exceptional'"
+                                   required="request_type == 'exceptional'"
+                                   readonly="state != 'draft'"
+                                   options="{'no_create': True}"/>
+                        </group>
+                        <group>
+                            <field name="warehouse_id" readonly="state != 'draft'"/>
+                            <field name="is_initiated_by_management" readonly="state != 'draft'"/>
+                            <field name="verified_by_id" invisible="state in ('draft', 'submitted')"/>
+                            <field name="verified_date" invisible="state in ('draft', 'submitted')"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+                    <group string="Usage prevu">
+                        <field name="usage_purpose" nolabel="1" readonly="state != 'draft'"
+                               placeholder="Decrivez l'usage prevu..."/>
+                    </group>
+                    <group string="Réception" invisible="state != 'done'">
+                        <field name="reception_state"/>
+                        <field name="received_by_id"
+                               invisible="reception_state == 'pending'"/>
+                        <field name="reception_date"
+                               invisible="reception_state == 'pending'"/>
+                        <field name="refusal_reason"
+                               invisible="reception_state != 'refused'"/>
+                    </group>
+                    <notebook>
+                        <page name="lines" string="Produits demandes">
+                            <field name="line_ids" readonly="state not in ('draft', 'submitted')">
+                                <list editable="bottom"
+                                      decoration-danger="available_qty &lt; quantity">
+                                    <field name="product_id"/>
+                                    <field name="category_id" optional="show"/>
+                                    <field name="product_uom_id"/>
+                                    <field name="quantity"/>
+                                    <field name="daily_limit" optional="show"/>
+                                    <field name="available_qty"/>
+                                    <field name="note" optional="hide"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page name="notes" string="Remarques">
+                            <field name="note" placeholder="Remarques internes..."/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="stock_request_view_list" model="ir.ui.view">
+        <field name="name">stock.request.list</field>
+        <field name="model">stock.request</field>
+        <field name="arch" type="xml">
+            <list string="Demandes de stock"
+                  decoration-muted="state == 'cancel'"
+                  decoration-info="state == 'submitted'"
+                  decoration-success="state == 'done'"
+                  decoration-warning="is_initiated_by_management">
+                <field name="name"/>
+                <field name="requester_id"/>
+                <field name="destination_partner_id"/>
+                <field name="request_date"/>
+                <field name="request_type" optional="show"/>
+                <field name="is_initiated_by_management" widget="boolean_toggle"
+                       string="Gerance" optional="show"/>
+                <field name="warehouse_id" optional="hide"/>
+                <field name="verified_by_id" optional="hide"/>
+                <field name="state" widget="badge"
+                       decoration-info="state == 'submitted'"
+                       decoration-success="state in ('verified', 'done')"
+                       decoration-danger="state == 'cancel'"/>
+                <field name="reception_state" widget="badge" optional="show"
+                       decoration-success="reception_state == 'received'"
+                       decoration-danger="reception_state == 'refused'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="stock_request_view_search" model="ir.ui.view">
+        <field name="name">stock.request.search</field>
+        <field name="model">stock.request</field>
+        <field name="arch" type="xml">
+            <search string="Demandes de stock">
+                <field name="name"/>
+                <field name="requester_id"/>
+                <field name="destination_partner_id"/>
+                <filter name="my_requests" string="Mes demandes"
+                        domain="[('requester_id', '=', uid)]"/>
+                <separator/>
+                <filter name="state_draft" string="Brouillon"
+                        domain="[('state', '=', 'draft')]"/>
+                <filter name="state_submitted" string="A verifier"
+                        domain="[('state', '=', 'submitted')]"/>
+                <filter name="state_verified" string="Verifiees"
+                        domain="[('state', '=', 'verified')]"/>
+                <filter name="state_done" string="Livrees"
+                        domain="[('state', '=', 'done')]"/>
+                <separator/>
+                <filter name="type_recurrent" string="Régulière"
+                        domain="[('request_type', '=', 'recurrent')]"/>
+                <filter name="type_exceptional" string="Exceptionnelle"
+                        domain="[('request_type', '=', 'exceptional')]"/>
+                <separator/>
+                <filter name="initiated_by_management" string="Initie par la gerance"
+                        domain="[('is_initiated_by_management', '=', True)]"/>
+                <group name="group_by">
+                    <filter name="group_state" string="Etat" context="{'group_by': 'state'}"/>
+                    <filter name="group_destination" string="Destination"
+                            context="{'group_by': 'destination_partner_id'}"/>
+                    <filter name="group_requester" string="Demandeur"
+                            context="{'group_by': 'requester_id'}"/>
+                    <filter name="group_request_type" string="Type"
+                            context="{'group_by': 'request_type'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+</odoo>

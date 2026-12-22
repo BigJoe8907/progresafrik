@@ -1,0 +1,440 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="res_config_settings_view_form_benin" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.inherit.paie.benin</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="base_setup.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//form" position="inside">
+                <app data-string="Paie Bénin" string="Paie Bénin" name="paieBenin"
+                     logo="/paieBenin/static/description/icon.png">
+
+                    <block title="Contrôle du paramétrage"
+                           name="bj_check_setting_container">
+                        <setting string="État du paramétrage"
+                                 help="Vérifie ce qui empêche une paie béninoise correcte : devise, mentions légales, barèmes, type de congé payé, journal comptable.">
+                            <div class="content-group">
+                                <div class="mt16">
+                                    <field name="bj_config_report" nolabel="1" readonly="1"/>
+                                </div>
+                            </div>
+                        </setting>
+                    </block>
+
+                    <block title="Cotisations sociales"
+                           name="bj_contributions_setting_container">
+                        <setting string="CNSS salariale"
+                                 help="Cotisation vieillesse retenue sur le salaire. 3,6 % au Bénin.">
+                            <div class="content-group">
+                                <div class="mt16">
+                                    <field name="bj_cnss_employee_rate" class="oe_inline"/>
+                                    <span class="ms-1">%</span>
+                                </div>
+                            </div>
+                        </setting>
+                        <setting string="CNSS patronale, par branche"
+                                 help="Les trois branches légales. Le bulletin les détaille : un taux global de 16,4 % ne figure dans aucun texte et n'est pas vérifiable par le salarié.">
+                            <div class="content-group">
+                                <div class="row mt16">
+                                    <label for="bj_cnss_pension_rate" string="Pension : vieillesse, invalidité, décès" class="col-lg-7 o_light_label"/>
+                                    <div class="col-lg-5">
+                                        <field name="bj_cnss_pension_rate" class="oe_inline"/>
+                                        <span class="ms-1">%</span>
+                                    </div>
+                                </div>
+                                <div class="row mt8">
+                                    <label for="bj_cnss_family_rate" string="Prestations familiales" class="col-lg-7 o_light_label"/>
+                                    <div class="col-lg-5">
+                                        <field name="bj_cnss_family_rate" class="oe_inline"/>
+                                        <span class="ms-1">%</span>
+                                    </div>
+                                </div>
+                                <div class="row mt8">
+                                    <label for="bj_cnss_atmp_rate" string="Risques professionnels AT/MP" class="col-lg-7 o_light_label"/>
+                                    <div class="col-lg-5">
+                                        <field name="bj_cnss_atmp_rate" class="oe_inline"/>
+                                        <span class="ms-1">%</span>
+                                    </div>
+                                </div>
+                                <div class="row mt8">
+                                    <label for="bj_cnss_employer_rate" string="Total patronal (calculé)" class="col-lg-7 o_light_label"/>
+                                    <div class="col-lg-5">
+                                        <field name="bj_cnss_employer_rate" class="oe_inline"/>
+                                        <span class="ms-1">%</span>
+                                    </div>
+                                </div>
+                                <div class="text-muted mt8">
+                                    Taux CLEISS au 1er janvier 2024 : pension 6,40 %,
+                                    prestations familiales 9,00 %, risques professionnels
+                                    de 1 à 4 % selon l'activité. Reportez le taux AT/MP
+                                    qui vous a été notifié par la CNSS.
+                                </div>
+                            </div>
+                        </setting>
+
+                        <setting string="Indemnité de transport exonérée"
+                                 help="Part retirée de l'assiette des cotisations et de l'impôt. Le brut du bulletin reste inchangé ; seule la base cotisable diminue.">
+                            <div class="content-group">
+                                <div class="mt16">
+                                    <field name="bj_transport_exempt_ceiling" class="oe_inline"/>
+                                </div>
+                                <div class="alert alert-warning mt16" role="alert">
+                                    <strong>À valider avec votre comptable.</strong><br/>
+                                    Les sources consultées indiquent un plafond fixé par
+                                    décret, usuellement <strong>30 000 F CFA par mois</strong>.<br/>
+                                    Laissé à <strong>0</strong>, l'indemnité reste entièrement
+                                    imposable — le calcul historique du module. Le porter à
+                                    30 000 diminue l'assiette de tous les salariés concernés
+                                    et change leurs cotisations comme leur impôt.
+                                </div>
+                            </div>
+                        </setting>
+                        <setting string="Versement Patronal Supplémentaire (VPS)"
+                                 help="Contribution patronale assise sur le brut imposable.">
+                            <div class="content-group">
+                                <div class="mt16">
+                                    <field name="bj_vps_rate" class="oe_inline"/>
+                                    <span class="ms-1">%</span>
+                                </div>
+                            </div>
+                        </setting>
+                        <setting string="Assurance maladie obligatoire"
+                                 help="Décret n° 2025-672. Part de la prime prise en charge par l'employeur, entre 80 % (minimum) et 100 %. La prime elle-même se saisit sur la fiche de chaque salarié ; le solde est retenu sur son salaire.">
+                            <div class="content-group">
+                                <div class="mt16">
+                                    <field name="bj_amo_employer_rate" class="oe_inline"/>
+                                    <span class="ms-1">%</span>
+                                </div>
+                            </div>
+                        </setting>
+                        <setting string="Plafond CNSS mensuel"
+                                 help="Plafonne l'assiette des cotisations CNSS salariale et patronale. Laisser à 0 pour une cotisation déplafonnée, situation actuelle au Bénin.">
+                            <div class="content-group">
+                                <div class="mt16">
+                                    <field name="bj_cnss_ceiling" class="oe_inline"/>
+                                </div>
+                            </div>
+                        </setting>
+                    </block>
+
+                    <block title="Impôt sur les Traitements et Salaires (ITS)"
+                           name="bj_its_setting_container">
+
+                        <setting string="Abattement forfaitaire"
+                                 help="Appliqué à l'assiette après déduction de la CNSS.">
+                            <div class="content-group">
+                                <div class="mt16">
+                                    <field name="bj_its_allowance_rate" class="oe_inline"/>
+                                    <span class="ms-1">%</span>
+                                </div>
+                                <div class="alert alert-warning mt16" role="alert">
+                                    <strong>À valider avec votre comptable.</strong><br/>
+                                    Les textes consultés définissent l'assiette de l'ITS
+                                    comme <em>Brut − CNSS</em>, sans abattement
+                                    forfaitaire : dans ce cas la valeur correcte est
+                                    <strong>0</strong>.<br/>
+                                    La valeur de 10 % reproduit le calcul historique du
+                                    module. La passer à 0 augmente l'ITS de l'ensemble
+                                    des salariés d'environ 11 % et rend les nouveaux
+                                    bulletins incohérents avec ceux déjà émis.
+                                </div>
+                            </div>
+                        </setting>
+
+                        <setting string="Redevance audiovisuelle SRTB"
+                                 help="CGI 2025, article 125-2 : majoration de l'ITS au profit de la SRTB (ex-ORTB). Deux prélèvements par an, pas une retenue mensuelle.">
+                            <div class="content-group">
+                                <div class="row mt16">
+                                    <label for="bj_srtb_march_amount" string="Sur le salaire de mars" class="col-lg-7 o_light_label"/>
+                                    <div class="col-lg-5">
+                                        <field name="bj_srtb_march_amount" class="oe_inline"/>
+                                    </div>
+                                </div>
+                                <div class="row mt8">
+                                    <label for="bj_srtb_june_amount" string="Sur le salaire de juin" class="col-lg-7 o_light_label"/>
+                                    <div class="col-lg-5">
+                                        <field name="bj_srtb_june_amount" class="oe_inline"/>
+                                    </div>
+                                </div>
+                                <div class="text-muted mt8">
+                                    Prélevée sur le salaire de <strong>mars</strong> pour tous les
+                                    salariés, et sur celui de <strong>juin</strong> sauf pour ceux
+                                    dont le revenu imposable reste dans la première tranche du
+                                    barème ci-dessus. L'exonération ne porte que sur juin.
+                                </div>
+                            </div>
+                        </setting>
+
+                        <setting string="Déduction de la CNSS salariale"
+                                 help="Retrancher ou non la cotisation salariale du brut avant le barème.">
+                            <field name="bj_its_deduct_cnss"/>
+                            <div class="alert alert-warning mt16" role="alert">
+                                <strong>À faire confirmer par écrit.</strong><br/>
+                                Pratique de paie courante dans la sous-région, mais
+                                l'article 122 définit la base comme les montants bruts
+                                et l'article 124 dresse une liste limitative
+                                d'exclusions où la cotisation salariale ne figure pas.
+                                Décocher augmente l'ITS de chaque salarié.
+                            </div>
+                        </setting>
+
+                        <setting string="Barème progressif">
+                            <div class="content-group">
+                                <div class="mt16">
+                                    <field name="bj_its_bracket_ids" nolabel="1">
+                                        <list editable="bottom">
+                                            <field name="upper_bound"
+                                                   string="Jusqu'à"
+                                                   readonly="is_last"/>
+                                            <field name="rate" string="Taux (%)"/>
+                                            <field name="is_last" string="Au-delà"/>
+                                            <field name="currency_id" column_invisible="1"/>
+                                        </list>
+                                    </field>
+                                </div>
+                                <div class="mt8">
+                                    <button name="action_bj_reset_its_brackets"
+                                            type="object"
+                                            string="Rétablir le barème béninois par défaut"
+                                            class="btn-link"
+                                            icon="fa-refresh"/>
+                                </div>
+                                <div class="text-muted mt8">
+                                    Barème en vigueur : 0 % jusqu'à 60 000 · 10 % jusqu'à
+                                    150 000 · 15 % jusqu'à 250 000 · 19 % jusqu'à
+                                    500 000 · 30 % au-delà.
+                                </div>
+                            </div>
+                        </setting>
+                    </block>
+
+                    <block title="Entrées et sorties en cours de mois"
+                           name="bj_prorata_setting_container">
+                        <setting string="Base du prorata"
+                                 help="Appliquée dès qu'un contrat commence ou se termine en cours de mois. Le prorata est figé sur le bulletin au moment du calcul : une mise à jour du module ne le change plus.">
+                            <field name="bj_prorata_basis" widget="radio"/>
+                        </setting>
+                        <setting string="Primes fixes"
+                                 help="Les heures supplémentaires et les primes saisies pour le mois restent toujours entières.">
+                            <field name="bj_prorata_primes"/>
+                        </setting>
+                    </block>
+
+                    <block title="Treizième mois"
+                           name="bj_13m_setting_container">
+                        <setting string="Ancienneté dans l'assiette du 13ème mois"
+                                 help="Élément fixe attaché au poste : il entre dans l'assiette de la gratification.">
+                            <field name="bj_13m_prime_anciennete"/>
+                            <div class="alert alert-info mt16" role="alert">
+                                Salaire de base et sursalaire sont toujours dans
+                                l'assiette. Les avantages en nature, les primes
+                                variables du mois, les indemnités de rupture et la
+                                gratification elle-même n'y entrent jamais. Pour les
+                                primes permanentes, chacune se décide sur le contrat,
+                                ci-dessous.<br/>
+                                Le treizième mois n'étant pas une obligation légale
+                                au Bénin, la liste retenue doit figurer dans les
+                                contrats ou dans une note interne signée : c'est
+                                l'écrit que le salarié et le commissaire aux comptes
+                                viendront lire.
+                            </div>
+                        </setting>
+                        <setting string="Responsabilité dans l'assiette du 13ème mois"
+                                 help="Élément fixe attaché au poste : il entre dans l'assiette de la gratification.">
+                            <field name="bj_13m_prime_responsabilite"/>
+                        </setting>
+                        <setting string="Caisse dans l'assiette du 13ème mois"
+                                 help="Élément fixe attaché au poste : il entre dans l'assiette de la gratification.">
+                            <field name="bj_13m_prime_caisse"/>
+                        </setting>
+                        <setting string="Logement dans l'assiette du 13ème mois"
+                                 help="À trancher sur les contrats. Forfait versé en lieu et place d'un logement, il rémunère et entre dans l'assiette ; remboursement d'un loyer réel sur justificatif, il en sort.">
+                            <field name="bj_13m_prime_logement"/>
+                        </setting>
+                        <setting string="Transport dans l'assiette du 13ème mois"
+                                 help="Hors assiette par défaut : cette indemnité rembourse un frais, elle ne rémunère pas le travail. Son imposition à l'ITS, que prévoit l'article 122, est une autre question.">
+                            <field name="bj_13m_prime_transport"/>
+                        </setting>
+                        <setting string="Rendement dans l'assiette du 13ème mois"
+                                 help="Hors assiette par défaut : variable par nature malgré sa ligne permanente, l'inclure ferait dépendre la gratification annuelle de la performance d'un seul mois.">
+                            <field name="bj_13m_prime_rendement"/>
+                        </setting>
+                        <setting string="Salaire moyen (article 126)"
+                                 help="Base de l'impôt atténué des rémunérations exceptionnelles : treizième mois et indemnités de rupture.">
+                            <field name="bj_its_126_assiette" widget="radio"/>
+                            <div class="alert alert-warning mt16" role="alert">
+                                <strong>À faire confirmer par la DGI.</strong><br/>
+                                La moyenne des douze derniers bulletins hérite de
+                                l'historique : un mois d'embauche partiel ou un
+                                bulletin absent abaissent la moyenne, donc le taux,
+                                donc la retenue — dont la société répond.
+                            </div>
+                        </setting>
+                        <setting string="Mois de présence sans bulletin (indemnité de congés)"
+                                 help="Un mois de présence dont le bulletin manque : le valoriser au contrat, ou le compter pour zéro.">
+                            <field name="bj_conges_mois_sans_bulletin" widget="radio"/>
+                        </setting>
+                        <setting string="Diviseur du salaire moyen (article 126)"
+                                 help="Appliqué à l'impôt des rémunérations exceptionnelles : treizième mois et indemnités de rupture.">
+                            <field name="bj_its_126_divisor" widget="radio"/>
+                            <div class="alert alert-warning mt16" role="alert">
+                                <strong>À faire confirmer par la DGI.</strong><br/>
+                                Diviser toujours par douze exonère la gratification
+                                d'un salarié entré en cours d'année, sa moyenne
+                                tombant sous le seuil imposable. L'ITS étant retenu
+                                à la source, le rappel serait porté par la société.
+                            </div>
+                        </setting>
+                    </block>
+
+                    <block title="Heures supplémentaires"
+                           name="bj_overtime_setting_container">
+                        <setting string="Base du taux horaire"
+                                 help="Le taux horaire est ce salaire divisé par 173,33 h (40 h/semaine × 52/12). C'est déjà la base utilisée pour déduire les absences.">
+                            <field name="bj_overtime_base"/>
+                        </setting>
+
+                        <setting string="Majorations par tranche"
+                                 help="Les heures supplémentaires se saisissent en prestations. La majoration appliquée est le taux du type de prestation choisi.">
+                            <div class="content-group">
+                                <div class="mt16">
+                                    <button name="action_bj_open_overtime_types"
+                                            type="object"
+                                            string="Configurer les majorations"
+                                            class="btn-link"
+                                            icon="fa-clock-o"/>
+                                </div>
+                                <div class="alert alert-warning mt16" role="alert">
+                                    <strong>Taux à valider avec votre comptable.</strong><br/>
+                                    Valeurs livrées par défaut : <strong>+12 %</strong> de la
+                                    41e à la 48e heure, <strong>+35 %</strong> au-delà de 48 h,
+                                    <strong>+50 %</strong> la nuit, <strong>+100 %</strong> le
+                                    dimanche et les jours fériés.<br/>
+                                    Elles reflètent notre lecture du Code du travail béninois et
+                                    doivent être confirmées avant la première paie. Le taux se
+                                    modifie sur le type de prestation, sans intervention sur le code.
+                                </div>
+                            </div>
+                        </setting>
+                    </block>
+
+                    <block title="Avantages en nature"
+                           name="bj_avantage_setting_container">
+                        <setting string="Évaluation forfaitaire"
+                                 help="Barème de l'article 123-3. Cocher un avantage sur la fiche du salarié suffit : le montant en vient.">
+                            <div class="content-group">
+                                <div class="mt16">
+                                    <button name="action_bj_open_avantage_forfaits"
+                                            type="object"
+                                            string="Ouvrir le barème"
+                                            class="btn-link" icon="fa-table"/>
+                                    <button name="action_bj_reset_avantage_forfaits"
+                                            type="object"
+                                            string="Rétablir le barème de l'article 123"
+                                            class="btn-link" icon="fa-refresh"/>
+                                </div>
+                                <div class="text-muted mt8">
+                                    Logement et domesticité à 15 % du salaire de base,
+                                    électricité 50 000 / 20 000, eau 10 000 / 5 000,
+                                    téléphone 15 000 / 5 000, nourriture 50 000 / 30 000,
+                                    véhicules 30 000 / 15 000 et 10 000 / 5 000. Pour le
+                                    personnel de maison, l'article 123-4 divise ces
+                                    tarifs par deux.
+                                </div>
+                            </div>
+                        </setting>
+                    </block>
+
+                    <block title="Bulletin de paie imprimé"
+                           name="bj_payslip_report_setting_container">
+                        <setting string="Convention collective"
+                                 help="Imprimée en tête du bulletin. À défaut, le nom de la structure de paie est utilisé.">
+                            <field name="bj_collective_agreement"/>
+                        </setting>
+                        <setting string="N° employeur CNSS"
+                                 help="Imprimé en en-tête du bulletin. Aucun champ standard d'Odoo ne le porte.">
+                            <field name="bj_cnss_employer_number"/>
+                        </setting>
+                        <setting string="Type de congé payé"
+                                 help="Alimente le décompte acquis / pris / solde imprimé sur le bulletin. Sans ce réglage, le bloc congés reste à zéro.">
+                            <field name="bj_paid_leave_type_id"/>
+                        </setting>
+                        <setting string="Jours de congé acquis par mois"
+                                 help="Base légale béninoise : 24 jours ouvrables par an, soit 2 jours par mois de service effectif.">
+                            <field name="bj_leave_days_per_month"/>
+                        </setting>
+                        <div class="text-muted mt8" colspan="2">
+                            Le logo de la société est repris tel quel en haut du bulletin :
+                            chargez-le en bonne définition, sur fond transparent.
+                        </div>
+                    </block>
+
+                    <block title="Comptabilisation de la paie"
+                           name="bj_accounting_setting_container">
+                        <setting string="Deux dispositifs, à ne pas confondre">
+                            <div class="content-group">
+                                <div class="alert alert-info mt16" role="alert">
+                                    Les champs ci-dessous alimentent <strong>l'écriture
+                                    consolidée</strong> que produit le bouton
+                                    « Générer l'écriture comptable » d'un lot de paie :
+                                    une écriture par lot, sur les six comptes indiqués.<br/><br/>
+                                    Ils sont <strong>sans effet</strong> sur le mécanisme
+                                    standard d'Odoo, qui lit les comptes saisis dans
+                                    l'onglet Comptabilité de chaque règle de salaire et
+                                    produit une écriture par bulletin.<br/><br/>
+                                    <strong>Choisissez l'un des deux.</strong> Les deux
+                                    actifs comptabiliseraient la paie en double.
+                                </div>
+                            </div>
+                        </setting>
+                        <setting string="Comptes des règles de paie"
+                                 help="Odoo comptabilise règle par règle. Une règle sans compte ne produit aucune ligne : le compte 422 cesse alors de correspondre au net payé, sans qu'aucun message ne le signale.">
+                            <div class="content-group">
+                                <div class="mt16">
+                                    <button name="action_bj_configure_rule_accounts"
+                                            type="object"
+                                            string="Appliquer le plan comptable SYSCOHADA"
+                                            class="btn-link" icon="fa-magic"/>
+                                </div>
+                                <div class="text-muted mt8">
+                                    Renseigne les comptes de débit et de crédit des règles
+                                    béninoises et active le lettrage sur 431100, 431200 et
+                                    431300. Sur une retenue, dont le montant est négatif,
+                                    Odoo inverse les deux comptes : ils sont saisis en
+                                    conséquence. Un code absent de votre plan est signalé,
+                                    jamais remplacé.
+                                </div>
+                            </div>
+                        </setting>
+                        <setting string="Journal de paie">
+                            <field name="bj_payroll_journal_id"/>
+                        </setting>
+                        <setting string="Compte charges salaires">
+                            <field name="bj_account_salary_expense_id"/>
+                        </setting>
+                        <setting string="Compte charges patronales">
+                            <field name="bj_account_social_expense_id"/>
+                        </setting>
+                        <setting string="Compte net à payer">
+                            <field name="bj_account_net_payable_id"/>
+                        </setting>
+                        <setting string="Compte CNSS à reverser">
+                            <field name="bj_account_cnss_payable_id"/>
+                        </setting>
+                        <setting string="Compte ITS à reverser">
+                            <field name="bj_account_its_payable_id"/>
+                        </setting>
+                        <setting string="Compte SRTB à reverser">
+                            <field name="bj_account_srtb_payable_id" options="{'no_create': True}"/>
+                        </setting>
+                        <setting string="Compte VPS à reverser">
+                            <field name="bj_account_vps_payable_id"/>
+                        </setting>
+                    </block>
+                </app>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

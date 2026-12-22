@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record model="ir.module.category" id="norma_management">
+        <field name="name">Droits du Module Normalisation</field>
+        <field name="description">Droits d'accès pour le module Normalisation</field>
+        <field name="sequence">23</field>
+    </record>
+    
+    <record id="norma_normalizer" model="res.groups">
+        <field name="name">Normalisation de factures</field>
+        <!-- Implique l'utilisateur interne et les droits de facturation pour que les membres puissent poster/finaliser des factures -->
+        <field name="implied_ids" eval="[(4, ref('base.group_user')), (4, ref('account.group_account_invoice'))]"/>
+    </record>
+
+</odoo>
+

@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates id="template" xml:space="preserve">
+
+    <t t-name="sopai_pos.CashMovePopupBilletage"
+       t-inherit="point_of_sale.CashMovePopup" t-inherit-mode="extension">
+
+        <!-- Sélecteur de type de sortie (décaissement uniquement),
+             juste après la zone montant / boutons Cash In/Out -->
+        <xpath expr="//div[hasclass('input-amount')]" position="after">
+            <div class="d-flex gap-1 mb-2" t-if="state.type === 'out'">
+                <button type="button" class="btn btn-sm flex-fill"
+                        t-att-class="state.cashoutType === 'recette' ? 'btn-primary' : 'btn-outline-primary'"
+                        t-on-click="() => this.onSelectType('recette')">
+                    Recette du jour en espèce
+                </button>
+                <button type="button" class="btn btn-sm flex-fill"
+                        t-att-class="state.cashoutType === 'fond' ? 'btn-primary' : 'btn-outline-primary'"
+                        t-on-click="() => this.onSelectType('fond')">
+                    Fond de caisse
+                </button>
+                <button type="button" class="btn btn-sm flex-fill"
+                        t-att-class="state.cashoutType === 'autre' ? 'btn-primary' : 'btn-outline-primary'"
+                        t-on-click="() => this.onSelectType('autre')">
+                    Autre dépense
+                </button>
+            </div>
+        </xpath>
+
+        <!-- Grille de billetage + total (entrée comme sortie),
+             après la zone « Motif » -->
+        <xpath expr="//div[hasclass('form-floating')]" position="after">
+            <div class="pt-3">
+                <div class="fw-bold pb-1">Billetage</div>
+                <div class="d-flex flex-wrap" style="gap: 4px;">
+                    <div t-foreach="sopaiDenoms" t-as="denom" t-key="denom"
+                         class="d-flex align-items-center"
+                         style="width: 48%; gap: 6px;">
+                        <span style="width: 70px; text-align: right;"
+                              t-esc="env.utils.formatCurrency(denom)"/>
+                        <input type="number" min="0"
+                               class="form-control form-control-sm"
+                               t-att-value="state.billetage[denom] || 0"
+                               t-on-input="(ev) => this.sopaiSetCount(denom, ev)"/>
+                    </div>
+                </div>
+                <div class="d-flex justify-content-between pt-2 fw-bold">
+                    <span>Total billetage</span>
+                    <span t-esc="env.utils.formatCurrency(sopaiBilletageTotal)"/>
+                </div>
+            </div>
+        </xpath>
+
+    </t>
+
+</templates>

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="purchase_order_form_bill_after_receipt" model="ir.ui.view">
+        <field name="name">purchase.order.form.bill.after.receipt</field>
+        <field name="model">purchase.order</field>
+        <field name="inherit_id" ref="purchase.purchase_order_form"/>
+        <field name="arch" type="xml">
+            <!-- Rendre l'état de réception disponible pour les conditions -->
+            <xpath expr="//widget[@name='purchase_file_uploader']" position="before">
+                <field name="receipt_status" invisible="1"/>
+            </xpath>
+            <!-- Masquer "Charger la facture" / "Créer une facture" tant que la
+                 réception n'est pas totale -->
+            <xpath expr="//widget[@name='purchase_file_uploader']" position="attributes">
+                <attribute name="invisible">state != 'purchase' or receipt_status in ('pending', 'partial')</attribute>
+            </xpath>
+        </field>
+    </record>
+</odoo>

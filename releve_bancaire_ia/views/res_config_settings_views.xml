@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="res_config_settings_view_form_releve_ia" model="ir.ui.view">
+        <field name="name">res.config.settings.form.releve.ia</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="account.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//block[@id='account_digitalization']" position="after">
+                <block title="Import de releves bancaires (IA)"
+                       id="releve_bancaire_ia_container">
+                    <setting string="Lecture par IA"
+                             help="Les PDF texte sont lus localement, sans appel externe. La cle API ne sert qu'aux scans, photos et formats de banque inconnus : le fichier est alors transmis a l'API Anthropic.">
+                        <div class="content-group mt16">
+                            <div class="row">
+                                <label for="releve_ia_cle_api" class="col-lg-4 o_light_label"/>
+                                <field name="releve_ia_cle_api" password="True"/>
+                            </div>
+                            <div class="row">
+                                <label for="releve_ia_modele" class="col-lg-4 o_light_label"/>
+                                <field name="releve_ia_modele"/>
+                            </div>
+                            <div class="row">
+                                <label for="releve_ia_effort" class="col-lg-4 o_light_label"/>
+                                <field name="releve_ia_effort"/>
+                            </div>
+                        </div>
+                    </setting>
+                </block>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

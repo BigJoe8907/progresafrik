@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates id="template" xml:space="preserve">
+
+    <t t-name="sopai_pos.CashOutPopup">
+        <Dialog size="'md'">
+            <t t-set-slot="header">
+                <h4 class="modal-title text-break" t-esc="op.title"/>
+            </t>
+
+            <!-- Montant : plafond serveur (fond) ou montant verrouillé (recette) -->
+            <div class="d-flex justify-content-between align-items-center fs-4 fw-bold">
+                <span t-if="isFond">Fonds de caisse d'ouverture (maximum)</span>
+                <span t-else="">Recette espèces du jour</span>
+                <span t-esc="env.utils.formatCurrency(state.amount)"/>
+            </div>
+            <div class="text-muted" style="font-size: 90%;" t-if="isFond">
+                Sortie totale ou partielle : le montant sorti est le total
+                du billetage saisi, dans la limite du fonds d'ouverture.
+            </div>
+            <div class="text-muted" style="font-size: 90%;" t-else="">
+                Montant calculé automatiquement — le billetage saisi doit
+                lui être strictement égal.
+            </div>
+
+            <!-- Montant qui sera sorti (fond : suit le billetage) -->
+            <div class="d-flex justify-content-between pt-2 fw-bold text-primary"
+                 t-if="isFond">
+                <span>Montant à sortir (billetage)</span>
+                <span t-esc="env.utils.formatCurrency(billetageTotal)"/>
+            </div>
+
+            <div class="alert alert-warning py-2 mt-2"
+                 t-if="isFond and !state.fund">
+                Aucun fonds de caisse n'est rattaché à ce point de vente :
+                la demande d'approvisionnement ne pourra pas être créée.
+            </div>
+
+            <!-- Billetage des espèces sorties -->
+            <SopaiBilletageGrid counts="state.billetage"
+                                title="'Billetage des espèces sorties'"/>
+
+            <!-- Fond de caisse : coupures souhaitées en échange -->
+            <t t-if="isFond">
+                <SopaiBilletageGrid counts="state.wanted"
+                                    title="'Coupures souhaitées en échange'"/>
+                <div class="text-muted pt-1" style="font-size: 90%;">
+                    Doit être égal au montant remis : une demande
+                    d'approvisionnement sera créée automatiquement dans la
+                    Réserve de monnaie.
+                </div>
+            </t>
+
+            <!-- Observations -->
+            <div class="form-floating pt-3">
+                <textarea class="form-control" id="sopaiCashOutObs" rows="2"
+                          t-model="state.observation"
+                          placeholder="Observations (facultatif)"/>
+                <label for="sopaiCashOutObs">Observations (facultatif)</label>
+            </div>
+
+            <t t-set-slot="footer">
+                <button class="button btn btn-lg btn-primary"
+                        t-on-click="confirm"
+                        t-att-disabled="!state.amount">
+                    Valider la sortie
+                </button>
+                <button class="button btn btn-lg btn-secondary"
+                        t-on-click="cancel">
+                    Annuler
+                </button>
+            </t>
+        </Dialog>
+    </t>
+
+</templates>

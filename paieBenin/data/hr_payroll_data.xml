@@ -1,0 +1,653 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Types de jours travaillés (Pattern V0) -->
+    <record id="worked_days_type_bj_work100" model="hr.work.entry.type">
+        <field name="name">Jour travaillé normal</field>
+        <field name="code">BJ_WORK100</field>
+        <field name="is_leave" eval="False"/>
+        <field name="color">0</field>
+    </record>
+    <record id="worked_days_type_bj_abs" model="hr.work.entry.type">
+        <field name="name">Absence non justifiée</field>
+        <field name="code">BJ_ABS</field>
+        <field name="is_leave" eval="True"/>
+        <field name="color">1</field>
+    </record>
+
+    <!--
+        Heures supplémentaires : un type de prestation par tranche de
+        majoration du Code du travail béninois. La majoration EST le champ
+        natif `amount_rate` (1,12 = +12 %), modifiable depuis
+        Paie > Configuration > Types de prestation : aucun taux n'est écrit
+        en dur dans le code.
+
+        ATTENTION — TAUX À VALIDER AVEC VOTRE COMPTABLE.
+        Les valeurs livrées sont notre lecture du Code du travail ; faites-les
+        confirmer avant la première paie.
+    -->
+    <record id="work_entry_type_bj_hs_12" model="hr.work.entry.type">
+        <field name="name">HS jour — 41e à 48e heure (+12 %)</field>
+        <field name="code">BJ_HS_12</field>
+        <field name="amount_rate">1.12</field>
+        <field name="is_extra_hours" eval="True"/>
+        <field name="is_work" eval="True"/>
+        <field name="is_leave" eval="False"/>
+        <field name="sequence">50</field>
+        <field name="color">3</field>
+    </record>
+    <record id="work_entry_type_bj_hs_35" model="hr.work.entry.type">
+        <field name="name">HS jour — au-delà de 48 heures (+35 %)</field>
+        <field name="code">BJ_HS_35</field>
+        <field name="amount_rate">1.35</field>
+        <field name="is_extra_hours" eval="True"/>
+        <field name="is_work" eval="True"/>
+        <field name="is_leave" eval="False"/>
+        <field name="sequence">51</field>
+        <field name="color">4</field>
+    </record>
+    <record id="work_entry_type_bj_hs_nuit" model="hr.work.entry.type">
+        <field name="name">HS de nuit (+50 %)</field>
+        <field name="code">BJ_HS_NUIT</field>
+        <field name="amount_rate">1.50</field>
+        <field name="is_extra_hours" eval="True"/>
+        <field name="is_work" eval="True"/>
+        <field name="is_leave" eval="False"/>
+        <field name="sequence">52</field>
+        <field name="color">5</field>
+    </record>
+    <record id="work_entry_type_bj_hs_ferie" model="hr.work.entry.type">
+        <field name="name">HS dimanche et jours fériés (+100 %)</field>
+        <field name="code">BJ_HS_FERIE</field>
+        <field name="amount_rate">2.00</field>
+        <field name="is_extra_hours" eval="True"/>
+        <field name="is_work" eval="True"/>
+        <field name="is_leave" eval="False"/>
+        <field name="sequence">53</field>
+        <field name="color">6</field>
+    </record>
+
+    <!-- Structure Salariale (Odoo 19 Pattern) -->
+    <record id="structure_type_benin" model="hr.payroll.structure.type" forcecreate="True">
+        <field name="name">Employé</field>
+        <field name="country_id" ref="base.bj"/>
+    </record>
+
+    <record id="hr_payroll_structure_benin" model="hr.payroll.structure" forcecreate="True">
+        <field name="name">Structure Salariale</field>
+        <field name="type_id" ref="structure_type_benin"/>
+        <field name="country_id" ref="base.bj"/>
+        <field name="active" eval="True"/>
+    </record>
+
+    <!--
+        LA STRUCTURE PAR DÉFAUT DU TYPE, et non seulement le type de la
+        structure. Le lien posé plus haut (`type_id`) rattache la structure à
+        son type ; il ne dit pas à Odoo quelle structure ce type emploie
+        ordinairement. Sans `default_struct_id`, `is_regular` est faux pour
+        tout bulletin, et la liste affiche « Hors-cycle » sur chacun d'eux —
+        y compris sur un lot mensuel parfaitement ordinaire, sans qu'aucune
+        anomalie ne soit enregistrée. Un voyant allumé en permanence finit
+        par rendre invisible une alerte réelle.
+
+        Ce second enregistrement est nécessaire : la structure n'existe pas
+        encore au moment où le type est créé, et `ref` ne peut pas désigner
+        un identifiant qui vient après.
+    -->
+    <record id="structure_type_benin" model="hr.payroll.structure.type">
+        <field name="default_struct_id" ref="hr_payroll_structure_benin"/>
+    </record>
+
+    <!-- Catégories spécifiques -->
+    <!--
+        Le pays est déclaré explicitement.
+
+        Odoo refuse qu'une règle relie une catégorie et une structure de pays
+        différents. Sans `country_id` ici, la catégorie prenait le pays de la
+        société qui installait le module : béninoise, l'installation passait ;
+        étrangère, elle échouait sur « Rule category and structure should
+        belong to the same country », à la première règle rencontrée. Le
+        module ne s'installait donc que sur les bases déjà configurées pour
+        le Bénin — sans que rien ne le dise.
+    -->
+    <record id="cat_benin_totalai" model="hr.salary.rule.category">
+        <field name="name">Total Après Impôt</field>
+        <field name="code">TOTALAI</field>
+        <field name="country_id" ref="base.bj"/>
+    </record>
+
+    <record id="cat_benin_dednet" model="hr.salary.rule.category">
+        <field name="name">Déductions</field>
+        <field name="code">DEDNET</field>
+        <field name="country_id" ref="base.bj"/>
+    </record>
+
+    <!-- Types d'"Autres entrées" natives -->
+    <record id="input_type_prime_spec" model="hr.payslip.input.type">
+        <field name="name">Prime Spéciale</field>
+        <field name="code">PRIME_SPEC</field>
+    </record>
+    <record id="input_type_prime_div" model="hr.payslip.input.type">
+        <field name="name">Primes Diverses</field>
+        <field name="code">PRIME_DIV</field>
+    </record>
+
+    <!-- ============ RÈGLES SALARIALES ============ -->
+
+    <!-- Salaire de base et absences -->
+    <record id="hr_salary_rule_basic_benin" model="hr.salary.rule">
+        <field name="name">Salaire de Base</field>
+        <field name="category_id" ref="hr_payroll.BASIC"/>
+        <field name="code">BASIC</field>
+        <field name="sequence">1</field>
+        <field name="condition_select">none</field>
+        <field name="amount_select">code</field>
+        <field name="amount_python_compute">
+# Affichage conventionnel : heures rémunérées × taux horaire.
+# Sur un mois incomplet, ce sont les HEURES qui diminuent ; le taux horaire
+# reste celui du contrat. Le montant part de la base déjà arrondie au franc,
+# pour que la ligne, le brut et l'écriture comptable tombent sur le même
+# nombre.
+heures = round(173.33 * payslip._bj_prorata(), 2) or 173.33
+result_qty = heures
+result_rate = 100.0
+result = payslip._bj_base_categoriel_paye() / heures
+result_name = payslip._bj_prorata_rule_label("Salaire de Base")
+        </field>
+        <field name="struct_id" ref="hr_payroll_structure_benin"/>
+        <field name="active" eval="True"/>
+    </record>
+
+    <record id="hr_salary_rule_sursalaire" model="hr.salary.rule">
+        <field name="name">Sursalaire</field>
+        <field name="category_id" ref="hr_payroll.BASIC"/>
+        <field name="code">SURSALAIRE</field>
+        <field name="sequence">2</field>
+        <field name="amount_select">code</field>
+        <field name="amount_python_compute">result = payslip._bj_sursalaire_paye()</field>
+        <field name="struct_id" ref="hr_payroll_structure_benin"/>
+        <field name="active" eval="True"/>
+    </record>
+
+    <record id="hr_salary_rule_abs_benin" model="hr.salary.rule">
+        <field name="name">Absences (Congé sans solde)</field>
+        <field name="category_id" ref="hr_payroll.BASIC"/>
+        <field name="code">ABS</field>
+        <field name="sequence">5</field>
+        <field name="amount_select">code</field>
+        <field name="amount_python_compute">
+# Déduction sur base horaire : taux horaire (salaire / 173,33) × heures d'absence
+result_qty = payslip._bj_absence_hours()
+result_rate = 100.0
+result = -payslip._bj_hourly_rate()
+        </field>
+        <field name="struct_id" ref="hr_payroll_structure_benin"/>
+        <field name="active" eval="True"/>
+    </record>
+
+    <!-- Primes et indemnités (imposables) -->
+    <record id="hr_salary_rule_hs" model="hr.salary.rule">
+        <field name="name">Heures Supplémentaires (forfait)</field>
+        <field name="category_id" ref="hr_payroll.ALW"/>
+        <field name="code">HS</field>
+        <field name="sequence">10</field>
+        <field name="amount_select">code</field>
+        <field name="amount_python_compute">result = payslip._bj_montant_heures_sup()</field>
+        <field name="struct_id" ref="hr_payroll_structure_benin"/>
+        <field name="active" eval="True"/>
+    </record>
+
+    <!--
+        Heures supplémentaires décomptées, une règle par tranche de majoration.
+
+        Le bulletin doit rester lisible : chaque tranche affiche son nombre
+        d'heures (result_qty) et le prix de l'heure majorée (result), plutôt
+        qu'un total agrégé que personne ne peut vérifier. La majoration vient
+        du type de prestation, jamais d'une constante écrite ici.
+    -->
+    <record id="hr_salary_rule_hs_12" model="hr.salary.rule">
+        <field name="name">Heures Supp. jour — 41e à 48e h (+12 %)</field>
+        <field name="category_id" ref="hr_payroll.ALW"/>
+        <field name="code">HS_12</field>
+        <field name="sequence">11</field>
+        <field name="amount_select">code</field>
+        <field name="amount_python_compute">
+result_qty = payslip._bj_overtime_hours('BJ_HS_12')
+result_rate = 100.0
+result = payslip._bj_overtime_unit_rate('BJ_HS_12')
+        </field>
+        <field name="struct_id" ref="hr_payroll_structure_benin"/>
+        <field name="active" eval="True"/>
+    </record>
+
+    <record id="hr_salary_rule_hs_35" model="hr.salary.rule">
+        <field name="name">Heures Supp. jour — au-delà de 48 h (+35 %)</field>
+        <field name="category_id" ref="hr_payroll.ALW"/>
+        <field name="code">HS_35</field>
+        <field name="sequence">12</field>
+        <field name="amount_select">code</field>
+        <field name="amount_python_compute">
+result_qty = payslip._bj_overtime_hours('BJ_HS_35')
+result_rate = 100.0
+result = payslip._bj_overtime_unit_rate('BJ_HS_35')
+        </field>
+        <field name="struct_id" ref="hr_payroll_structure_benin"/>
+        <field name="active" eval="True"/>
+    </record>
+
+    <record id="hr_salary_rule_hs_nuit" model="hr.salary.rule">
+        <field name="name">Heures Supp. de nuit (+50 %)</field>
+        <field name="category_id" ref="hr_payroll.ALW"/>
+        <field name="code">HS_NUIT</field>
+        <field name="sequence">13</field>
+        <field name="amount_select">code</field>
+        <field name="amount_python_compute">
+result_qty = payslip._bj_overtime_hours('BJ_HS_NUIT')
+result_rate = 100.0
+result = payslip._bj_overtime_unit_rate('BJ_HS_NUIT')
+        </field>
+        <field name="struct_id" ref="hr_payroll_structure_benin"/>
+        <field name="active" eval="True"/>
+    </record>
+
+    <record id="hr_salary_rule_hs_ferie" model="hr.salary.rule">
+        <field name="name">Heures Supp. dimanche et jours fériés (+100 %)</field>
+        <field name="category_id" ref="hr_payroll.ALW"/>
+        <field name="code">HS_FERIE</field>
+        <field name="sequence">14</field>
+        <field name="amount_select">code</field>
+        <field name="amount_python_compute">
+result_qty = payslip._bj_overtime_hours('BJ_HS_FERIE')
+result_rate = 100.0
+result = payslip._bj_overtime_unit_rate('BJ_HS_FERIE')
+        </field>
+        <field name="struct_id" ref="hr_payroll_structure_benin"/>
+        <field name="active" eval="True"/>
+    </record>
+
+    <!--
+        Rémunérations exceptionnelles — CGI 2025, article 126.
+        Elles entrent dans le brut comme une prime ; c'est leur IMPOSITION
+        qui diffère, par l'atténuation calculée dans _bj_its_article_126().
+    -->
+    <record id="hr_salary_rule_ind_carriere" model="hr.salary.rule">
+        <field name="name">Indemnité de fin de carrière</field>
+        <field name="category_id" ref="hr_payroll.ALW"/>
+        <field name="code">IND_CARRIERE</field>
+        <field name="sequence">40</field>
+        <field name="amount_select">code</field>
+        <field name="amount_python_compute">result = payslip.bj_indemnite_fin_carriere</field>
+        <field name="struct_id" ref="hr_payroll_structure_benin"/>
+        <field name="active" eval="True"/>
+    </record>
+
+    <record id="hr_salary_rule_prime_depart" model="hr.salary.rule">
+        <field name="name">Prime de départ volontaire</field>
+        <field name="category_id" ref="hr_payroll.ALW"/>
+        <field name="code">PRIME_DEPART</field>
+        <field name="sequence">41</field>
+        <field name="amount_select">code</field>
+        <field name="amount_python_compute">result = payslip.bj_prime_depart_volontaire</field>
+        <field name="struct_id" ref="hr_payroll_structure_benin"/>
+        <field name="active" eval="True"/>
+    </record>
+
+    <record id="hr_salary_rule_ind_preavis" model="hr.salary.rule">
+        <field name="name">Indemnité de préavis</field>
+        <field name="category_id" ref="hr_payroll.ALW"/>
+        <field name="code">IND_PREAVIS</field>
+        <field name="sequence">42</field>
+        <field name="amount_select">code</field>
+        <field name="amount_python_compute">result = payslip.bj_indemnite_preavis</field>
+        <field name="struct_id" ref="hr_payroll_structure_benin"/>
+        <field name="active" eval="True"/>
+    </record>
+
+    <record id="hr_salary_rule_ind_conges_rupt" model="hr.salary.rule">
+        <field name="name">Indemnité de congés payés (rupture)</field>
+        <field name="category_id" ref="hr_payroll.ALW"/>
+        <field name="code">IND_CONGES_RUPT</field>
+        <field name="sequence">43</field>
+        <field name="amount_select">code</field>
+        <field name="amount_python_compute">result = payslip.bj_indemnite_conges_rupture</field>
+        <field name="struct_id" ref="hr_payroll_structure_benin"/>
+        <field name="active" eval="True"/>
+    </record>
+
+    <record id="hr_salary_rule_transport" model="hr.salary.rule">
+        <field name="name">Prime de Transport</field>
+        <field name="category_id" ref="hr_payroll.ALW"/>
+        <field name="code">TRANSPORT</field>
+        <field name="sequence">20</field>
+        <field name="amount_select">code</field>
+        <field name="amount_python_compute">result = payslip._bj_prime_payee('prime_transport')</field>
+        <field name="struct_id" ref="hr_payroll_structure_benin"/>
+        <field name="active" eval="True"/>
+    </record>
+
+    <record id="hr_salary_rule_indem_log" model="hr.salary.rule">
+        <field name="name">Indemnité de Logement</field>
+        <field name="category_id" ref="hr_payroll.ALW"/>
+        <field name="code">INDEM_LOG</field>
+        <field name="sequence">21</field>
+        <field name="amount_select">code</field>
+        <field name="amount_python_compute">result = payslip._bj_prime_payee('prime_logement')</field>
+        <field name="struct_id" ref="hr_payroll_structure_benin"/>
+        <field name="active" eval="True"/>
+    </record>
+
+    <record id="hr_salary_rule_other_alw" model="hr.salary.rule">
+        <field name="name">Prime de Rendement</field>
+        <field name="category_id" ref="hr_payroll.ALW"/>
+        <field name="code">OTHER_ALW</field>
+        <field name="sequence">22</field>
+        <field name="amount_select">code</field>
+        <field name="amount_python_compute">result = payslip._bj_prime_payee('prime_rendement')</field>
+        <field name="struct_id" ref="hr_payroll_structure_benin"/>
+        <field name="active" eval="True"/>
+    </record>
+
+    <record id="hr_salary_rule_prime_anc" model="hr.salary.rule">
+        <field name="name">Prime d'Ancienneté</field>
+        <field name="category_id" ref="hr_payroll.ALW"/>
+        <field name="code">PRIME_ANC</field>
+        <field name="sequence">23</field>
+        <field name="amount_select">code</field>
+        <field name="amount_python_compute">result = payslip._bj_prime_payee('prime_anciennete')</field>
+        <field name="struct_id" ref="hr_payroll_structure_benin"/>
+        <field name="active" eval="True"/>
+    </record>
+
+    <record id="hr_salary_rule_prime_resp" model="hr.salary.rule">
+        <field name="name">Prime de Responsabilité</field>
+        <field name="category_id" ref="hr_payroll.ALW"/>
+        <field name="code">PRIME_RESP</field>
+        <field name="sequence">24</field>
+        <field name="amount_select">code</field>
+        <field name="amount_python_compute">result = payslip._bj_prime_payee('prime_responsabilite')</field>
+        <field name="struct_id" ref="hr_payroll_structure_benin"/>
+        <field name="active" eval="True"/>
+    </record>
+
+    <record id="hr_salary_rule_prime_caisse" model="hr.salary.rule">
+        <field name="name">Prime de Caisse</field>
+        <field name="category_id" ref="hr_payroll.ALW"/>
+        <field name="code">PRIME_CAISSE</field>
+        <field name="sequence">25</field>
+        <field name="amount_select">code</field>
+        <field name="amount_python_compute">result = payslip._bj_prime_payee('prime_caisse')</field>
+        <field name="struct_id" ref="hr_payroll_structure_benin"/>
+        <field name="active" eval="True"/>
+    </record>
+
+    <record id="hr_salary_rule_prime_emul" model="hr.salary.rule">
+        <field name="name">Prime d'Émulation</field>
+        <field name="category_id" ref="hr_payroll.ALW"/>
+        <field name="code">PRIME_EMUL</field>
+        <field name="sequence">26</field>
+        <field name="amount_select">code</field>
+        <field name="amount_python_compute">result = payslip._bj_prime_emulation()</field>
+        <field name="struct_id" ref="hr_payroll_structure_benin"/>
+        <field name="active" eval="True"/>
+    </record>
+
+    <!-- Gratification annuelle. Ligne du bulletin du mois, et non
+         bulletin distinct : le salarié reçoit un seul document en décembre.
+         Règle dédiée plutôt que redressement de l'écriture, pour que la
+         charge parte au 661200 sans emporter le salaire ordinaire. -->
+    <record id="hr_salary_rule_prime_13m" model="hr.salary.rule">
+        <field name="name">Treizième mois</field>
+        <field name="category_id" ref="hr_payroll.ALW"/>
+        <field name="code">PRIME_13M</field>
+        <field name="sequence">27</field>
+        <field name="amount_select">code</field>
+        <field name="amount_python_compute">
+result = payslip._bj_13m_value()
+result_name = payslip._bj_13m_label()
+        </field>
+        <field name="struct_id" ref="hr_payroll_structure_benin"/>
+        <field name="active" eval="True"/>
+    </record>
+
+    <record id="hr_salary_rule_prime_div" model="hr.salary.rule">
+        <field name="name">Primes Diverses</field>
+        <field name="category_id" ref="hr_payroll.ALW"/>
+        <field name="code">PRIME_DIV</field>
+        <field name="sequence">28</field>
+        <field name="amount_select">code</field>
+        <field name="amount_python_compute">result = payslip._bj_primes_diverses()</field>
+        <field name="struct_id" ref="hr_payroll_structure_benin"/>
+        <field name="active" eval="True"/>
+    </record>
+
+    <record id="hr_salary_rule_prime_spec" model="hr.salary.rule">
+        <field name="name">Prime Spéciale</field>
+        <field name="category_id" ref="hr_payroll.ALW"/>
+        <field name="code">PRIME_SPEC</field>
+        <field name="sequence">29</field>
+        <field name="amount_select">code</field>
+        <field name="amount_python_compute">result = payslip._bj_prime_speciale()</field>
+        <field name="struct_id" ref="hr_payroll_structure_benin"/>
+        <field name="active" eval="True"/>
+    </record>
+
+    <record id="hr_salary_rule_advantages" model="hr.salary.rule">
+        <field name="name">Avantages en Nature</field>
+        <field name="category_id" ref="hr_payroll.ALW"/>
+        <field name="code">ADVANTAGES</field>
+        <field name="sequence">30</field>
+        <field name="amount_select">code</field>
+        <field name="amount_python_compute">result = payslip._bj_total_avantages()</field>
+        <field name="struct_id" ref="hr_payroll_structure_benin"/>
+        <field name="active" eval="True"/>
+    </record>
+
+    <!-- Salaire Brut Imposable -->
+    <record id="hr_salary_rule_gross_benin" model="hr.salary.rule">
+        <field name="name">Salaire Brut (Total Imposable)</field>
+        <field name="category_id" ref="hr_payroll.GROSS"/>
+        <field name="code">GROSS</field>
+        <field name="sequence">100</field>
+        <field name="condition_select">none</field>
+        <field name="amount_select">code</field>
+        <field name="amount_python_compute">result = payslip._bj_brut_imposable()</field>
+        <field name="struct_id" ref="hr_payroll_structure_benin"/>
+        <field name="appears_on_employee_cost_dashboard" eval="True"/>
+        <field name="active" eval="True"/>
+    </record>
+
+    <!-- Retenues sociales et fiscales -->
+    <record id="hr_salary_rule_cnss_s" model="hr.salary.rule">
+        <field name="name">CNSS part salariale</field>
+        <field name="category_id" ref="hr_payroll.DED"/>
+        <field name="code">CNSS_S</field>
+        <field name="sequence">200</field>
+        <field name="amount_select">code</field>
+        <field name="amount_python_compute">result = -payslip._bj_cnss_employee_amount()</field>
+        <field name="struct_id" ref="hr_payroll_structure_benin"/>
+        <field name="active" eval="True"/>
+    </record>
+
+    <record id="hr_salary_rule_its" model="hr.salary.rule">
+        <field name="name">ITS (Impôt sur les Traitements et Salaires)</field>
+        <field name="category_id" ref="hr_payroll.DED"/>
+        <field name="code">ITS</field>
+        <field name="sequence">300</field>
+        <field name="amount_select">code</field>
+        <field name="amount_python_compute">result = -payslip.its_tax_amount</field>
+        <field name="struct_id" ref="hr_payroll_structure_benin"/>
+        <field name="active" eval="True"/>
+    </record>
+
+    <!--
+        Redevance audiovisuelle au profit de la SRTB (ex-ORTB).
+        CGI 2025, article 125-2 : majoration de l'ITS de 1 000 F sur le
+        salaire de mars et 3 000 F sur celui de juin. Ce n'est PAS une
+        retenue mensuelle : la règle rend 0 les dix autres mois.
+    -->
+    <record id="hr_salary_rule_srtb" model="hr.salary.rule">
+        <field name="name">Redevance audiovisuelle SRTB</field>
+        <field name="category_id" ref="hr_payroll.DED"/>
+        <field name="code">SRTB</field>
+        <field name="sequence">310</field>
+        <field name="amount_select">code</field>
+        <field name="amount_python_compute">result = -payslip._bj_srtb_amount()</field>
+        <field name="struct_id" ref="hr_payroll_structure_benin"/>
+        <field name="active" eval="True"/>
+    </record>
+
+    <!-- Cotisations patronales (hors net) -->
+    <!--
+        Cotisation patronale detaillee par branche (source CLEISS, taux au
+        1er janvier 2024). Un salarie ne peut pas verifier un taux global de
+        16,4 % : il ne figure dans aucun texte. Ce sont les trois branches
+        qui existent legalement, et c'est elles que le bulletin doit montrer.
+
+        L'ancienne regle globale CNSS_P est desactivee : la laisser active
+        ferait cotiser deux fois. Les bulletins deja calcules conservent leur
+        ligne, le total patronal restant la somme de la categorie COMP.
+    -->
+    <record id="hr_salary_rule_cnss_p" model="hr.salary.rule">
+        <field name="name">CNSS Patronale (globale — remplacée par le détail)</field>
+        <field name="category_id" ref="hr_payroll.COMP"/>
+        <field name="code">CNSS_P</field>
+        <field name="sequence">210</field>
+        <field name="amount_select">code</field>
+        <field name="amount_python_compute">result = 0.0</field>
+        <field name="struct_id" ref="hr_payroll_structure_benin"/>
+        <field name="active" eval="False"/>
+    </record>
+
+    <record id="hr_salary_rule_cnss_pension" model="hr.salary.rule">
+        <field name="name">Pension : vieillesse, invalidité, décès</field>
+        <field name="category_id" ref="hr_payroll.COMP"/>
+        <field name="code">CNSS_PENSION</field>
+        <field name="sequence">211</field>
+        <field name="amount_select">code</field>
+        <field name="amount_python_compute">result = payslip._bj_cnss_pension_amount()</field>
+        <field name="struct_id" ref="hr_payroll_structure_benin"/>
+        <field name="appears_on_employee_cost_dashboard" eval="True"/>
+        <field name="active" eval="True"/>
+    </record>
+
+    <record id="hr_salary_rule_cnss_pf" model="hr.salary.rule">
+        <field name="name">Prestations familiales</field>
+        <field name="category_id" ref="hr_payroll.COMP"/>
+        <field name="code">CNSS_PF</field>
+        <field name="sequence">212</field>
+        <field name="amount_select">code</field>
+        <field name="amount_python_compute">result = payslip._bj_cnss_family_amount()</field>
+        <field name="struct_id" ref="hr_payroll_structure_benin"/>
+        <field name="appears_on_employee_cost_dashboard" eval="True"/>
+        <field name="active" eval="True"/>
+    </record>
+
+    <record id="hr_salary_rule_cnss_atmp" model="hr.salary.rule">
+        <field name="name">Risques professionnels AT/MP</field>
+        <field name="category_id" ref="hr_payroll.COMP"/>
+        <field name="code">CNSS_ATMP</field>
+        <field name="sequence">213</field>
+        <field name="amount_select">code</field>
+        <field name="amount_python_compute">result = payslip._bj_cnss_atmp_amount()</field>
+        <field name="struct_id" ref="hr_payroll_structure_benin"/>
+        <field name="appears_on_employee_cost_dashboard" eval="True"/>
+        <field name="active" eval="True"/>
+    </record>
+
+    <!-- Assurance maladie obligatoire (décret n° 2025-672) : prime fixe par
+         salarié, prise en charge à 80 % au moins par l'employeur. -->
+    <record id="hr_salary_rule_amo_s" model="hr.salary.rule">
+        <field name="name">Assurance maladie obligatoire — part salariale</field>
+        <field name="category_id" ref="hr_payroll.DED"/>
+        <field name="code">AMO_S</field>
+        <field name="sequence">215</field>
+        <field name="amount_select">code</field>
+        <field name="amount_python_compute">result = -payslip._bj_amo_employee_amount()</field>
+        <field name="struct_id" ref="hr_payroll_structure_benin"/>
+        <field name="active" eval="True"/>
+    </record>
+
+    <record id="hr_salary_rule_amo_p" model="hr.salary.rule">
+        <field name="name">Assurance maladie obligatoire — part patronale</field>
+        <field name="category_id" ref="hr_payroll.COMP"/>
+        <field name="code">AMO_P</field>
+        <field name="sequence">216</field>
+        <field name="amount_select">code</field>
+        <field name="amount_python_compute">result = payslip._bj_amo_employer_amount()</field>
+        <field name="struct_id" ref="hr_payroll_structure_benin"/>
+        <field name="appears_on_employee_cost_dashboard" eval="True"/>
+        <field name="active" eval="True"/>
+    </record>
+
+    <record id="hr_salary_rule_vps" model="hr.salary.rule">
+        <field name="name">Versement patronal sur salaires</field>
+        <field name="category_id" ref="hr_payroll.COMP"/>
+        <field name="code">VPS</field>
+        <field name="sequence">220</field>
+        <field name="amount_select">code</field>
+        <field name="amount_python_compute">result = payslip._bj_vps_amount()</field>
+        <field name="struct_id" ref="hr_payroll_structure_benin"/>
+        <field name="appears_on_employee_cost_dashboard" eval="True"/>
+        <field name="active" eval="True"/>
+    </record>
+
+    <!-- Total Après Impôt (affichage, non sommé dans le net) -->
+    <record id="hr_salary_rule_total_ai" model="hr.salary.rule">
+        <field name="name">Total Après Impôt</field>
+        <field name="category_id" ref="cat_benin_totalai"/>
+        <field name="code">TOTAL_AI</field>
+        <field name="sequence">350</field>
+        <field name="amount_select">code</field>
+        <field name="amount_python_compute">result = categories.get('GROSS', 0.0) + categories.get('DED', 0.0)</field>
+        <field name="struct_id" ref="hr_payroll_structure_benin"/>
+        <field name="active" eval="True"/>
+    </record>
+
+    <!-- Déductions (éléments en moins, côté net) -->
+    <record id="hr_salary_rule_avantage_deduc" model="hr.salary.rule">
+        <field name="name">Déduction Avantages en Nature</field>
+        <field name="category_id" ref="cat_benin_dednet"/>
+        <field name="code">AVANTAGE_DEDUC</field>
+        <field name="sequence">400</field>
+        <field name="amount_select">code</field>
+        <field name="amount_python_compute">result = -payslip._bj_total_avantages()</field>
+        <field name="struct_id" ref="hr_payroll_structure_benin"/>
+        <field name="active" eval="True"/>
+    </record>
+
+    <record id="hr_salary_rule_avance" model="hr.salary.rule">
+        <field name="name">Avance sur Salaire</field>
+        <field name="category_id" ref="cat_benin_dednet"/>
+        <field name="code">AVANCE</field>
+        <field name="sequence">410</field>
+        <field name="amount_select">code</field>
+        <field name="amount_python_compute">result = -payslip.avance_salaire</field>
+        <field name="struct_id" ref="hr_payroll_structure_benin"/>
+        <field name="active" eval="True"/>
+    </record>
+
+    <record id="hr_salary_rule_opposition" model="hr.salary.rule">
+        <field name="name">Opposition / Saisie-arrêt</field>
+        <field name="category_id" ref="cat_benin_dednet"/>
+        <field name="code">OPPOSITION</field>
+        <field name="sequence">425</field>
+        <field name="amount_select">code</field>
+        <field name="amount_python_compute">result = -payslip.opposition_saisie</field>
+        <field name="struct_id" ref="hr_payroll_structure_benin"/>
+        <field name="active" eval="True"/>
+    </record>
+
+    <!-- Net à Payer -->
+    <record id="hr_salary_rule_net_benin" model="hr.salary.rule">
+        <field name="name">Net à Payer</field>
+        <field name="category_id" ref="hr_payroll.NET"/>
+        <field name="code">NET</field>
+        <field name="sequence">1000</field>
+        <field name="amount_select">code</field>
+        <field name="amount_python_compute">result = categories.get('GROSS', 0.0) + categories.get('DED', 0.0) + categories.get('DEDNET', 0.0)</field>
+        <field name="struct_id" ref="hr_payroll_structure_benin"/>
+        <field name="active" eval="True"/>
+    </record>
+
+    <!-- Nettoyage des doublons + génération des congés natifs (post-chargement) -->
+    <function model="hr.payslip" name="_generate_benin_data_from_xml"/>
+</odoo>

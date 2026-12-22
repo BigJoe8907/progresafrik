@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!--
+        Ajoute le bloc « Retenue AIB » à l'assistant standard
+        d'enregistrement de paiement, lorsque les factures
+        sélectionnées portent une taxe retenue avec un AIB restant à
+        prélever. La retenue s'ajuste automatiquement au montant
+        réglé (paiement partiel = retenue au prorata).
+    -->
+    <record id="view_account_payment_register_form_aib"
+            model="ir.ui.view">
+        <field name="name">account.payment.register.form.aib</field>
+        <field name="model">account.payment.register</field>
+        <field name="inherit_id"
+               ref="account.view_account_payment_register_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//footer" position="before">
+                <!-- Champs nécessaires au calcul ; jamais affichés
+                     directement. -->
+                <field name="aib_to_process_count" invisible="1"/>
+                <field name="process_aib_withholding" invisible="1"/>
+                <field name="aib_exceeds_payment" invisible="1"/>
+
+                <group invisible="aib_to_process_count == 0"
+                       string="Retenue à la source au paiement">
+                    <field name="aib_withholding_mode" widget="radio"/>
+                    <field name="aib_net_due" readonly="1"/>
+                    <field name="aib_net_paid"
+                           invisible="not can_edit_wizard"
+                           class="fw-bold"/>
+                    <field name="aib_total_amount" readonly="1"
+                           invisible="not process_aib_withholding"/>
+                    <field name="aib_balance_after" readonly="1"
+                           invisible="not can_edit_wizard"
+                           decoration-warning="aib_balance_after > 0"/>
+                    <field name="aib_remaining_after" readonly="1"/>
+                </group>
+                <div class="alert alert-info" role="alert"
+                     invisible="aib_to_process_count == 0 or not process_aib_withholding or aib_exceeds_payment">
+                    Saisissez dans « Net payé » ce que le tiers a
+                    réellement versé : si c'est moins que le net à
+                    payer, la différence reste due sur la facture.
+                    Au prorata : la retenue suit la part de facture
+                    réglée et s'ajuste si vous modifiez le montant.
+                    Totalité : tout le restant à prélever est retenu
+                    sur ce paiement, même partiel. Le net passe en
+                    banque et la retenue est imputée sur le compte de
+                    retenue de la taxe (à reverser pour un paiement
+                    fournisseur, subie pour un encaissement client), à
+                    la date du paiement.
+                </div>
+                <div class="alert alert-warning" role="alert"
+                     invisible="aib_to_process_count == 0 or aib_withholding_mode != 'none'">
+                    Aucune retenue ne sera prélevée sur ce paiement. Le
+                    restant à prélever reste dû : il pourra être retenu
+                    sur un paiement ultérieur ou par OD manuelle depuis
+                    la facture.
+                </div>
+                <div class="alert alert-danger" role="alert"
+                     invisible="not aib_exceeds_payment">
+                    La retenue à prélever dépasse le montant réglé : le
+                    net à décaisser serait négatif. Augmentez le montant
+                    du paiement ou changez de mode de retenue.
+                </div>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

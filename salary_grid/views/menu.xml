@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+
+        <menuitem
+            id="menu_param_grille_salariale"
+            name="Paramètres de la grille salariale"
+            parent="hr_payroll.menu_hr_salary_configuration"
+            sequence="50"/>
+
+    </data>
+</odoo>

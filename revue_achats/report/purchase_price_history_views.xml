@@ -1,0 +1,140 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_price_history_list" model="ir.ui.view">
+        <field name="name">purchase.price.history.list</field>
+        <field name="model">purchase.price.history</field>
+        <field name="arch" type="xml">
+            <list string="Historique des prix d'achat" create="false">
+                <field name="date"/>
+                <field name="reference"/>
+                <field name="product_id"/>
+                <field name="partner_id"/>
+                <field name="quantity" sum="Quantite"/>
+                <field name="price_unit" avg="Prix unitaire moyen"/>
+                <field name="amount_total" sum="Montant"/>
+                <field name="source"/>
+                <field name="categ_id" optional="hide"/>
+                <field name="currency_id" column_invisible="1"/>
+                <field name="company_id" groups="base.group_multi_company"
+                       optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_price_history_pivot" model="ir.ui.view">
+        <field name="name">purchase.price.history.pivot</field>
+        <field name="model">purchase.price.history</field>
+        <field name="arch" type="xml">
+            <pivot string="Historique des prix d'achat">
+                <field name="product_id" type="row"/>
+                <field name="date" interval="month" type="col"/>
+                <field name="price_unit" type="measure"/>
+                <field name="amount_total" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="view_price_history_graph" model="ir.ui.view">
+        <field name="name">purchase.price.history.graph</field>
+        <field name="model">purchase.price.history</field>
+        <field name="arch" type="xml">
+            <graph string="Evolution des prix d'achat" type="line">
+                <field name="date" interval="month"/>
+                <field name="price_unit" type="measure"/>
+            </graph>
+        </field>
+    </record>
+
+    <record id="view_price_history_search" model="ir.ui.view">
+        <field name="name">purchase.price.history.search</field>
+        <field name="model">purchase.price.history</field>
+        <field name="arch" type="xml">
+            <search string="Historique des prix d'achat">
+                <field name="product_id"/>
+                <field name="partner_id"/>
+                <field name="reference"/>
+                <field name="categ_id"/>
+                <filter name="filter_orders" string="Sur bon de commande"
+                        domain="[('source', '=', 'order')]"/>
+                <filter name="filter_bills" string="Achats hors commande"
+                        domain="[('source', '=', 'bill')]"/>
+                <separator/>
+                <filter name="filter_12m" string="12 derniers mois"
+                        domain="[('date', '&gt;=', (context_today() - relativedelta(months=12)).strftime('%Y-%m-%d'))]"/>
+                <filter name="filter_3m" string="3 derniers mois"
+                        domain="[('date', '&gt;=', (context_today() - relativedelta(months=3)).strftime('%Y-%m-%d'))]"/>
+                <group name="group_by">
+                    <filter name="group_product" string="Article"
+                            context="{'group_by': 'product_id'}"/>
+                    <filter name="group_partner" string="Fournisseur"
+                            context="{'group_by': 'partner_id'}"/>
+                    <filter name="group_categ" string="Categorie"
+                            context="{'group_by': 'categ_id'}"/>
+                    <filter name="group_source" string="Origine"
+                            context="{'group_by': 'source'}"/>
+                    <filter name="group_month" string="Mois"
+                            context="{'group_by': 'date:month'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_purchase_price_history" model="ir.actions.act_window">
+        <field name="name">Historique des prix d'achat</field>
+        <field name="res_model">purchase.price.history</field>
+        <field name="view_mode">list,pivot,graph</field>
+        <field name="search_view_id" ref="view_price_history_search"/>
+        <field name="context">{'search_default_filter_12m': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Aucun achat sur la periode</p>
+            <p>
+                Dernier prix, historique, prix par fournisseur, prix moyen et
+                evolution dans le temps. Toute variation inhabituelle doit
+                etre expliquee.
+            </p>
+        </field>
+    </record>
+
+    <record id="action_price_evolution" model="ir.actions.act_window">
+        <field name="name">Evolution des prix</field>
+        <field name="res_model">purchase.price.history</field>
+        <field name="view_mode">graph,pivot,list</field>
+        <field name="search_view_id" ref="view_price_history_search"/>
+        <field name="context">{'search_default_filter_12m': 1, 'search_default_group_product': 1}</field>
+    </record>
+
+    <record id="action_supplier_concentration" model="ir.actions.act_window">
+        <field name="name">Concentration des achats</field>
+        <field name="res_model">purchase.price.history</field>
+        <field name="view_mode">pivot,graph,list</field>
+        <field name="search_view_id" ref="view_price_history_search"/>
+        <field name="context">{'search_default_filter_12m': 1, 'search_default_group_partner': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Aucun achat sur la periode</p>
+            <p>
+                Part de chaque fournisseur dans les achats. Un fournisseur
+                qui concentre l'essentiel des achats d'un article doit
+                pouvoir etre justifie.
+            </p>
+        </field>
+    </record>
+
+    <record id="action_purchases_off_process" model="ir.actions.act_window">
+        <field name="name">Achats hors procedure</field>
+        <field name="res_model">purchase.price.history</field>
+        <field name="view_mode">list,pivot</field>
+        <field name="search_view_id" ref="view_price_history_search"/>
+        <field name="domain">[('source', '=', 'bill')]</field>
+        <field name="context">{'search_default_filter_12m': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Aucun achat hors commande</p>
+            <p>
+                Factures fournisseurs comptabilisees sans bon de commande :
+                saisie directe ou achat de marche. Un volume important sur
+                des articles recurrents signale un contournement du circuit.
+            </p>
+        </field>
+    </record>
+
+</odoo>

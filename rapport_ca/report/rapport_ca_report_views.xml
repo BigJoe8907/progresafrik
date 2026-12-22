@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="paperformat_rapport_ca" model="report.paperformat">
+        <field name="name">Format Rapport CA</field>
+        <field name="default" eval="True"/>
+        <field name="format">A4</field>
+        <field name="page_height">0</field>
+        <field name="page_width">0</field>
+        <field name="orientation">Portrait</field>
+        <field name="margin_top">10</field>
+        <field name="margin_bottom">15</field>
+        <field name="margin_left">10</field>
+        <field name="margin_right">10</field>
+        <field name="header_line" eval="False"/>
+        <field name="header_spacing">0</field>
+        <field name="dpi">90</field>
+    </record>
+
+    <record id="action_report_rapport_ca" model="ir.actions.report">
+        <field name="name">Rapport CA par Caissier</field>
+        <field name="model">rapport.ca.wizard</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">rapport_ca.report_ca_template</field>
+        <field name="report_file">rapport_ca.report_ca_template</field>
+        <field name="print_report_name">'Rapport_CA'</field>
+        <field name="binding_model_id" ref="model_rapport_ca_wizard"/>
+        <field name="binding_type">report</field>
+        <field name="paperformat_id" ref="rapport_ca.paperformat_rapport_ca"/>
+    </record>
+</odoo>

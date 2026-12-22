@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="report_pl_sage">
+        <html>
+            <head>
+                <meta charset="utf-8"/>
+                <style>
+                    @page { size: A4 portrait; }
+                    body { font-family: Arial, sans-serif; font-size: 10.5px; color:#000; }
+                    .gl-title { text-align:center; margin-bottom:12px; }
+                    .gl-title span { display:inline-block; border:2px solid #000;
+                        padding:6px 28px; font-size:14px; font-weight:bold;
+                        letter-spacing:1px; box-shadow:3px 3px 0 #bbb; }
+                    .gl-head { width:100%; font-size:11px; margin-bottom:4px;
+                        border-collapse:collapse; }
+                    .gl-head td { vertical-align:top; padding:1px 0; }
+                    table.gl { width:100%; border-collapse:collapse;
+                        font-size:10.5px; margin-bottom:4px; table-layout:fixed; }
+                    table.gl th, table.gl td { border:1px solid #000;
+                        padding:3px 5px; word-wrap:break-word;
+                        overflow-wrap:break-word; }
+                    table.gl th { background:#e8e8e8; font-size:10px; }
+                    table.gl td.head-block { border:none; padding:0 0 6px 0; }
+                    .num { text-align:right; }
+                    .ctr { text-align:center; }
+                    .b { font-weight:bold; }
+                    .cumul td { font-weight:bold; background:#fafafa; }
+                    .total td { font-weight:bold; background:#eef0f4; }
+                    table.gl { page-break-inside:auto; }
+                    table.gl + table.gl { page-break-before:always; }
+                    table.gl thead { display:table-header-group; }
+                    table.gl tr { page-break-inside:avoid; }
+                </style>
+            </head>
+            <body>
+                <t t-foreach="partners" t-as="part">
+                    <table class="gl">
+                        <colgroup>
+                            <col style="width:9%"/>
+                            <col style="width:11%"/>
+                            <col style="width:23%"/>
+                            <col style="width:16%"/>
+                            <col style="width:11%"/>
+                            <col style="width:11%"/>
+                            <col style="width:11%"/>
+                            <col style="width:8%"/>
+                        </colgroup>
+                        <thead>
+                            <tr>
+                                <td colspan="8" class="head-block">
+                                    <div class="gl-title">
+                                        <span>GRAND LIVRE DES PARTENAIRES</span>
+                                    </div>
+                                    <table class="gl-head">
+                                        <tr>
+                                            <td style="width:33%; font-size:13px; font-weight:bold"
+                                                t-out="company_name"/>
+                                            <td style="width:34%; text-align:center;
+                                                       font-size:12px; font-weight:bold">
+                                                [ Tous les sites ]
+                                            </td>
+                                            <td style="width:33%; text-align:right">
+                                                PAGE : <span t-out="part_index + 1"/>
+                                            </td>
+                                        </tr>
+                                    </table>
+                                    <table class="gl-head">
+                                        <tr>
+                                            <td style="width:25%">Début exercice
+                                                <span t-out="exercice_start_s"/></td>
+                                            <td style="width:50%">Partenaire :
+                                                <span class="b" t-out="part['header']"/></td>
+                                            <td style="width:25%; text-align:right">Edité le :
+                                                <span t-out="edited_date"/></td>
+                                        </tr>
+                                        <tr>
+                                            <td>Fin exercice <span t-out="exercice_end_s"/></td>
+                                            <td>Période du <span t-out="date_from_s"/>
+                                                au <span t-out="date_to_s"/></td>
+                                            <td style="text-align:right">Heure
+                                                <span t-out="edited_time"/></td>
+                                        </tr>
+                                    </table>
+                                </td>
+                            </tr>
+                            <tr>
+                                <th>Date opér.</th>
+                                <th>N° Pièce</th>
+                                <th>Libellé écriture</th>
+                                <th>Contrepartie</th>
+                                <th class="num">Débit</th>
+                                <th class="num">Crédit</th>
+                                <th class="num">Solde</th>
+                                <th class="ctr">CDV</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <t t-foreach="part['months']" t-as="month">
+                                <tr t-foreach="month['lines']" t-as="line">
+                                    <td t-out="line['date']"/>
+                                    <td t-out="line['piece']"/>
+                                    <td t-out="line['libelle']"/>
+                                    <td t-out="line['contrepartie']"/>
+                                    <td class="num" t-out="line['debit_s']"/>
+                                    <td class="num" t-out="line['credit_s']"/>
+                                    <td class="num" t-out="line['solde_s']"/>
+                                    <td class="ctr" t-out="line['cdv']"/>
+                                </tr>
+                                <tr class="cumul">
+                                    <td/><td/>
+                                    <td>Cumul du mois de :
+                                        <span t-out="month['label']"/></td>
+                                    <td/>
+                                    <td class="num" t-out="month['tot_debit_s']"/>
+                                    <td class="num" t-out="month['tot_credit_s']"/>
+                                    <td class="num" t-out="month['solde_s']"/>
+                                    <td/>
+                                </tr>
+                            </t>
+                            <tr class="total">
+                                <td/><td/><td/>
+                                <td class="num">TOTAL :</td>
+                                <td class="num" t-out="part['tot_debit_s']"/>
+                                <td class="num" t-out="part['tot_credit_s']"/>
+                                <td class="num" t-out="part['final_solde_s']"/>
+                                <td/>
+                            </tr>
+                        </tbody>
+                    </table>
+                </t>
+            </body>
+        </html>
+    </template>
+</odoo>

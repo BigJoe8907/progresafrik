@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+
+    <record id="seq_avance_achat" model="ir.sequence">
+        <field name="name">Demande d'achat direct</field>
+        <field name="code">avance.achat</field>
+        <field name="prefix">AVA/%(year)s/</field>
+        <field name="padding">4</field>
+        <field name="number_next">1</field>
+        <field name="number_increment">1</field>
+    </record>
+
+    <record id="nature_denrees_fraiches" model="avance.achat.nature">
+        <field name="name">Denrees fraiches et perissables</field>
+        <field name="code">FRAIS</field>
+        <field name="sequence">10</field>
+        <field name="is_recurrent_allowed" eval="True"/>
+        <field name="description">Produits dont les caracteristiques rendent difficile l'utilisation du circuit fournisseur classique.</field>
+    </record>
+
+    <record id="nature_petit_materiel" model="avance.achat.nature">
+        <field name="name">Petit materiel et depannage</field>
+        <field name="code">MATOS</field>
+        <field name="sequence">20</field>
+    </record>
+
+    <record id="nature_transport" model="avance.achat.nature">
+        <field name="name">Transport et manutention</field>
+        <field name="code">TRANS</field>
+        <field name="sequence">30</field>
+    </record>
+
+    <record id="nature_divers" model="avance.achat.nature">
+        <field name="name">Divers</field>
+        <field name="code">DIV</field>
+        <field name="sequence">90</field>
+    </record>
+
+</odoo>

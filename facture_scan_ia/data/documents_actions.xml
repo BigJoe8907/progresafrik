@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <record id="ir_actions_server_scan_ia_facture" model="ir.actions.server">
+            <field name="name">Scanner : facture fournisseur (IA)</field>
+            <field name="sequence">5</field>
+            <field name="model_id" ref="documents.model_documents_document"/>
+            <field name="group_ids" eval="[Command.link(ref('account.group_account_invoice'))]"/>
+            <field name="usage">ir_actions_server</field>
+            <field name="state">code</field>
+            <field name="code">action = records.action_scan_ia_facture()</field>
+        </record>
+
+        <record id="ir_actions_server_scan_ia_depense" model="ir.actions.server">
+            <field name="name">Scanner : note de frais (IA)</field>
+            <field name="sequence">6</field>
+            <field name="model_id" ref="documents.model_documents_document"/>
+            <field name="group_ids" eval="[Command.link(ref('base.group_user'))]"/>
+            <field name="usage">ir_actions_server</field>
+            <field name="state">code</field>
+            <field name="code">action = records.action_scan_ia_depense()</field>
+        </record>
+
+        <!-- Epinglees sur les dossiers Finance et Boite de reception ; chaque
+             utilisateur peut aussi les epingler sur un autre dossier. -->
+        <function model="documents.document" name="_data_embed_if_records_exist" eval="[
+            'documents.document_finance_folder',
+            'facture_scan_ia.ir_actions_server_scan_ia_facture',
+        ]"/>
+        <function model="documents.document" name="_data_embed_if_records_exist" eval="[
+            'documents.document_finance_folder',
+            'facture_scan_ia.ir_actions_server_scan_ia_depense',
+        ]"/>
+        <function model="documents.document" name="_data_embed_if_records_exist" eval="[
+            'documents.document_inbox_folder',
+            'facture_scan_ia.ir_actions_server_scan_ia_facture',
+        ]"/>
+        <function model="documents.document" name="_data_embed_if_records_exist" eval="[
+            'documents.document_inbox_folder',
+            'facture_scan_ia.ir_actions_server_scan_ia_depense',
+        ]"/>
+    </data>
+</odoo>

@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_move_form_supplier_validation" model="ir.ui.view">
+        <field name="name">account.move.form.supplier.validation</field>
+        <field name="model">account.move</field>
+        <field name="inherit_id" ref="account.view_move_form"/>
+        <field name="arch" type="xml">
+
+            <xpath expr="//sheet" position="inside">
+                <field name="supplier_validation_enabled" invisible="1"/>
+                <field name="partner_supplier_validation_state" invisible="1"/>
+                <widget name="web_ribbon" title="Fournisseur non valide"
+                        bg_color="text-bg-danger"
+                        invisible="not supplier_validation_enabled or move_type not in ('in_invoice', 'in_refund') or not partner_id or partner_supplier_validation_state == 'validated'"/>
+            </xpath>
+
+            <xpath expr="//sheet" position="before">
+                <div class="alert alert-danger mb-0" role="alert"
+                     invisible="not supplier_validation_enabled or move_type not in ('in_invoice', 'in_refund') or not partner_id or partner_supplier_validation_state in ('validated', False)">
+                    <i class="fa fa-exclamation-triangle me-1"/>
+                    <strong>Fournisseur non valide.</strong>
+                    Cette facture fournisseur ne pourra pas etre comptabilisee
+                    tant que le Directeur n'aura pas valide ce fournisseur.
+                </div>
+            </xpath>
+
+        </field>
+    </record>
+
+</odoo>

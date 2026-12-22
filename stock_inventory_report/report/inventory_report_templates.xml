@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="report_stock_inventory">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="doc">
+                <t t-call="web.external_layout">
+                    <div class="page">
+                        <h2 class="text-center">Rapport d'inventaire</h2>
+                        <div class="row mt-3 mb-3">
+                            <div class="col-6">
+                                <strong>Référence :</strong> <span t-field="doc.name"/><br/>
+                                <strong>Date :</strong> <span t-field="doc.date"/><br/>
+                                <strong>Réalisé par :</strong> <span t-field="doc.user_id"/>
+                            </div>
+                            <div class="col-6 text-end">
+                                <strong>Société :</strong> <span t-field="doc.company_id"/><br/>
+                                <strong>Lignes :</strong> <span t-field="doc.line_count"/><br/>
+                                <strong>Lignes avec écart :</strong> <span t-field="doc.diff_count"/>
+                            </div>
+                        </div>
+
+                        <t t-set="lines" t-value="doc.line_ids.filtered(lambda l: l.category_id not in doc.excluded_category_ids)"/>
+                        <table class="table table-sm table-bordered o_main_table" style="font-size: 12px;">
+                            <thead style="display: table-header-group;">
+                                <tr style="background-color: #dfe4ea; font-weight: bold;">
+                                    <th style="font-weight: bold;">Article</th>
+                                    <th style="font-weight: bold;">Catégorie</th>
+                                    <th style="font-weight: bold;">Emplacement</th>
+                                    <th style="font-weight: bold;">Lot / N° série</th>
+                                    <th class="text-end" style="font-weight: bold;">Coût unit.</th>
+                                    <th class="text-end" style="font-weight: bold;">Stock théorique</th>
+                                    <th class="text-end" style="font-weight: bold;">Valeur initiale</th>
+                                    <th class="text-end" style="font-weight: bold;">Stock compté</th>
+                                    <th class="text-end" style="font-weight: bold;">Valeur comptée</th>
+                                    <th class="text-end" style="font-weight: bold;">Écart</th>
+                                    <th class="text-end" style="font-weight: bold;">Valeur écart</th>
+                                    <th class="text-center" style="font-weight: bold;">Type d'écart</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr t-foreach="lines" t-as="line">
+                                    <td><span t-field="line.product_id"/></td>
+                                    <td><span t-field="line.category_id"/></td>
+                                    <td><span t-field="line.location_id"/></td>
+                                    <td><span t-field="line.lot_id"/></td>
+                                    <td class="text-end">
+                                        <span t-field="line.unit_cost"
+                                              t-options="{'widget': 'monetary', 'display_currency': line.currency_id}"/>
+                                    </td>
+                                    <td class="text-end">
+                                        <span t-field="line.theoretical_qty"/>
+                                        <span t-field="line.product_uom_id" groups="uom.group_uom"/>
+                                    </td>
+                                    <td class="text-end">
+                                        <span t-field="line.theoretical_value"
+                                              t-options="{'widget': 'monetary', 'display_currency': line.currency_id}"/>
+                                    </td>
+                                    <td class="text-end"><span t-field="line.counted_qty"/></td>
+                                    <td class="text-end">
+                                        <span t-field="line.counted_value"
+                                              t-options="{'widget': 'monetary', 'display_currency': line.currency_id}"/>
+                                    </td>
+                                    <td class="text-end">
+                                        <strong t-attf-style="color:{{ 'green' if line.diff_qty &gt; 0 else ('red' if line.diff_qty &lt; 0 else 'inherit') }}">
+                                            <span t-field="line.diff_qty"/>
+                                        </strong>
+                                    </td>
+                                    <td class="text-end">
+                                        <span t-field="line.diff_value"
+                                              t-options="{'widget': 'monetary', 'display_currency': line.currency_id}"/>
+                                    </td>
+                                    <td class="text-center">
+                                        <strong t-attf-style="color:{{ 'green' if line.diff_type == '+' else ('red' if line.diff_type == '-' else 'inherit') }}">
+                                            <span t-out="line.diff_type"/>
+                                        </strong>
+                                    </td>
+                                </tr>
+                            </tbody>
+                            <tfoot>
+                                <tr style="font-weight: bold;">
+                                    <td colspan="6" class="text-end"><strong>Totaux</strong></td>
+                                    <td class="text-end">
+                                        <strong t-out="sum(lines.mapped('theoretical_value'))"
+                                                t-options="{'widget': 'monetary', 'display_currency': doc.currency_id}"/>
+                                    </td>
+                                    <td/>
+                                    <td class="text-end">
+                                        <strong t-out="sum(lines.mapped('counted_value'))"
+                                                t-options="{'widget': 'monetary', 'display_currency': doc.currency_id}"/>
+                                    </td>
+                                    <td/>
+                                    <td class="text-end">
+                                        <strong t-out="sum(lines.mapped('diff_value'))"
+                                                t-options="{'widget': 'monetary', 'display_currency': doc.currency_id}"/>
+                                    </td>
+                                    <td/>
+                                </tr>
+                            </tfoot>
+                        </table>
+
+                        <p t-if="doc.note" class="mt-3">
+                            <strong>Note :</strong> <span t-field="doc.note"/>
+                        </p>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>

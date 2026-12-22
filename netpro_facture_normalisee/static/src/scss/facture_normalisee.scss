@@ -1,0 +1,154 @@
+/* Facture normalisée NETPRO (e-MECeF) : version épurée.
+ * CSS simple, sans flexbox ni variables : le PDF est rendu par wkhtmltopdf.
+ * La couleur de la société (primary_color) est appliquée en ligne dans le QWeb,
+ * uniquement sur le titre et le total TTC.
+ */
+
+.nfn-header,
+.nfn-article,
+.nfn-footer {
+    font-family: 'Lato', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+    color: #2b2f36;
+    font-size: 12.5px;
+    line-height: 1.45;
+}
+
+.nfn-header table,
+.nfn-article table,
+.nfn-footer table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.nfn-r { text-align: right; }
+.nfn-c { text-align: center; }
+.nfn-nowrap { white-space: nowrap; }
+.nfn-muted { color: #8a919c; }
+.nfn-dot { padding: 0 5px; color: #c4c9d0; }
+
+.nfn-label {
+    margin-bottom: 4px;
+    font-size: 9.5px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: #8a919c;
+}
+
+/* ---------- En-tête ---------- */
+.nfn-header td { vertical-align: top; }
+.nfn-logo-cell { width: 1%; padding-right: 14px; }
+.nfn-logo { max-height: 56px; max-width: 150px; }
+.nfn-company-name { font-size: 15px; font-weight: 700; line-height: 1.25; }
+.nfn-company-line { font-size: 10.5px; color: #8a919c; }
+.nfn-h-right { width: 40%; text-align: right; }
+.nfn-doc-title { font-size: 21px; font-weight: 300; line-height: 1.15; }
+.nfn-doc-number { margin-top: 3px; font-size: 13px; font-weight: 700; }
+.nfn-doc-meta { font-size: 11px; color: #8a919c; }
+.nfn-status { margin-top: 5px; font-size: 10.5px; color: #6b727d; }
+.nfn-status-dot {
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    margin-right: 5px;
+    border-radius: 4px;
+    background: #9aa1ab;
+}
+.nfn-status-ok .nfn-status-dot { background: #38a169; }
+.nfn-status-warn .nfn-status-dot { background: #d69e2e; }
+.nfn-status-cancel .nfn-status-dot { background: #e53e3e; }
+.nfn-header-rule { height: 1px; margin-top: 14px; background: #e6e8ec; }
+
+/* ---------- Client et références ---------- */
+.nfn-parties { margin: 4px 0 26px; }
+.nfn-parties td { vertical-align: top; }
+.nfn-party-client { width: 55%; padding-right: 20px; }
+.nfn-client-name { font-size: 14px; font-weight: 700; line-height: 1.3; }
+.nfn-client-line { font-size: 11.5px; color: #5f6672; }
+.nfn-article table.nfn-refs { width: auto; margin-left: auto; }
+.nfn-refs td { padding: 1px 0; font-size: 11.5px; }
+.nfn-refs td.nfn-refs-key { padding-right: 16px; color: #8a919c; white-space: nowrap; vertical-align: top; }
+.nfn-refs td.nfn-refs-value { text-align: right; font-weight: 600; }
+
+/* ---------- Lignes ---------- */
+.nfn-lines thead { display: table-header-group; }
+.nfn-lines tr { page-break-inside: avoid; }
+.nfn-lines thead th {
+    padding: 0 6px 7px;
+    border-bottom: 1px solid #cfd4db;
+    font-size: 9.5px;
+    font-weight: 700;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    color: #8a919c;
+    text-align: left;
+    white-space: nowrap;
+}
+.nfn-lines thead th.nfn-r { text-align: right; }
+.nfn-lines thead th.nfn-c { text-align: center; }
+.nfn-lines tbody td { padding: 9px 6px; border-bottom: 1px solid #eef0f3; vertical-align: top; }
+.nfn-lines td.nfn-num { width: 3%; color: #b0b6bf; }
+.nfn-item-name { font-weight: 600; }
+.nfn-item-detail { margin-top: 1px; font-size: 11px; color: #8a919c; white-space: pre-line; }
+.nfn-uom { font-size: 10px; color: #a3a9b2; }
+.nfn-tax { color: #8a919c; font-size: 11.5px; }
+.nfn-lines tr.nfn-row-section td {
+    padding: 14px 6px 6px;
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+}
+.nfn-lines tr.nfn-row-note td { font-size: 11px; font-style: italic; color: #8a919c; }
+
+/* ---------- Montant en lettres et totaux ---------- */
+.nfn-summary { margin-top: 18px; page-break-inside: avoid; }
+.nfn-summary-left { width: 55%; padding-right: 30px; vertical-align: top; font-size: 11.5px; color: #5f6672; }
+.nfn-summary-right { width: 45%; vertical-align: top; }
+.nfn-words { margin-bottom: 10px; }
+.nfn-words b { color: #2b2f36; font-weight: 600; }
+.nfn-payment { margin-bottom: 10px; }
+.nfn-notes { color: #5f6672; }
+.nfn-notes p { margin: 0 0 3px; }
+.nfn-totals td { padding: 4px 6px; font-size: 12px; }
+.nfn-totals td.nfn-r { text-align: right; white-space: nowrap; }
+.nfn-totals tr.nfn-note td { padding-top: 0; font-size: 10.5px; color: #8a919c; }
+.nfn-totals tr.nfn-grand td { padding-top: 9px; border-top: 1px solid #2b2f36; font-size: 15px; font-weight: 700; }
+.nfn-totals tr.nfn-paid td { font-size: 11.5px; color: #5f6672; }
+.nfn-totals tr.nfn-due td { font-weight: 700; }
+
+/* ---------- Signature ---------- */
+.nfn-signature { margin-top: 26px; padding-bottom: 60px; text-align: right; font-size: 10.5px; color: #8a919c; page-break-inside: avoid; }
+
+/* ---------- Éléments de sécurité e-MECeF ---------- */
+.nfn-mecef { margin-top: 10px; padding-top: 12px; border-top: 1px solid #e6e8ec; page-break-inside: avoid; }
+.nfn-mecef td { vertical-align: middle; }
+.nfn-mecef .nfn-label { text-transform: none; letter-spacing: 0.3px; font-size: 10.5px; }
+.nfn-mecef-code {
+    margin: 1px 0 3px;
+    font-family: 'Courier New', Courier, monospace;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+}
+.nfn-mecef-line { font-size: 10.5px; color: #5f6672; }
+.nfn-mecef-qr { width: 100px; text-align: right; }
+.nfn-qr { width: 88px; height: 88px; }
+
+/* ---------- Avertissements ---------- */
+.nfn-notice {
+    margin-top: 10px;
+    padding: 6px 0 6px 10px;
+    border-left: 2px solid #d69e2e;
+    font-size: 11px;
+    color: #6b727d;
+    page-break-inside: avoid;
+}
+.nfn-notice b { color: #2b2f36; }
+.nfn-notice-draft { border-left-color: #9aa1ab; }
+.nfn-notice-cancel { border-left-color: #e53e3e; }
+
+/* ---------- Pied de page ---------- */
+.nfn-footer { font-size: 9.5px; color: #a3a9b2; }
+.nfn-footer-rule { height: 1px; margin-bottom: 6px; background: #eef0f3; }
+.nfn-f-right { width: 15%; text-align: right; white-space: nowrap; }

@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates id="template" xml:space="preserve">
+
+    <t t-name="pos_acompte.AcomptePopup">
+        <Dialog title="'Acompte de commande'" size="'md'">
+            <div class="d-flex flex-column gap-3">
+
+                <!-- Client -->
+                <div>
+                    <label class="fw-bolder">Client</label>
+                    <div t-if="state.partnerId"
+                         class="d-flex align-items-center justify-content-between border rounded p-2">
+                        <div>
+                            <div class="fw-bolder" t-out="state.partnerName"/>
+                            <div class="text-muted" t-if="state.partnerPhone"
+                                 t-out="state.partnerPhone"/>
+                        </div>
+                        <button class="btn btn-sm btn-secondary"
+                                t-on-click="() => this.clearPartner()">
+                            Changer
+                        </button>
+                    </div>
+                    <div t-else="">
+                        <div class="d-flex gap-2">
+                            <input type="text" class="form-control"
+                                   placeholder="Nom ou téléphone du client"
+                                   t-model="state.search"
+                                   t-on-keyup="(ev) => this.onSearchKeyup(ev)"/>
+                            <button class="btn btn-secondary"
+                                    t-on-click="() => this.searchPartner()">
+                                Rechercher
+                            </button>
+                        </div>
+                        <div class="text-muted pt-1" t-if="state.searching">
+                            Recherche…
+                        </div>
+                        <div class="list-group pt-1" t-if="state.results.length">
+                            <button class="list-group-item list-group-item-action"
+                                    t-foreach="state.results" t-as="partner"
+                                    t-key="partner.id"
+                                    t-on-click="() => this.selectPartner(partner)">
+                                <span class="fw-bolder" t-out="partner.name"/>
+                                <span class="text-muted ps-2"
+                                      t-out="partner.phone or partner.mobile or ''"/>
+                            </button>
+                        </div>
+                        <div class="text-muted pt-1"
+                             t-if="state.search.length >= 2 and !state.results.length and !state.searching">
+                            Aucun client trouvé. Créez-le depuis l'écran client
+                            de la caisse, puis revenez ici.
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Montant et mode de paiement -->
+                <div class="d-flex gap-3">
+                    <div class="w-50">
+                        <label class="fw-bolder">Montant de l'acompte</label>
+                        <input type="number" step="1" min="0" class="form-control"
+                               t-model="state.amount" placeholder="0"/>
+                    </div>
+                    <div class="w-50">
+                        <label class="fw-bolder">Versé en</label>
+                        <select class="form-select" t-model.number="state.methodId">
+                            <option t-foreach="depositMethods" t-as="method"
+                                    t-key="method.id" t-att-value="method.id">
+                                <t t-out="method.name"/>
+                            </option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Retrait et commande -->
+                <div>
+                    <label class="fw-bolder">Retrait prévu</label>
+                    <input type="date" class="form-control" t-model="state.pickup"/>
+                </div>
+                <div>
+                    <label class="fw-bolder">Commande du client</label>
+                    <textarea class="form-control" rows="3" t-model="state.note"
+                              placeholder="Contenu de la commande, précisions de fabrication…"/>
+                </div>
+
+                <div class="alert alert-info mb-0" role="alert">
+                    Aucun reçu normalisé n'est émis pour un acompte : la caisse
+                    imprime un reçu interne à présenter au retrait. La facture
+                    normalisée sera délivrée avec la commande, pour son montant
+                    total.
+                </div>
+            </div>
+
+            <t t-set-slot="footer">
+                <button class="btn btn-primary btn-lg"
+                        t-on-click="() => this.confirm()">
+                    Encaisser l'acompte
+                </button>
+                <button class="btn btn-secondary btn-lg"
+                        t-on-click="() => this.cancel()">
+                    Annuler
+                </button>
+            </t>
+        </Dialog>
+    </t>
+
+</templates>

@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+
+        <!-- 1. Read-Only Auditor -->
+        <record id="tmpl_readonly_auditor" model="nc.access.pack.template">
+            <field name="name">Read-Only Auditor</field>
+            <field name="description">Full system-wide read-only access. Useful for external auditors who must inspect but never modify data.</field>
+            <field name="icon">fa-eye</field>
+            <field name="severity">high</field>
+            <field name="readonly_system" eval="True"/>
+            <field name="hide_chatter" eval="False"/>
+            <field name="disable_dev_mode" eval="True"/>
+        </record>
+
+        <!-- 2. Junior Salesperson -->
+        <record id="tmpl_sales_junior" model="nc.access.pack.template">
+            <field name="name">Junior Salesperson</field>
+            <field name="description">Sales user with restricted privileges: no delete/archive on quotes, no Settings access, partner required on quotes.</field>
+            <field name="icon">fa-handshake-o</field>
+            <field name="severity">medium</field>
+            <field name="readonly_system" eval="False"/>
+            <field name="hide_chatter" eval="False"/>
+            <field name="disable_dev_mode" eval="True"/>
+        </record>
+
+        <!-- 3. View-Only User -->
+        <record id="tmpl_view_only" model="nc.access.pack.template">
+            <field name="name">View-Only User</field>
+            <field name="description">User can navigate the system but cannot create, edit, delete, or export anything on the common business models.</field>
+            <field name="icon">fa-binoculars</field>
+            <field name="severity">high</field>
+            <field name="readonly_system" eval="False"/>
+            <field name="hide_chatter" eval="False"/>
+            <field name="disable_dev_mode" eval="True"/>
+        </record>
+
+        <!-- 4. No Export Allowed -->
+        <record id="tmpl_no_export" model="nc.access.pack.template">
+            <field name="name">No Export Allowed</field>
+            <field name="description">Hides export on every common business model. Compliance- and DLP-friendly.</field>
+            <field name="icon">fa-ban</field>
+            <field name="severity">medium</field>
+            <field name="readonly_system" eval="False"/>
+            <field name="hide_chatter" eval="False"/>
+            <field name="disable_dev_mode" eval="True"/>
+        </record>
+
+        <!-- 5. Intern -->
+        <record id="tmpl_intern" model="nc.access.pack.template">
+            <field name="name">Intern</field>
+            <field name="description">Light-touch profile: hides Settings, hides chatter, disables dev mode, hides delete on every common model.</field>
+            <field name="icon">fa-graduation-cap</field>
+            <field name="severity">low</field>
+            <field name="readonly_system" eval="False"/>
+            <field name="hide_chatter" eval="True"/>
+            <field name="disable_dev_mode" eval="True"/>
+        </record>
+
+    </data>
+</odoo>

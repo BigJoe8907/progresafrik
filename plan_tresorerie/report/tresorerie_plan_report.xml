@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="paperformat_tresorerie_paysage" model="report.paperformat">
+        <field name="name">Plan de tresorerie (A4 paysage)</field>
+        <field name="format">A4</field>
+        <field name="orientation">Landscape</field>
+        <field name="margin_top">25</field>
+        <field name="margin_bottom">15</field>
+        <field name="margin_left">8</field>
+        <field name="margin_right">8</field>
+        <field name="header_spacing">18</field>
+        <field name="dpi">90</field>
+    </record>
+
+    <record id="action_report_tresorerie_plan" model="ir.actions.report">
+        <field name="name">Plan de tresorerie (PDF)</field>
+        <field name="model">tresorerie.plan</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">plan_tresorerie.report_tresorerie_plan</field>
+        <field name="report_file">plan_tresorerie.report_tresorerie_plan</field>
+        <field name="print_report_name">'Plan de tresorerie - %s' % object.name</field>
+        <field name="paperformat_id" ref="paperformat_tresorerie_paysage"/>
+        <field name="binding_model_id" ref="model_tresorerie_plan"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <template id="report_tresorerie_plan">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="web.external_layout">
+                    <t t-set="company" t-value="o.company_id"/>
+                    <div class="page" style="font-size: 10px;">
+                        <h4 class="mb-1">Plan de tresorerie - <span t-field="o.company_id.name"/></h4>
+                        <div class="text-muted mb-2">
+                            <span t-field="o.name"/> - horizon de <span t-field="o.nb_semaines"/> semaines,
+                            du <span t-field="o.date_debut"/> au <span t-field="o.date_fin"/>
+                        </div>
+
+                        <table class="table table-sm table-borderless mb-2" style="width: auto;">
+                            <tr>
+                                <td><strong>Tresorerie de l'instant</strong></td>
+                                <td class="text-end"><span t-field="o.tresorerie_actuelle"/></td>
+                                <td class="ps-4"><strong>Capacite (lignes de credit)</strong></td>
+                                <td class="text-end"><span t-field="o.capacite_actuelle"/></td>
+                                <td class="ps-4"><strong>Seuil d'alerte</strong></td>
+                                <td class="text-end"><span t-field="o.seuil_alerte"/></td>
+                            </tr>
+                            <tr>
+                                <td><strong>Premiere tension</strong></td>
+                                <td class="text-end">
+                                    <span t-if="o.tension_date" t-field="o.tension_date"/>
+                                    <span t-else="">Aucune</span>
+                                </td>
+                                <td class="ps-4"><strong>Solde en fin d'horizon</strong></td>
+                                <td class="text-end"><span t-field="o.solde_fin"/></td>
+                                <td class="ps-4"/>
+                                <td/>
+                            </tr>
+                        </table>
+                        <p t-if="o.tension_motif" class="mb-2"><em t-field="o.tension_motif"/></p>
+
+                        <table class="table table-sm table-bordered">
+                            <thead>
+                                <tr class="table-light">
+                                    <th>Semaine</th>
+                                    <th class="text-end">Solde initial</th>
+                                    <th class="text-end">Encaissements</th>
+                                    <th class="text-end">Decaissements</th>
+                                    <th class="text-end">dont P1</th>
+                                    <th class="text-end">dont P2</th>
+                                    <th class="text-end">dont P3</th>
+                                    <th class="text-end">Solde final</th>
+                                    <th class="text-end">Seuil</th>
+                                    <th class="text-end">Capacite</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr t-foreach="o.semaine_ids.sorted('date_debut')" t-as="s"
+                                    t-att-style="'background-color: #fde2e1;' if s.alerte else None">
+                                    <td><span t-field="s.libelle"/></td>
+                                    <td class="text-end"><span t-field="s.solde_initial"/></td>
+                                    <td class="text-end"><span t-field="s.encaissements"/></td>
+                                    <td class="text-end"><span t-field="s.decaissements"/></td>
+                                    <td class="text-end"><span t-field="s.decaissements_p1"/></td>
+                                    <td class="text-end"><span t-field="s.decaissements_p2"/></td>
+                                    <td class="text-end"><span t-field="s.decaissements_p3"/></td>
+                                    <td class="text-end"><strong t-field="s.solde_final"/></td>
+                                    <td class="text-end"><span t-field="s.seuil"/></td>
+                                    <td class="text-end"><span t-field="s.capacite"/></td>
+                                </tr>
+                            </tbody>
+                        </table>
+
+                        <div t-if="o.note_semaine" class="mb-2">
+                            <strong>Note de la semaine</strong>
+                            (<span t-field="o.note_par_id"/>) :
+                            <span t-field="o.note_semaine"/>
+                        </div>
+                        <div t-if="o.synthese" class="mb-2">
+                            <strong>Synthese</strong>
+                            <div t-field="o.synthese"/>
+                        </div>
+
+                        <t t-set="alertes" t-value="o.anomalie_ids.filtered(lambda a: a.gravite in ('bloquant', 'attention'))"/>
+                        <div t-if="alertes" style="page-break-inside: avoid;">
+                            <strong>Alertes (<t t-out="len(alertes)"/>)</strong>
+                            <ul class="mb-0">
+                                <li t-foreach="alertes[:20]" t-as="a">
+                                    <strong t-if="a.gravite == 'bloquant'">[bloquant] </strong>
+                                    <span t-field="a.message"/>
+                                </li>
+                            </ul>
+                            <div t-if="len(alertes) &gt; 20" class="text-muted">
+                                ... et <t t-out="len(alertes) - 20"/> autre(s) : voir l'export Excel.
+                            </div>
+                        </div>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+
+</odoo>

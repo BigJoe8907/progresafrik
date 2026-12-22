@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Server Action for Selected Records in List View -->
+    <record id="action_send_selected_report_email" model="ir.actions.server">
+        <field name="name">Envoyer la sélection par Email</field>
+        <field name="model_id" ref="model_sale_pos_unified_report"/>
+        <field name="binding_model_id" ref="model_sale_pos_unified_report"/>
+        <field name="binding_view_types">list</field>
+        <field name="state">code</field>
+        <field name="code">
+            if records:
+                action = {
+                    'name': 'Confirmer l\'envoi',
+                    'type': 'ir.actions.act_window',
+                    'res_model': 'sales.pos.report.wizard',
+                    'view_mode': 'form',
+                    'target': 'new',
+                    'context': {
+                        'default_report_line_ids': [(6, 0, records.ids)],
+                        'default_email_recipients': env.company.unified_report_emails,
+                    }
+                }
+        </field>
+    </record>
+</odoo>

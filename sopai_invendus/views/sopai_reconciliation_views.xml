@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="sopai_reconciliation_view_form" model="ir.ui.view">
+        <field name="name">sopai.reconciliation.form</field>
+        <field name="model">sopai.reconciliation</field>
+        <field name="arch" type="xml">
+            <form string="Rapprochement">
+                <header>
+                    <button name="action_generate" type="object"
+                            string="Générer" class="btn-primary"
+                            invisible="state != 'draft'"/>
+                    <button name="action_validate" type="object"
+                            string="Valider" class="btn-primary"
+                            invisible="state != 'draft' or not line_ids"/>
+                    <button name="action_reset_draft" type="object"
+                            string="Remettre en brouillon"
+                            invisible="state not in ('validated', 'cancel')"/>
+                    <button name="action_cancel" type="object" string="Annuler"
+                            invisible="state == 'cancel'"/>
+                    <button name="action_export_xlsx" type="object"
+                            string="Export Excel" class="btn-secondary"
+                            invisible="not line_ids"/>
+                    <field name="state" widget="statusbar"
+                           statusbar_visible="draft,validated"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name" readonly="1"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="date" readonly="state != 'draft'"/>
+                            <field name="location_id" readonly="state != 'draft'"
+                                   options="{'no_create': True}"/>
+                        </group>
+                        <group>
+                            <field name="generated_on"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+                    <div class="alert alert-info" role="alert">
+                        Contrôle : <b>Invendus théorique (Reçu − Vendu) =
+                        Invendu physique + Écart</b>. Traitements = Dons +
+                        Destruction + Transformation + Remise en vente.
+                    </div>
+                    <field name="line_ids">
+                        <list string="Rapprochement" create="0" edit="0"
+                              decoration-danger="ecart != 0">
+                            <field name="product_id"/>
+                            <field name="category_id" optional="show"/>
+                            <field name="received_qty" sum="Reçu"/>
+                            <field name="sold_qty" sum="Vendu"/>
+                            <field name="theoretical_qty" sum="Invendus théorique"/>
+                            <field name="physique_qty" sum="Invendu physique"/>
+                            <field name="ecart" sum="Écart"/>
+                            <field name="valeur_invendus" sum="Valeur des invendus"/>
+                            <field name="sale_price" optional="hide"/>
+                            <field name="donation_qty" sum="Dons"/>
+                            <field name="destroy_qty" sum="Destruction"/>
+                            <field name="transform_qty" sum="Transformation"/>
+                            <field name="remaining_qty" sum="Remise en vente"/>
+                        </list>
+                    </field>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="sopai_reconciliation_view_list" model="ir.ui.view">
+        <field name="name">sopai.reconciliation.list</field>
+        <field name="model">sopai.reconciliation</field>
+        <field name="arch" type="xml">
+            <list string="Rapprochements"
+                  decoration-muted="state == 'cancel'"
+                  decoration-success="state == 'validated'">
+                <field name="name"/>
+                <field name="date"/>
+                <field name="location_id" optional="show"/>
+                <field name="state" widget="badge"
+                       decoration-success="state == 'validated'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="sopai_reconciliation_view_search" model="ir.ui.view">
+        <field name="name">sopai.reconciliation.search</field>
+        <field name="model">sopai.reconciliation</field>
+        <field name="arch" type="xml">
+            <search string="Rapprochements">
+                <field name="name"/>
+                <field name="date"/>
+                <filter name="state_draft" string="Brouillon"
+                        domain="[('state', '=', 'draft')]"/>
+                <filter name="state_validated" string="Validés"
+                        domain="[('state', '=', 'validated')]"/>
+                <group name="group_by">
+                    <filter name="group_date" string="Date"
+                            context="{'group_by': 'date'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_sopai_reconciliation" model="ir.actions.act_window">
+        <field name="name">Rapprochement</field>
+        <field name="res_model">sopai.reconciliation</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="sopai_reconciliation_view_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Générez un rapprochement</p>
+            <p>Reçu = Vendu + Invendus + Reste à vendre. Les invendus viennent
+               du comptage validé du jour.</p>
+        </field>
+    </record>
+
+    <menuitem id="menu_sopai_reconciliation" name="Rapprochement"
+              parent="menu_sopai_invendus_root"
+              action="action_sopai_reconciliation" sequence="20"/>
+
+</odoo>

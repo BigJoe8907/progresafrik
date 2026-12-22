@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- ========================================================== -->
+    <!-- Actions d'audit (lecture seule via les droits du groupe)   -->
+    <!-- ========================================================== -->
+
+    <record id="action_controller_purchase_orders" model="ir.actions.act_window">
+        <field name="name">Bons de commande</field>
+        <field name="res_model">purchase.order</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Aucun bon de commande</p>
+        </field>
+    </record>
+
+    <record id="action_controller_vendor_bills" model="ir.actions.act_window">
+        <field name="name">Factures fournisseurs</field>
+        <field name="res_model">account.move</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('move_type', 'in', ('in_invoice', 'in_refund'))]</field>
+        <field name="context">{'default_move_type': 'in_invoice'}</field>
+    </record>
+
+    <record id="action_controller_vendor_payments" model="ir.actions.act_window">
+        <field name="name">Paiements fournisseurs</field>
+        <field name="res_model">account.payment</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('partner_type', '=', 'supplier')]</field>
+    </record>
+
+    <record id="action_controller_receipts" model="ir.actions.act_window">
+        <field name="name">Receptions</field>
+        <field name="res_model">stock.picking</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('picking_type_id.code', '=', 'incoming')]</field>
+    </record>
+
+    <record id="action_controller_stock_quant" model="ir.actions.act_window">
+        <field name="name">Etat du stock</field>
+        <field name="res_model">stock.quant</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('location_id.usage', '=', 'internal')]</field>
+    </record>
+
+    <record id="action_controller_suppliers" model="ir.actions.act_window">
+        <field name="name">Fournisseurs</field>
+        <field name="res_model">res.partner</field>
+        <field name="view_mode">list,kanban,form</field>
+        <field name="domain">[('supplier_rank', '>', 0)]</field>
+        <field name="context">{'res_partner_search_mode': 'supplier'}</field>
+    </record>
+
+    <record id="action_controller_approval_requests" model="ir.actions.act_window">
+        <field name="name">Demandes de validation</field>
+        <field name="res_model">approval.request</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <!-- ========================================================== -->
+    <!-- Menu dedie « Controle Achats » (visible au seul Controleur) -->
+    <!-- ========================================================== -->
+
+    <menuitem id="menu_controller_root"
+              name="Controle Achats"
+              sequence="100"
+              groups="separation_fonctions.group_controller"/>
+
+    <menuitem id="menu_controller_purchases"
+              name="Achats"
+              parent="menu_controller_root"
+              sequence="10"/>
+
+    <menuitem id="menu_controller_purchase_orders"
+              parent="menu_controller_purchases"
+              action="action_controller_purchase_orders"
+              sequence="10"/>
+
+    <menuitem id="menu_controller_suppliers"
+              parent="menu_controller_purchases"
+              action="action_controller_suppliers"
+              sequence="20"/>
+
+    <menuitem id="menu_controller_finance"
+              name="Comptabilite"
+              parent="menu_controller_root"
+              sequence="20"/>
+
+    <menuitem id="menu_controller_vendor_bills"
+              parent="menu_controller_finance"
+              action="action_controller_vendor_bills"
+              sequence="10"/>
+
+    <menuitem id="menu_controller_vendor_payments"
+              parent="menu_controller_finance"
+              action="action_controller_vendor_payments"
+              sequence="20"/>
+
+    <menuitem id="menu_controller_logistics"
+              name="Logistique"
+              parent="menu_controller_root"
+              sequence="30"/>
+
+    <menuitem id="menu_controller_receipts"
+              parent="menu_controller_logistics"
+              action="action_controller_receipts"
+              sequence="10"/>
+
+    <menuitem id="menu_controller_stock_quant"
+              parent="menu_controller_logistics"
+              action="action_controller_stock_quant"
+              sequence="20"/>
+
+    <menuitem id="menu_controller_validations"
+              name="Validations"
+              parent="menu_controller_root"
+              sequence="40"/>
+
+    <menuitem id="menu_controller_approval_requests"
+              parent="menu_controller_validations"
+              action="action_controller_approval_requests"
+              sequence="10"/>
+
+</odoo>

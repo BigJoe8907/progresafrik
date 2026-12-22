@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_aib_manual_process_wizard_form" model="ir.ui.view">
+        <field name="name">aib.manual.process.wizard.form</field>
+        <field name="model">aib.manual.process.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Comptabiliser la retenue à la source">
+                <sheet>
+                    <group>
+                        <group string="Facture concernée">
+                            <field name="invoice_id"
+                                   options="{'no_open': True}"/>
+                            <field name="partner_id"/>
+                            <field name="allowed_tax_ids" invisible="1"/>
+                            <field name="aib_tax_id" options="{'no_create': True, 'no_open': True}"/>
+                            <field name="aib_total_amount"/>
+                            <field name="aib_remaining_amount"/>
+                            <field name="currency_id" invisible="1"/>
+                        </group>
+                        <group string="Retenue à comptabiliser">
+                            <field name="aib_amount"/>
+                            <field name="aib_date"/>
+                        </group>
+                    </group>
+                    <div class="alert alert-info" role="alert">
+                        Une OD de retenue du montant ci-dessus sera
+                        créée à la date indiquée et rapprochée avec le
+                        résiduel ouvert de la facture. Cette date
+                        détermine le mois de la déclaration EDI à
+                        laquelle la retenue sera rattachée. Pour un
+                        paiement partiel enregistré à part, saisissez
+                        seulement la part de retenue correspondante : le
+                        solde restera à prélever sur la facture.
+                    </div>
+                </sheet>
+                <footer>
+                    <button name="action_confirm"
+                            type="object"
+                            string="Comptabiliser"
+                            class="btn-primary"/>
+                    <button string="Annuler"
+                            class="btn-secondary"
+                            special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+</odoo>

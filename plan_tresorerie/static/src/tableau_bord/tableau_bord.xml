@@ -1,0 +1,579 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="plan_tresorerie.TableauBord">
+        <div class="o_tdb h-100 overflow-auto">
+            <div class="o_tdb_page">
+
+                <!-- En-tete -->
+                <header class="o_tdb_entete">
+                    <div class="o_tdb_titre">
+                        <h1>Tresorerie<span t-if="d.societe" class="o_tdb_societe"> · <t t-out="d.societe"/></span></h1>
+                        <p t-if="plan" class="o_tdb_sous_titre">
+                            <t t-if="estCourant">Plan courant</t>
+                            <t t-else="" t-out="plan.name"/>
+                            · du <t t-out="plan.date_debut"/> au <t t-out="plan.date_fin"/>
+                            <t t-if="plan.date_calcul">
+                                · calcule le <t t-out="plan.date_calcul"/>
+                                <t t-if="plan.calcule_par"> par <t t-out="plan.calcule_par"/></t>
+                            </t>
+                        </p>
+                    </div>
+                    <div class="o_tdb_commandes">
+                        <select t-if="d.versions and d.versions.length > 1" class="form-select form-select-sm o_tdb_versions"
+                                t-on-change="changerVersion" aria-label="Version du plan">
+                            <t t-foreach="d.versions" t-as="version" t-key="version.id">
+                                <option t-att-value="version.id" t-att-selected="plan and plan.id === version.id"
+                                        t-out="version.state === 'courant' ? 'Plan courant' : version.name"/>
+                            </t>
+                        </select>
+                        <button t-if="plan" class="btn btn-secondary btn-sm" t-on-click="ouvrirPlan">
+                            <i class="fa fa-table me-1"/>Plan detaille
+                        </button>
+                        <button t-if="plan and estCourant and d.droits.raf" class="btn btn-secondary btn-sm"
+                                t-on-click="ouvrirArbitrage">
+                            <i class="fa fa-balance-scale me-1"/>Arbitrage
+                        </button>
+                        <div t-if="plan" class="btn-group btn-group-sm" role="group" aria-label="Exporter">
+                            <button class="btn btn-secondary" t-on-click="exporterExcel" title="Exporter en Excel">
+                                <i class="fa fa-file-excel-o me-1"/>Excel
+                            </button>
+                            <button class="btn btn-secondary" t-on-click="imprimer" title="Imprimer en PDF">
+                                <i class="fa fa-file-pdf-o me-1"/>PDF
+                            </button>
+                        </div>
+                        <button t-if="plan and estCourant and d.droits.raf" class="btn btn-primary btn-sm"
+                                t-on-click="actualiser" t-att-disabled="state.actualisation">
+                            <i t-attf-class="fa fa-refresh me-1 {{ state.actualisation ? 'fa-spin' : '' }}"/>Actualiser
+                        </button>
+                    </div>
+                </header>
+
+                <div t-if="state.erreur" class="alert alert-danger" role="alert">
+                    <i class="fa fa-exclamation-triangle me-2"/><t t-out="state.erreur"/>
+                </div>
+                <div t-if="d.erreur_calcul" class="o_tdb_bandeau o_tdb_bandeau_critique" role="alert">
+                    <i class="fa fa-exclamation-triangle"/>
+                    <div>
+                        <strong>Le plan n'a pas pu etre recalcule.</strong>
+                        <t t-if="plan"> Les chiffres ci-dessous sont ceux du dernier calcul reussi.</t>
+                        <div class="o_tdb_erreur_motif" t-out="d.erreur_calcul"/>
+                    </div>
+                </div>
+
+                <!-- Pas encore de plan -->
+                <t t-if="!plan and !state.erreur and !d.erreur_calcul">
+                    <div class="o_tdb_carte o_tdb_vide">
+                        <i class="fa fa-line-chart o_tdb_vide_icone"/>
+                        <t t-if="!d.nb_comptes">
+                            <h2>Le plan n'est pas encore parametre</h2>
+                            <p>Trois etapes avant le premier calcul :</p>
+                            <ol class="o_tdb_etapes">
+                                <li>
+                                    <strong>Comptes de tresorerie</strong> : reprendre les banques, caisses et
+                                    Mobile Money depuis les journaux, puis rattacher les comptes d'attente.
+                                    <button t-if="d.droits and d.droits.raf" class="btn btn-link p-0 ms-1"
+                                            t-on-click="() => this.ouvrirAction('plan_tresorerie.action_tresorerie_compte_initialiser')">
+                                        Initialiser depuis les journaux
+                                    </button>
+                                </li>
+                                <li>
+                                    <strong>Parametres</strong> : seuil d'alerte (confirme par la direction).
+                                    <button class="btn btn-link p-0 ms-1"
+                                            t-on-click="() => this.ouvrirAction('plan_tresorerie.action_tresorerie_config')">
+                                        Ouvrir
+                                    </button>
+                                </li>
+                                <li>
+                                    <strong>Depenses recurrentes</strong> : loyer, paie, CNSS, ITS, TVA...
+                                    <button class="btn btn-link p-0 ms-1"
+                                            t-on-click="() => this.ouvrirAction('plan_tresorerie.action_tresorerie_recurrent')">
+                                        Ouvrir
+                                    </button>
+                                </li>
+                            </ol>
+                        </t>
+                        <t t-else="">
+                            <h2>Le plan n'a pas encore ete calcule</h2>
+                            <p>Un responsable administratif et financier doit l'actualiser une premiere fois.</p>
+                        </t>
+                    </div>
+                </t>
+
+                <t t-if="plan">
+                    <!-- Bandeaux -->
+                    <div t-if="plan.tension_date" class="o_tdb_bandeau o_tdb_bandeau_critique" role="alert">
+                        <i class="fa fa-exclamation-triangle"/>
+                        <div>
+                            <strong>Premiere date de tension : <t t-out="plan.tension_date"/></strong>
+                            <span t-if="plan.tension_motif"> — <t t-out="plan.tension_motif"/></span>
+                        </div>
+                    </div>
+                    <div t-if="d.anomalies.bloquant" class="o_tdb_bandeau o_tdb_bandeau_attention" role="alert">
+                        <i class="fa fa-exclamation-circle"/>
+                        <div>
+                            <strong><t t-out="d.anomalies.bloquant"/> alerte(s) bloquante(s)</strong> : le plan peut etre faux tant
+                            qu'elles ne sont pas traitees.
+                            <button class="btn btn-link p-0 align-baseline" t-on-click="ouvrirAnomalies">Voir</button>
+                        </div>
+                    </div>
+                    <div t-if="d.reports.nombre and d.droits.direction" class="o_tdb_bandeau o_tdb_bandeau_attention" role="alert">
+                        <i class="fa fa-clock-o"/>
+                        <div>
+                            <strong><t t-out="d.reports.nombre"/> report(s) de paiement</strong> au-dela de l'echeance
+                            (<t t-out="fmt(d.reports.montant)"/>) attendent votre validation.
+                            <button class="btn btn-link p-0 align-baseline" t-on-click="ouvrirArbitrage">Arbitrer</button>
+                        </div>
+                    </div>
+                    <div t-if="!plan.seuil_confirme" class="o_tdb_bandeau o_tdb_bandeau_info">
+                        <i class="fa fa-info-circle"/>
+                        <div>Le seuil d'alerte (<t t-out="fmt(plan.seuil)"/>) n'est pas encore confirme par la direction.</div>
+                    </div>
+
+                    <!-- Indicateurs -->
+                    <section class="o_tdb_indicateurs">
+                        <button class="o_tdb_carte o_tdb_kpi" t-on-click="ouvrirComptes">
+                            <span class="o_tdb_kpi_libelle">Tresorerie disponible</span>
+                            <span class="o_tdb_kpi_valeur" t-out="fmt(plan.tresorerie_actuelle)"/>
+                            <span class="o_tdb_kpi_detail">
+                                <t t-if="d.kpi.en_transit">dont <t t-out="fmt(d.kpi.en_transit)"/> en transit</t>
+                                <t t-else="">Comptes retenus, net des emis non debites</t>
+                            </span>
+                        </button>
+                        <button class="o_tdb_carte o_tdb_kpi" t-on-click="ouvrirComptes">
+                            <span class="o_tdb_kpi_libelle">Capacite de paiement</span>
+                            <span class="o_tdb_kpi_valeur" t-out="fmt(plan.capacite_actuelle)"/>
+                            <span class="o_tdb_kpi_detail">
+                                <t t-if="plan.plafond_total">avec <t t-out="fmt(plan.plafond_total)"/> de credits confirmes</t>
+                                <t t-else="">Aucune ligne de credit confirmee</t>
+                            </span>
+                        </button>
+                        <button t-if="d.kpi.semaine_1" class="o_tdb_carte o_tdb_kpi" t-on-click="ouvrirResteSemaine">
+                            <span class="o_tdb_kpi_libelle">Reste a payer cette semaine</span>
+                            <span class="o_tdb_kpi_valeur" t-out="fmt(d.kpi.semaine_1.total)"/>
+                            <span class="o_tdb_kpi_detail">
+                                <t t-if="d.kpi.semaine_1.p1">dont <t t-out="fmt(d.kpi.semaine_1.p1)"/> incompressibles (P1)</t>
+                                <t t-else="">Jusqu'a dimanche, paiements deja passes exclus</t>
+                            </span>
+                        </button>
+                        <button t-if="d.kpi.point_bas" class="o_tdb_carte o_tdb_kpi"
+                                t-att-class="{ 'o_tdb_kpi_alerte': d.kpi.point_bas.alerte, 'o_tdb_kpi_attention': !d.kpi.point_bas.alerte and plan.tension_date }"
+                                t-on-click="ouvrirPointBas">
+                            <span class="o_tdb_kpi_libelle">Point bas en fin de semaine</span>
+                            <span class="o_tdb_kpi_valeur" t-out="fmt(d.kpi.point_bas.montant)"/>
+                            <span class="o_tdb_kpi_detail">
+                                <t t-if="d.kpi.point_bas.alerte">
+                                    <span class="o_tdb_statut_critique"><i class="fa fa-exclamation-triangle me-1"/>Sous le seuil</span>
+                                    le <t t-out="d.kpi.point_bas.au"/>
+                                </t>
+                                <t t-elif="plan.tension_date">
+                                    <span class="o_tdb_statut_attention"><i class="fa fa-exclamation-circle me-1"/>Le <t t-out="d.kpi.point_bas.au"/></span>,
+                                    mais tension en cours de semaine le <t t-out="plan.tension_date"/>
+                                </t>
+                                <t t-else="">
+                                    <span class="o_tdb_statut_bon"><i class="fa fa-check-circle me-1"/>Au-dessus du seuil</span>
+                                    le <t t-out="d.kpi.point_bas.au"/>
+                                </t>
+                            </span>
+                        </button>
+                        <div class="o_tdb_carte o_tdb_kpi o_tdb_kpi_fixe">
+                            <span class="o_tdb_kpi_libelle">Solde fin de <t t-out="d.nb_semaines"/>e semaine</span>
+                            <span class="o_tdb_kpi_valeur" t-out="fmt(plan.solde_fin)"/>
+                            <span class="o_tdb_kpi_detail">
+                                <t t-out="fmtSigne(plan.solde_fin - plan.solde_debut)"/> sur la periode
+                            </span>
+                        </div>
+                    </section>
+
+                    <!-- Groupe : une ligne par societe selectionnee -->
+                    <section t-if="d.groupe and d.groupe.length > 1" class="o_tdb_carte">
+                        <div class="o_tdb_carte_entete">
+                            <div>
+                                <h2>Groupe</h2>
+                                <p>Plan courant de chaque societe selectionnee. Les flux entre societes du groupe ne sont pas elimines.</p>
+                            </div>
+                            <button class="btn btn-link btn-sm p-0"
+                                    t-on-click="() => this.ouvrirAction('plan_tresorerie.action_tresorerie_consolidation')">Consolidation</button>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="table table-sm table-hover mb-0 o_tdb_table">
+                                <thead>
+                                    <tr>
+                                        <th>Societe</th>
+                                        <th class="text-end">Tresorerie</th>
+                                        <th class="text-end">Point bas</th>
+                                        <th class="text-end">Solde fin</th>
+                                        <th>Tension</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr t-foreach="d.groupe" t-as="ligne" t-key="ligne.company_id" class="o_tdb_cliquable"
+                                        t-on-click="() => this.ouvrirPlanSociete(ligne)">
+                                        <td>
+                                            <span t-att-class="{ 'fw-semibold': ligne.courante }" t-out="ligne.societe"/>
+                                            <span class="o_tdb_ligne_detail"> · calcule le <t t-out="ligne.date_calcul"/></span>
+                                        </td>
+                                        <td class="text-end" t-out="fmt(ligne.tresorerie)"/>
+                                        <td class="text-end" t-out="fmt(ligne.point_bas)"/>
+                                        <td class="text-end" t-out="fmt(ligne.solde_fin)"/>
+                                        <td>
+                                            <span t-if="ligne.tension_date" class="o_tdb_statut_critique">
+                                                <i class="fa fa-exclamation-triangle me-1"/><t t-out="ligne.tension_date"/>
+                                            </span>
+                                            <span t-else="" class="o_tdb_statut_bon"><i class="fa fa-check-circle me-1"/>Aucune</span>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </section>
+
+                    <!-- Note du RAF + synthese -->
+                    <section class="o_tdb_grille o_tdb_grille_1_1">
+                        <div class="o_tdb_carte">
+                            <div class="o_tdb_carte_entete">
+                                <div>
+                                    <h2>Note de la semaine</h2>
+                                    <p>Le commentaire du RAF : contexte, decisions prises, points a surveiller.</p>
+                                </div>
+                                <button t-if="d.note.peut_modifier and !state.noteEdition" class="btn btn-link btn-sm p-0"
+                                        t-on-click="modifierNote">
+                                    <t t-if="d.note.texte">Modifier</t><t t-else="">Rediger</t>
+                                </button>
+                            </div>
+                            <t t-if="state.noteEdition">
+                                <textarea class="form-control o_tdb_note_saisie" rows="5" t-model="state.noteTexte"
+                                          placeholder="Ex. : relance du client X pour 12 M ; report du paiement Y valide par le DG..."
+                                          aria-label="Note de la semaine"/>
+                                <div class="d-flex gap-2 mt-2">
+                                    <button class="btn btn-primary btn-sm" t-on-click="enregistrerNote" t-att-disabled="state.occupe">
+                                        Enregistrer
+                                    </button>
+                                    <button class="btn btn-light btn-sm" t-on-click="() => this.state.noteEdition = false">Annuler</button>
+                                </div>
+                            </t>
+                            <t t-elif="d.note.texte">
+                                <p class="o_tdb_note" t-out="d.note.texte"/>
+                                <p t-if="d.note.par" class="o_tdb_muet mb-0">— <t t-out="d.note.par"/></p>
+                            </t>
+                            <p t-else="" class="o_tdb_muet">Aucune note pour cette semaine.</p>
+                        </div>
+
+                        <div class="o_tdb_carte">
+                            <div class="o_tdb_carte_entete">
+                                <div>
+                                    <h2>Synthese</h2>
+                                    <p>
+                                        <t t-if="d.synthese.le">
+                                            Redigee le <t t-out="d.synthese.le"/>
+                                            <t t-if="d.synthese.source === 'ia'"> par l'assistant IA</t>
+                                            <t t-else=""> a partir du calcul</t>
+                                        </t>
+                                        <t t-else="">Le point de la semaine pour la direction.</t>
+                                    </p>
+                                </div>
+                                <div t-if="d.synthese.peut_rediger" class="d-flex gap-2">
+                                    <button class="btn btn-light btn-sm" t-on-click="redigerSynthese" t-att-disabled="state.occupe"
+                                            t-att-title="d.synthese.ia_active ? 'Redaction par l’assistant IA' : 'Redaction a partir du calcul'">
+                                        <i t-attf-class="fa {{ d.synthese.ia_active ? 'fa-magic' : 'fa-pencil' }} me-1"/>
+                                        <t t-if="d.synthese.html">Mettre a jour</t><t t-else="">Rediger</t>
+                                    </button>
+                                    <button t-if="d.synthese.html" class="btn btn-secondary btn-sm" t-on-click="envoyerSynthese"
+                                            t-att-disabled="state.occupe">
+                                        <i class="fa fa-paper-plane me-1"/>Envoyer
+                                    </button>
+                                </div>
+                            </div>
+                            <div t-if="d.synthese.html" class="o_tdb_synthese" t-out="syntheseHtml"/>
+                            <p t-else="" class="o_tdb_muet">Pas encore de synthese pour cette version.</p>
+                        </div>
+                    </section>
+
+                    <!-- Solde projete + comptes -->
+                    <section class="o_tdb_grille o_tdb_grille_2_1">
+                        <div class="o_tdb_carte">
+                            <div class="o_tdb_carte_entete">
+                                <div>
+                                    <h2>Solde projete<t t-if="banquesSeules"> · banques seules</t></h2>
+                                    <p t-if="banquesSeules">
+                                        Comptes bancaires seuls : <t t-out="fmt(d.banques.tresorerie)"/> aujourd'hui, point bas
+                                        <t t-out="fmt(d.banques.point_bas)"/> le <t t-out="d.banques.point_bas_au"/>.
+                                        Approximation : les reglements sans compte designe sont supposes passer par la banque,
+                                        les ventes en especes ne comptent qu'une fois versees.
+                                    </p>
+                                    <p t-elif="parMois">Fin de chaque mois de l'horizon. Cliquez sur un mois pour voir ses flux.</p>
+                                    <p t-else="">Fin de chaque semaine, du lundi au dimanche. Cliquez sur une semaine pour voir ses flux.</p>
+                                </div>
+                                <div class="o_tdb_bascules">
+                                <div t-if="d.banques" class="btn-group btn-group-sm" role="group" aria-label="Perimetre">
+                                    <button class="btn" t-att-class="!banquesSeules ? 'btn-secondary active' : 'btn-light'"
+                                            t-on-click="() => this.state.perimetre = 'tout'">Tout</button>
+                                    <button class="btn" t-att-class="banquesSeules ? 'btn-secondary active' : 'btn-light'"
+                                            t-on-click="() => this.state.perimetre = 'banques'">Banques</button>
+                                </div>
+                                <div t-if="d.mois and d.mois.length" class="btn-group btn-group-sm" role="group" aria-label="Periodes">
+                                    <button class="btn" t-att-class="!parMois ? 'btn-secondary active' : 'btn-light'"
+                                            t-on-click="() => this.state.granularite = 'semaines'">Semaines</button>
+                                    <button class="btn" t-att-class="parMois ? 'btn-secondary active' : 'btn-light'"
+                                            t-on-click="() => this.state.granularite = 'mois'">Mois</button>
+                                </div>
+                                <div class="btn-group btn-group-sm" role="group" aria-label="Affichage">
+                                    <button class="btn" t-att-class="state.vueSolde === 'graphique' ? 'btn-secondary active' : 'btn-light'"
+                                            t-on-click="() => this.state.vueSolde = 'graphique'" title="Graphique">
+                                        <i class="fa fa-line-chart"/>
+                                    </button>
+                                    <button class="btn" t-att-class="state.vueSolde === 'tableau' ? 'btn-secondary active' : 'btn-light'"
+                                            t-on-click="() => this.state.vueSolde = 'tableau'" title="Tableau">
+                                        <i class="fa fa-list"/>
+                                    </button>
+                                </div>
+                                </div>
+                            </div>
+                            <div t-if="state.vueSolde === 'graphique'" class="o_tdb_graph o_tdb_graph_haut">
+                                <canvas t-ref="graphSolde" role="img" t-att-aria-label="'Solde projete par ' + (parMois ? 'mois' : 'semaine')"/>
+                            </div>
+                            <div t-else="" class="table-responsive o_tdb_table_semaines">
+                                <table class="table table-sm table-hover mb-0">
+                                    <thead>
+                                        <tr>
+                                            <th><t t-if="parMois">Mois</t><t t-else="">Semaine</t></th>
+                                            <th class="text-end">Encaissements</th>
+                                            <th class="text-end">Decaissements</th>
+                                            <th class="text-end">Solde final</th>
+                                            <th class="text-end">Marge / seuil</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr t-foreach="periodes" t-as="s" t-key="s.id" class="o_tdb_cliquable"
+                                            t-on-click="() => this.ouvrirSemaine(s)">
+                                            <td>
+                                                <i t-if="s.alerte" class="fa fa-exclamation-triangle o_tdb_statut_critique me-1" title="Sous le seuil"/>
+                                                <t t-out="s.libelle"/>
+                                            </td>
+                                            <td class="text-end" t-out="fmt(s.encaissements)"/>
+                                            <td class="text-end" t-out="fmt(s.decaissements)"/>
+                                            <td class="text-end fw-semibold" t-att-class="{ 'o_tdb_statut_critique': s.alerte }"
+                                                t-out="fmt(s.solde_final)"/>
+                                            <td class="text-end" t-out="fmtSigne(s.marge)"/>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <div class="o_tdb_carte">
+                            <div class="o_tdb_carte_entete">
+                                <div>
+                                    <h2>Comptes</h2>
+                                    <p>Disponible par compte</p>
+                                </div>
+                                <button class="btn btn-link btn-sm p-0" t-on-click="ouvrirComptes">Detail</button>
+                            </div>
+                            <ul class="o_tdb_comptes">
+                                <li t-foreach="d.comptes" t-as="compte" t-key="compte.id"
+                                    t-att-class="{ 'o_tdb_hors_total': !compte.inclure_total, 'o_tdb_cliquable': compte.compte_id }"
+                                    t-on-click="() => this.ouvrirCompte(compte)">
+                                    <span class="o_tdb_compte_icone">
+                                        <i t-attf-class="fa {{ icones[compte.type] or 'fa-circle' }}"/>
+                                    </span>
+                                    <span class="o_tdb_compte_nom">
+                                        <span class="o_tdb_compte_libelle" t-out="compte.name"/>
+                                        <span class="o_tdb_compte_etat" t-att-title="compte.fiabilite_motif or ''">
+                                            <t t-set="fiab" t-value="fiabilites[compte.fiabilite]"/>
+                                            <span t-if="fiab" t-att-class="fiab.classe">
+                                                <i t-attf-class="fa {{ fiab.icone }} me-1"/><t t-out="compte.fiabilite_libelle"/>
+                                            </span>
+                                            <t t-if="compte.dernier_releve"> · releve du <t t-out="compte.dernier_releve"/></t>
+                                            <t t-if="!compte.inclure_total"> · hors total</t>
+                                        </span>
+                                    </span>
+                                    <span class="o_tdb_compte_montant">
+                                        <span t-out="fmt(compte.disponible)"/>
+                                        <span t-if="compte.en_transit" class="o_tdb_compte_transit">
+                                            + <t t-out="fmt(compte.en_transit)"/> en transit
+                                        </span>
+                                    </span>
+                                </li>
+                                <li t-if="!d.comptes.length" class="o_tdb_muet">Aucun compte de tresorerie.</li>
+                            </ul>
+                            <div t-if="d.comptes.length" class="o_tdb_comptes_total">
+                                <t t-if="totalTransit">
+                                    <div class="o_tdb_comptes_ligne o_tdb_comptes_ligne_detail">
+                                        <span>Disponible sur les comptes</span>
+                                        <span t-out="fmt(totalComptes)"/>
+                                    </div>
+                                    <div class="o_tdb_comptes_ligne o_tdb_comptes_ligne_detail">
+                                        <span>Fonds en transit</span>
+                                        <span t-out="fmtSigne(totalTransit)"/>
+                                    </div>
+                                </t>
+                                <div class="o_tdb_comptes_ligne">
+                                    <span>Tresorerie disponible</span>
+                                    <strong t-out="fmt(totalComptes + totalTransit)"/>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- Flux par semaine + rubriques -->
+                    <section class="o_tdb_grille o_tdb_grille_2_1">
+                        <div class="o_tdb_carte">
+                            <div class="o_tdb_carte_entete">
+                                <div>
+                                    <h2>Encaissements et decaissements<t t-if="banquesSeules"> · banques seules</t></h2>
+                                    <p>Par <t t-if="parMois">mois</t><t t-else="">semaine</t>, sur l'horizon du plan</p>
+                                </div>
+                            </div>
+                            <div class="o_tdb_graph">
+                                <canvas t-ref="graphFlux" role="img" aria-label="Encaissements et decaissements par periode"/>
+                            </div>
+                        </div>
+                        <div class="o_tdb_carte">
+                            <div class="o_tdb_carte_entete">
+                                <div>
+                                    <h2>Par rubrique</h2>
+                                    <p>Cumul des <t t-out="d.nb_semaines"/> semaines</p>
+                                </div>
+                                <div class="btn-group btn-group-sm" role="group" aria-label="Sens">
+                                    <button class="btn" t-att-class="state.sensRubriques === 'sortie' ? 'btn-secondary active' : 'btn-light'"
+                                            t-on-click="() => this.state.sensRubriques = 'sortie'">Sorties</button>
+                                    <button class="btn" t-att-class="state.sensRubriques === 'entree' ? 'btn-secondary active' : 'btn-light'"
+                                            t-on-click="() => this.state.sensRubriques = 'entree'">Entrees</button>
+                                </div>
+                            </div>
+                            <div t-if="rubriques.length" class="o_tdb_graph">
+                                <canvas t-ref="graphRubriques" role="img" aria-label="Montants par rubrique"/>
+                            </div>
+                            <p t-else="" class="o_tdb_muet">Aucun flux.</p>
+                        </div>
+                    </section>
+
+                    <!-- 14 prochains jours -->
+                    <section t-if="d.jours.length" class="o_tdb_carte">
+                        <div class="o_tdb_carte_entete">
+                            <div>
+                                <h2>Semaines 1 et 2 au jour le jour</h2>
+                                <p>Solde de fin de journee et mouvement net. Les jours clotures sont du reel.</p>
+                            </div>
+                        </div>
+                        <div t-foreach="joursParSemaine" t-as="semaineJours" t-key="semaineJours_index" class="o_tdb_jours">
+                            <button t-foreach="semaineJours" t-as="jour" t-key="jour.date" class="o_tdb_jour"
+                                    t-att-class="{ 'o_tdb_jour_alerte': jour.alerte, 'o_tdb_jour_auj': estCourant and jour.date === plan.date_ref }"
+                                    t-on-click="() => this.ouvrirJour(jour)">
+                                <span class="o_tdb_jour_date">
+                                    <t t-out="jour.libelle"/>
+                                    <span t-if="estCourant and jour.date === plan.date_ref" class="o_tdb_jour_tag">Aujourd'hui</span>
+                                </span>
+                                <span class="o_tdb_jour_solde" t-out="fmtCourt(jour.solde_final, 2)"
+                                      t-att-title="fmt(jour.solde_final)"/>
+                                <span class="o_tdb_jour_net"
+                                      t-att-class="jour.encaissements - jour.decaissements &lt; 0 ? 'o_tdb_net_negatif' : 'o_tdb_net_positif'"
+                                      t-att-title="'Encaissements ' + fmt(jour.encaissements) + ' / Decaissements ' + fmt(jour.decaissements)">
+                                    <t t-out="fmtSigne(jour.encaissements - jour.decaissements)"/>
+                                </span>
+                                <t t-set="statut" t-value="statutsJour[jour.statut]"/>
+                                <span t-if="jour.alerte" class="o_tdb_jour_statut o_tdb_statut_critique">
+                                    <i class="fa fa-exclamation-triangle me-1"/>Solde negatif
+                                </span>
+                                <span t-elif="statut" class="o_tdb_jour_statut" t-att-class="statut.classe">
+                                    <i t-attf-class="fa {{ statut.icone }} me-1"/><t t-out="statut.libelle"/>
+                                </span>
+                            </button>
+                        </div>
+                    </section>
+
+                    <!-- Prochains decaissements + a traiter -->
+                    <section class="o_tdb_grille o_tdb_grille_3_2">
+                        <div class="o_tdb_carte">
+                            <div class="o_tdb_carte_entete">
+                                <div>
+                                    <h2>Prochains decaissements</h2>
+                                    <p>
+                                        14 jours ·
+                                        <t t-out="d.decaissements.nombre"/> paiement(s) pour
+                                        <strong t-out="fmt(d.decaissements.total)"/>
+                                    </p>
+                                </div>
+                                <button class="btn btn-link btn-sm p-0" t-on-click="ouvrirDecaissements">Tout voir</button>
+                            </div>
+                            <div class="table-responsive">
+                                <table class="table table-sm table-hover mb-0 o_tdb_table">
+                                    <tbody>
+                                        <tr t-foreach="d.decaissements.lignes" t-as="ligne" t-key="ligne.id" class="o_tdb_cliquable"
+                                            t-on-click="() => this.ouvrirLigneFlux(ligne)">
+                                            <td class="o_tdb_col_date">
+                                                <t t-out="ligne.date"/>
+                                                <span t-if="ligne.en_retard" class="o_tdb_tag o_tdb_tag_retard">Arriere</span>
+                                            </td>
+                                            <td>
+                                                <div class="o_tdb_ligne_titre" t-out="ligne.tiers or ligne.libelle"/>
+                                                <div class="o_tdb_ligne_detail">
+                                                    <t t-out="ligne.rubrique"/>
+                                                    <t t-if="ligne.tiers and ligne.libelle"> · <t t-out="ligne.libelle"/></t>
+                                                </div>
+                                            </td>
+                                            <td class="text-center">
+                                                <span t-if="ligne.priorite" t-attf-class="o_tdb_prio o_tdb_prio_{{ ligne.priorite }}"
+                                                      t-att-title="ligne.priorite_libelle" t-out="ligne.priorite.toUpperCase()"/>
+                                            </td>
+                                            <td class="o_tdb_ligne_detail" t-out="ligne.etat_libelle"/>
+                                            <td class="text-end fw-semibold text-nowrap" t-out="fmt(ligne.montant)"/>
+                                        </tr>
+                                        <tr t-if="!d.decaissements.lignes.length">
+                                            <td class="o_tdb_muet">Aucun decaissement prevu sur 14 jours.</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <div class="o_tdb_carte">
+                            <div class="o_tdb_carte_entete">
+                                <div>
+                                    <h2>A traiter</h2>
+                                    <p>Donnees manquantes et alertes du calcul</p>
+                                </div>
+                                <button class="btn btn-link btn-sm p-0" t-on-click="ouvrirAnomalies">Tout voir</button>
+                            </div>
+                            <div class="o_tdb_compteurs">
+                                <span t-foreach="['bloquant', 'attention', 'info']" t-as="g" t-key="g" class="o_tdb_compteur">
+                                    <i t-attf-class="fa {{ gravites[g].icone }} {{ gravites[g].classe }}"/>
+                                    <strong t-out="d.anomalies[g]"/> <t t-out="gravites[g].libelle"/>
+                                </span>
+                            </div>
+                            <button t-if="estCourant and d.saisies_a_valider" class="o_tdb_saisies" t-on-click="ouvrirSaisies">
+                                <i class="fa fa-pencil-square-o"/>
+                                <span><strong t-out="d.saisies_a_valider"/> saisie(s) exceptionnelle(s) a valider</span>
+                                <i class="fa fa-angle-right ms-auto"/>
+                            </button>
+                            <button t-if="estCourant and d.reports.nombre" class="o_tdb_saisies" t-on-click="ouvrirArbitrage">
+                                <i class="fa fa-clock-o"/>
+                                <span>
+                                    <strong t-out="d.reports.nombre"/> report(s) a valider par la direction ·
+                                    <t t-out="fmt(d.reports.montant)"/>
+                                </span>
+                                <i class="fa fa-angle-right ms-auto"/>
+                            </button>
+                            <ul class="o_tdb_alertes">
+                                <li t-foreach="d.anomalies.lignes" t-as="anomalie" t-key="anomalie.id" class="o_tdb_cliquable"
+                                    t-on-click="() => this.ouvrirAnomalie(anomalie)">
+                                    <i t-attf-class="fa {{ gravites[anomalie.gravite].icone }} {{ gravites[anomalie.gravite].classe }}"
+                                       t-att-title="gravites[anomalie.gravite].libelle"/>
+                                    <div>
+                                        <div class="o_tdb_ligne_detail" t-out="anomalie.categorie"/>
+                                        <div class="o_tdb_alerte_message" t-out="anomalie.message"/>
+                                    </div>
+                                </li>
+                                <li t-if="!d.anomalies.lignes.length" class="o_tdb_muet">
+                                    <i class="fa fa-check-circle o_tdb_statut_bon"/>
+                                    <div>Rien de bloquant ni d'urgent.</div>
+                                </li>
+                            </ul>
+                        </div>
+                    </section>
+                </t>
+            </div>
+        </div>
+    </t>
+
+</templates>

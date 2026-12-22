@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="fiche_stock_wizard_view_form" model="ir.ui.view">
+        <field name="name">fiche.stock.wizard.form</field>
+        <field name="model">fiche.stock.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Fiche de stock">
+                <group>
+                    <group name="periode" string="Période">
+                        <field name="date_from"/>
+                        <field name="date_to"/>
+                    </group>
+                    <group name="perimetre" string="Périmètre">
+                        <field name="warehouse_id" options="{'no_create': True}"/>
+                        <field name="location_id" options="{'no_create': True}"/>
+                        <field name="company_id" groups="base.group_multi_company"/>
+                    </group>
+                </group>
+                <group name="produits" string="Produits">
+                    <field name="product_ids" widget="many2many_tags"
+                           options="{'no_create': True}"
+                           placeholder="Tous les produits ayant bougé sur la période…"/>
+                    <field name="categ_ids" widget="many2many_tags"
+                           options="{'no_create': True}"/>
+                </group>
+                <p class="text-muted">
+                    La fiche affiche, par produit : le stock initial, chaque
+                    mouvement (entrée / sortie) avec le stock restant après ce
+                    mouvement, puis le stock final. Les transferts internes au
+                    périmètre choisi ne sont pas listés : ils ne changent pas la
+                    quantité détenue.
+                </p>
+                <footer>
+                    <button name="action_show" type="object" string="Afficher"
+                            class="btn-primary" data-hotkey="q"/>
+                    <button name="action_print_pdf" type="object"
+                            string="Imprimer (PDF)" class="btn-secondary"/>
+                    <button name="action_export_xlsx" type="object"
+                            string="Export Excel" class="btn-secondary"/>
+                    <button string="Annuler" class="btn-secondary"
+                            special="cancel" data-hotkey="x"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_fiche_stock_wizard" model="ir.actions.act_window">
+        <field name="name">Fiche de stock</field>
+        <field name="res_model">fiche.stock.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+    <menuitem id="menu_fiche_stock" name="Fiche de stock"
+              parent="stock.menu_warehouse_report"
+              action="action_fiche_stock_wizard" sequence="25"
+              groups="stock.group_stock_user"/>
+
+</odoo>

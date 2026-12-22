@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- ===================== Regles de priorite ===================== -->
+    <record id="tresorerie_regle_priorite_view_list" model="ir.ui.view">
+        <field name="name">tresorerie.regle.priorite.list</field>
+        <field name="model">tresorerie.regle.priorite</field>
+        <field name="arch" type="xml">
+            <list string="Regles de priorite" editable="bottom">
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="priorite"/>
+                <field name="categorie_ids" widget="many2many_tags"/>
+                <field name="prefixes"/>
+                <field name="montant_min"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+                <field name="currency_id" column_invisible="1"/>
+                <field name="active" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_tresorerie_regle_priorite" model="ir.actions.act_window">
+        <field name="name">Regles de priorite</field>
+        <field name="res_model">tresorerie.regle.priorite</field>
+        <field name="view_mode">list</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Aucune regle</p>
+            <p>Une regle classe d'office les paiements fournisseurs qui la remplissent (categorie du
+               fournisseur, comptes de charge, montant). Ordre d'application : priorite saisie sur
+               la piece, puis sur la fiche fournisseur, puis la premiere regle qui convient, puis la
+               priorite de la rubrique.</p>
+        </field>
+    </record>
+
+    <!-- ===================== Delegations ===================== -->
+    <record id="tresorerie_delegation_view_list" model="ir.ui.view">
+        <field name="name">tresorerie.delegation.list</field>
+        <field name="model">tresorerie.delegation</field>
+        <field name="arch" type="xml">
+            <list string="Delegations" decoration-success="en_vigueur" decoration-muted="not en_vigueur">
+                <field name="delegant_id"/>
+                <field name="delegataire_id"/>
+                <field name="date_debut"/>
+                <field name="date_fin"/>
+                <field name="motif"/>
+                <field name="en_vigueur" widget="boolean"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="tresorerie_delegation_view_form" model="ir.ui.view">
+        <field name="name">tresorerie.delegation.form</field>
+        <field name="model">tresorerie.delegation</field>
+        <field name="arch" type="xml">
+            <form string="Delegation de validation">
+                <sheet>
+                    <widget name="web_ribbon" title="En vigueur" invisible="not en_vigueur"/>
+                    <group>
+                        <group>
+                            <field name="delegant_id"/>
+                            <field name="delegataire_id"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                        <group>
+                            <field name="date_debut"/>
+                            <field name="date_fin"/>
+                            <field name="motif"/>
+                            <field name="en_vigueur"/>
+                        </group>
+                    </group>
+                    <div class="text-muted">
+                        Pendant la periode, le delegataire (RAF) valide les saisies exceptionnelles et les
+                        reports de paiement comme la direction. Il ne valide jamais ce qu'il a lui-meme saisi.
+                    </div>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_tresorerie_delegation" model="ir.actions.act_window">
+        <field name="name">Delegations</field>
+        <field name="res_model">tresorerie.delegation</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Aucune delegation</p>
+            <p>En cas d'absence, un membre de la direction delegue la validation a un RAF pour une periode.</p>
+        </field>
+    </record>
+
+</odoo>

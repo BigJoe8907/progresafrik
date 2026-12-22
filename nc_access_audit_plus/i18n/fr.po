@@ -1,0 +1,112 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* nc_access_audit_plus
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-05-19 22:00+0000\n"
+"PO-Revision-Date: 2026-05-19 22:00+0000\n"
+"Last-Translator: NC Benin <support@ncbenin.com>\n"
+"Language-Team: French <fr@li.org>\n"
+"Language: fr\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: nc_access_audit_plus
+#: model:ir.model,name:nc_access_audit_plus.model_nc_audit_field_change
+msgid "NC Audit — Field Change"
+msgstr "Audit NC — Modification de champ"
+
+#. module: nc_access_audit_plus
+#: model:ir.model.fields,field_description:nc_access_audit_plus.field_nc_audit_field_change__audit_log_id
+msgid "Audit Log"
+msgstr "Journal d'audit"
+
+#. module: nc_access_audit_plus
+#: model:ir.model.fields,field_description:nc_access_audit_plus.field_nc_audit_field_change__field_name
+msgid "Field Name"
+msgstr "Nom du champ"
+
+#. module: nc_access_audit_plus
+#: model:ir.model.fields,field_description:nc_access_audit_plus.field_nc_audit_field_change__field_label
+msgid "Field"
+msgstr "Champ"
+
+#. module: nc_access_audit_plus
+#: model:ir.model.fields,field_description:nc_access_audit_plus.field_nc_audit_field_change__field_type
+msgid "Field Type"
+msgstr "Type de champ"
+
+
+#. module: nc_access_audit_plus
+#: model:ir.model.fields,field_description:nc_access_audit_plus.field_nc_audit_field_change__created_at
+msgid "Created At"
+msgstr "Créé le"
+
+#. module: nc_access_audit_plus
+#: model:ir.model.fields,field_description:nc_access_audit_plus.field_nc_audit_log__field_change_count
+msgid "Field Change Count"
+msgstr "Nombre de modifications"
+
+#. module: nc_access_audit_plus
+#: model:ir.actions.act_window,name:nc_access_audit_plus.nc_audit_field_change_action
+#: model:ir.model.fields,field_description:nc_access_audit_plus.field_nc_audit_log__field_change_ids
+#: model_terms:ir.ui.view,arch_db:nc_access_audit_plus.nc_audit_field_change_view_list
+#: model_terms:ir.ui.view,arch_db:nc_access_audit_plus.nc_audit_log_view_form_plus
+msgid "Field Changes"
+msgstr "Modifications de champs"
+
+#. module: nc_access_audit_plus
+#: model_terms:ir.ui.view,arch_db:nc_access_audit_plus.nc_audit_field_change_view_form
+msgid "Field Change"
+msgstr "Modification de champ"
+
+#. module: nc_access_audit_plus
+#: model:ir.model.fields,field_description:nc_access_audit_plus.field_nc_audit_field_change__old_value
+#: model_terms:ir.ui.view,arch_db:nc_access_audit_plus.nc_audit_field_change_view_form
+msgid "Old Value"
+msgstr "Ancienne valeur"
+
+#. module: nc_access_audit_plus
+#: model:ir.model.fields,field_description:nc_access_audit_plus.field_nc_audit_field_change__new_value
+#: model_terms:ir.ui.view,arch_db:nc_access_audit_plus.nc_audit_field_change_view_form
+msgid "New Value"
+msgstr "Nouvelle valeur"
+
+#. module: nc_access_audit_plus
+#. odoo-python
+#: code:addons/nc_access_audit_plus/models/nc_audit_log_inherit.py:0
+#: model_terms:ir.ui.view,arch_db:nc_access_audit_plus.nc_audit_log_view_form_plus
+msgid "Forensic Timeline"
+msgstr "Chronologie forensique"
+
+#. module: nc_access_audit_plus
+#: model_terms:ir.ui.view,arch_db:nc_access_audit_plus.nc_audit_log_view_form_plus
+msgid "See every audit entry for this exact record."
+msgstr "Voir toutes les entrées d'audit pour cet enregistrement précis."
+
+#. module: nc_access_audit_plus
+#: model_terms:ir.ui.view,arch_db:nc_access_audit_plus.nc_audit_log_view_list_plus
+msgid "Timeline"
+msgstr "Chronologie"
+
+#. module: nc_access_audit_plus
+#: model_terms:ir.ui.view,arch_db:nc_access_audit_plus.nc_audit_log_view_list_plus
+msgid "Open the forensic timeline for this record."
+msgstr "Ouvrir la chronologie forensique pour cet enregistrement."
+
+#. module: nc_access_audit_plus
+#. odoo-python
+#: code:addons/nc_access_audit_plus/models/nc_audit_log_inherit.py:0
+msgid "This audit entry has no record reference."
+msgstr "Cette entrée d'audit n'a aucune référence d'enregistrement."
+
+#. module: nc_access_audit_plus
+#. odoo-python
+#: code:addons/nc_access_audit_plus/models/nc_audit_log_inherit.py:0
+msgid "Forensic Timeline · %s #%s"
+msgstr "Chronologie forensique · %s #%s"

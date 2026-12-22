@@ -1,0 +1,39 @@
+/*
+ * Code couleur de l'analyse des marges.
+ *
+ * Fond vif, texte noir : la situation de chaque article se lit d'un coup d'oeil
+ * sans que la couleur ne deteigne sur le reste de la ligne. La portee est
+ * limitee a la classe o_marge_badge, posee sur les seules colonnes Situation,
+ * Anomalie et Orientation.
+ */
+
+.o_marge_badge .badge {
+    color: #000000 !important;
+    font-weight: 500;
+    border: 1px solid rgba(0, 0, 0, 0.18);
+}
+
+/* Sous le seuil, anomalie bloquante, arret */
+.o_marge_badge .badge.text-bg-danger {
+    background-color: #ff6b6b !important;
+}
+
+/* Zone de vigilance, anomalie a surveiller */
+.o_marge_badge .badge.text-bg-warning {
+    background-color: #ffb648 !important;
+}
+
+/* Au-dessus du seuil, article a pousser */
+.o_marge_badge .badge.text-bg-success {
+    background-color: #5ee89b !important;
+}
+
+/* A repositionner */
+.o_marge_badge .badge.text-bg-info {
+    background-color: #6ec6ff !important;
+}
+
+/* Calcul impossible : badge neutre, sans decoration */
+.o_marge_badge .badge:not([class*="text-bg-"]) {
+    background-color: #dcdcdc !important;
+}

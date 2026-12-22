@@ -1,0 +1,253 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* nc_access_dashboard
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-05-19 22:00+0000\n"
+"PO-Revision-Date: 2026-05-19 22:00+0000\n"
+"Last-Translator: NC Benin <support@ncbenin.com>\n"
+"Language-Team: French <fr@li.org>\n"
+"Language: fr\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: nc_access_dashboard
+#: model:ir.actions.client,name:nc_access_dashboard.nc_dashboard_action
+#: model:ir.model,name:nc_access_dashboard.model_nc_access_dashboard
+msgid "NC Access Dashboard"
+msgstr "Tableau de bord NC Access"
+
+#. module: nc_access_dashboard
+#: model:ir.ui.menu,name:nc_access_dashboard.menu_nc_dashboard
+msgid "Dashboard"
+msgstr "Tableau de bord"
+
+#. module: nc_access_dashboard
+#: model:ir.model.fields,field_description:nc_access_dashboard.field_nc_access_dashboard__name
+msgid "Name"
+msgstr "Nom"
+
+#. module: nc_access_dashboard
+#: model:ir.model.fields,field_description:nc_access_dashboard.field_nc_access_dashboard__top_hidden_models_json
+msgid "Top Hidden Models Json"
+msgstr "JSON des principaux modèles masqués"
+
+#. module: nc_access_dashboard
+#: model:ir.model.fields,field_description:nc_access_dashboard.field_nc_access_dashboard__top_audited_models_json
+msgid "Top Audited Models Json"
+msgstr "JSON des principaux modèles audités"
+
+#. module: nc_access_dashboard
+#. odoo-javascript
+#: code:addons/nc_access_dashboard/static/src/xml/dashboard.xml:0
+msgid "Refreshed at"
+msgstr "Actualisé à"
+
+#. module: nc_access_dashboard
+#. odoo-javascript
+#: code:addons/nc_access_dashboard/static/src/xml/dashboard.xml:0
+msgid "Refresh"
+msgstr "Actualiser"
+
+#. module: nc_access_dashboard
+#. odoo-javascript
+#: code:addons/nc_access_dashboard/static/src/xml/dashboard.xml:0
+msgid "Loading dashboard…"
+msgstr "Chargement du tableau de bord…"
+
+#. module: nc_access_dashboard
+#. odoo-javascript
+#: code:addons/nc_access_dashboard/static/src/xml/dashboard.xml:0
+msgid "Active users"
+msgstr "Utilisateurs actifs"
+
+#. module: nc_access_dashboard
+#. odoo-javascript
+#: code:addons/nc_access_dashboard/static/src/xml/dashboard.xml:0
+msgid "Internal, non-share"
+msgstr "Internes, hors portail"
+
+#. module: nc_access_dashboard
+#. odoo-javascript
+#: code:addons/nc_access_dashboard/static/src/xml/dashboard.xml:0
+msgid "Active Packs"
+msgstr "Packs actifs"
+
+#. module: nc_access_dashboard
+#. odoo-javascript
+#: code:addons/nc_access_dashboard/static/src/xml/dashboard.xml:0
+msgid "of"
+msgstr "sur"
+
+#. module: nc_access_dashboard
+#. odoo-javascript
+#: code:addons/nc_access_dashboard/static/src/xml/dashboard.xml:0
+msgid "total"
+msgstr "au total"
+
+#. module: nc_access_dashboard
+#. odoo-javascript
+#: code:addons/nc_access_dashboard/static/src/xml/dashboard.xml:0
+msgid "Profiles"
+msgstr "Profils"
+
+#. module: nc_access_dashboard
+#. odoo-javascript
+#: code:addons/nc_access_dashboard/static/src/xml/dashboard.xml:0
+msgid "Total defined"
+msgstr "Total défini"
+
+#. module: nc_access_dashboard
+#. odoo-javascript
+#: code:addons/nc_access_dashboard/static/src/xml/dashboard.xml:0
+msgid "Sessions (24h)"
+msgstr "Sessions (24h)"
+
+#. module: nc_access_dashboard
+#. odoo-javascript
+#: code:addons/nc_access_dashboard/static/src/xml/dashboard.xml:0
+msgid "Live activity"
+msgstr "Activité en direct"
+
+#. module: nc_access_dashboard
+#. odoo-javascript
+#: code:addons/nc_access_dashboard/static/src/xml/dashboard.xml:0
+msgid "Audit · Today"
+msgstr "Audit · Aujourd'hui"
+
+#. module: nc_access_dashboard
+#. odoo-javascript
+#: code:addons/nc_access_dashboard/static/src/xml/dashboard.xml:0
+msgid "Create / Write / Unlink"
+msgstr "Création / Modification / Suppression"
+
+#. module: nc_access_dashboard
+#. odoo-javascript
+#: code:addons/nc_access_dashboard/static/src/xml/dashboard.xml:0
+msgid "Audit · Last 7 Days"
+msgstr "Audit · 7 derniers jours"
+
+#. module: nc_access_dashboard
+#. odoo-javascript
+#: code:addons/nc_access_dashboard/static/src/xml/dashboard.xml:0
+msgid "Rolling window"
+msgstr "Fenêtre glissante"
+
+#. module: nc_access_dashboard
+#. odoo-javascript
+#: code:addons/nc_access_dashboard/static/src/xml/dashboard.xml:0
+msgid "Pwd · Expiring Soon"
+msgstr "Mot de passe · Expire bientôt"
+
+#. module: nc_access_dashboard
+#. odoo-javascript
+#: code:addons/nc_access_dashboard/static/src/xml/dashboard.xml:0
+msgid "Within 7 days"
+msgstr "Sous 7 jours"
+
+#. module: nc_access_dashboard
+#. odoo-javascript
+#: code:addons/nc_access_dashboard/static/src/xml/dashboard.xml:0
+msgid "Pwd · Expired"
+msgstr "Mot de passe · Expiré"
+
+#. module: nc_access_dashboard
+#. odoo-javascript
+#: code:addons/nc_access_dashboard/static/src/xml/dashboard.xml:0
+msgid "Already past due"
+msgstr "Déjà dépassé"
+
+#. module: nc_access_dashboard
+#. odoo-javascript
+#: code:addons/nc_access_dashboard/static/src/xml/dashboard.xml:0
+msgid "Top Restricted Models"
+msgstr "Principaux modèles restreints"
+
+#. module: nc_access_dashboard
+#. odoo-javascript
+#: code:addons/nc_access_dashboard/static/src/xml/dashboard.xml:0
+msgid "by # active model rules"
+msgstr "par nombre de règles de modèle actives"
+
+#. module: nc_access_dashboard
+#. odoo-javascript
+#: code:addons/nc_access_dashboard/static/src/xml/dashboard.xml:0
+msgid "No model rules yet."
+msgstr "Aucune règle de modèle pour le moment."
+
+#. module: nc_access_dashboard
+#. odoo-javascript
+#: code:addons/nc_access_dashboard/static/src/xml/dashboard.xml:0
+msgid "Top Audited Models"
+msgstr "Principaux modèles audités"
+
+#. module: nc_access_dashboard
+#. odoo-javascript
+#: code:addons/nc_access_dashboard/static/src/xml/dashboard.xml:0
+msgid "last 30 days, by log volume"
+msgstr "30 derniers jours, par volume de journaux"
+
+#. module: nc_access_dashboard
+#. odoo-javascript
+#: code:addons/nc_access_dashboard/static/src/xml/dashboard.xml:0
+msgid "No audit activity in the last 30 days."
+msgstr "Aucune activité d'audit ces 30 derniers jours."
+
+#. module: nc_access_dashboard
+#. odoo-javascript
+#: code:addons/nc_access_dashboard/static/src/xml/dashboard.xml:0
+msgid "audited model(s) currently configured."
+msgstr "modèle(s) audité(s) actuellement configuré(s)."
+
+#. module: nc_access_dashboard
+#. odoo-javascript
+#: code:addons/nc_access_dashboard/static/src/js/dashboard.js:0
+msgid "Audit Entries Today"
+msgstr "Entrées d'audit du jour"
+
+#. module: nc_access_dashboard
+#. odoo-javascript
+#: code:addons/nc_access_dashboard/static/src/js/dashboard.js:0
+msgid "Audit Entries — Last 7 Days"
+msgstr "Entrées d'audit — 7 derniers jours"
+
+#. module: nc_access_dashboard
+#. odoo-javascript
+#: code:addons/nc_access_dashboard/static/src/js/dashboard.js:0
+msgid "Active Users"
+msgstr "Utilisateurs actifs"
+
+#. module: nc_access_dashboard
+#. odoo-javascript
+#: code:addons/nc_access_dashboard/static/src/js/dashboard.js:0
+msgid "Access Packs"
+msgstr "Packs d'accès"
+
+#. module: nc_access_dashboard
+#. odoo-javascript
+#: code:addons/nc_access_dashboard/static/src/js/dashboard.js:0
+msgid "Users with Expired Password"
+msgstr "Utilisateurs avec mot de passe expiré"
+
+#. module: nc_access_dashboard
+#. odoo-javascript
+#: code:addons/nc_access_dashboard/static/src/js/dashboard.js:0
+msgid "Passwords Expiring Soon"
+msgstr "Mots de passe expirant bientôt"
+
+#. module: nc_access_dashboard
+#. odoo-javascript
+#: code:addons/nc_access_dashboard/static/src/js/dashboard.js:0
+msgid "Recent Sessions"
+msgstr "Sessions récentes"
+
+#. module: nc_access_dashboard
+#. odoo-javascript
+#: code:addons/nc_access_dashboard/static/src/js/dashboard.js:0
+msgid "Failed to load dashboard data."
+msgstr "Échec du chargement des données du tableau de bord."

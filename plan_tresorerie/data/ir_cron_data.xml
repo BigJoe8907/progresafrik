@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+
+        <!-- Lundi 07:00 UTC = 08:00 a Cotonou (UTC+1, sans heure d'ete).
+             Premier passage : le prochain lundi strictement apres
+             l'installation (days=1), pour ne pas figer le jour meme. -->
+        <record id="ir_cron_figer_lundi" model="ir.cron">
+            <field name="name">Plan de tresorerie : version du lundi 8 h</field>
+            <field name="model_id" ref="model_tresorerie_plan"/>
+            <field name="user_id" ref="base.user_root"/>
+            <field name="state">code</field>
+            <field name="code">model._cron_figer_lundi()</field>
+            <field name="interval_number">1</field>
+            <field name="interval_type">weeks</field>
+            <field name="nextcall" eval="(DateTime.now() + relativedelta(days=1, weekday=0, hour=7, minute=0, second=0, microsecond=0)).strftime('%Y-%m-%d %H:%M:%S')"/>
+            <field name="active" eval="True"/>
+        </record>
+
+        <!-- Chaque jour 06:00 UTC = 07:00 a Cotonou : recalcul du plan
+             (qui alerte si la situation se degrade) et rappel des reports
+             a valider. -->
+        <record id="ir_cron_alertes_quotidiennes" model="ir.cron">
+            <field name="name">Plan de tresorerie : alertes du matin</field>
+            <field name="model_id" ref="model_tresorerie_plan"/>
+            <field name="user_id" ref="base.user_root"/>
+            <field name="state">code</field>
+            <field name="code">model._cron_alertes_quotidiennes()</field>
+            <field name="interval_number">1</field>
+            <field name="interval_type">days</field>
+            <field name="nextcall" eval="(DateTime.now() + relativedelta(days=1, hour=6, minute=0, second=0, microsecond=0)).strftime('%Y-%m-%d %H:%M:%S')"/>
+            <field name="active" eval="True"/>
+        </record>
+
+    </data>
+</odoo>

@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Le besoin calcule par le reapprovisionnement pilote peut partir soit
+         en demande de prix (circuit normal), soit en avance pour achat
+         direct (circuit derogatoire). Le second bouton est ajoute ici. -->
+    <record id="reappro_analysis_view_list_avance" model="ir.ui.view">
+        <field name="name">reappro.analysis.list.avance</field>
+        <field name="model">reappro.analysis</field>
+        <field name="inherit_id" ref="reappro_pos.reappro_analysis_view_list"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header/button[@name='action_create_purchase_orders']"
+                   position="after">
+                <button name="action_create_avance_achat" type="object"
+                        string="Demande d'achat direct"
+                        groups="avance_achat.group_avance_user"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Correspondance entrepot -> destination, utilisee pour prefixer la
+         destination des demandes d'avance. Facultative : a defaut, la
+         destination du meme nom que l'entrepot est retenue. -->
+    <record id="view_warehouse_form_avance" model="ir.ui.view">
+        <field name="name">stock.warehouse.form.avance</field>
+        <field name="model">stock.warehouse</field>
+        <field name="inherit_id" ref="stock.view_warehouse"/>
+        <field name="arch" type="xml">
+            <field name="code" position="after">
+                <field name="avance_destination_partner_id"
+                       options="{'no_create': True}"/>
+            </field>
+        </field>
+    </record>
+
+    <record id="reappro_analysis_view_form_avance" model="ir.ui.view">
+        <field name="name">reappro.analysis.form.avance</field>
+        <field name="model">reappro.analysis</field>
+        <field name="inherit_id" ref="reappro_pos.reappro_analysis_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header/button[@name='action_create_purchase_orders']"
+                   position="after">
+                <button name="action_create_avance_achat" type="object"
+                        string="Demande d'achat direct"
+                        groups="avance_achat.group_avance_user"/>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

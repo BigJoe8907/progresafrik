@@ -1,0 +1,7 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_pos_acompte_user,pos.acompte.user,model_pos_acompte,point_of_sale.group_pos_user,1,1,1,0
+access_pos_acompte_manager,pos.acompte.manager,model_pos_acompte,point_of_sale.group_pos_manager,1,1,1,1
+access_pos_acompte_usage_user,pos.acompte.usage.user,model_pos_acompte_usage,point_of_sale.group_pos_user,1,1,1,0
+access_pos_acompte_usage_manager,pos.acompte.usage.manager,model_pos_acompte_usage,point_of_sale.group_pos_manager,1,1,1,1
+access_pos_acompte_refund_manager,pos.acompte.refund.manager,model_pos_acompte_refund,point_of_sale.group_pos_manager,1,1,1,1
+access_pos_acompte_reset_manager,pos.acompte.reset.manager,model_pos_acompte_reset,point_of_sale.group_pos_manager,1,1,1,1

@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Add NC fields + buttons to the user form. -->
+    <record id="nc_view_users_form" model="ir.ui.view">
+        <field name="name">res.users.form.nc</field>
+        <field name="model">res.users</field>
+        <field name="inherit_id" ref="base.view_users_form"/>
+        <field name="arch" type="xml">
+
+            <!-- Add a stat button: Force-Login -->
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_force_login" type="object"
+                        class="oe_stat_button" icon="fa-sign-in"
+                        groups="base.group_system"
+                        invisible="id == uid">
+                    <div class="o_stat_info">
+                        <span class="o_stat_text">Force</span>
+                        <span class="o_stat_text">Login</span>
+                    </div>
+                </button>
+                <button name="action_view_session_activity" type="object"
+                        class="oe_stat_button" icon="fa-clock-o"
+                        groups="nc_odoo_access_managment.group_nc_access_admin">
+                    <field name="nc_session_count" widget="statinfo"
+                           string="Sessions"/>
+                </button>
+            </xpath>
+
+            <!-- Add a Profiles + Password Expiry section in the notebook. -->
+            <xpath expr="//notebook" position="inside">
+                <page string="Access Profiles" name="nc_profiles"
+                      groups="nc_odoo_access_managment.group_nc_access_admin">
+                    <group>
+                        <field name="nc_profile_ids" widget="many2many_tags"
+                               options="{'no_create_edit': True}"/>
+                        <field name="nc_access_pack_ids" widget="many2many_tags"
+                               readonly="1"/>
+                    </group>
+                </page>
+                <page string="Password Policy" name="nc_password"
+                      groups="base.group_system">
+                    <group>
+                        <group>
+                            <field name="nc_password_updated_at" readonly="1"/>
+                            <field name="nc_password_expires_at" readonly="1"/>
+                            <field name="nc_is_password_expired" readonly="1"/>
+                        </group>
+                        <group>
+                            <button name="action_reset_password_expired"
+                                    type="object" string="Clear Expired Flag"
+                                    class="btn-secondary"
+                                    invisible="not nc_is_password_expired"/>
+                        </group>
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Add NC columns to the user list. -->
+    <record id="nc_view_users_tree" model="ir.ui.view">
+        <field name="name">res.users.list.nc</field>
+        <field name="model">res.users</field>
+        <field name="inherit_id" ref="base.view_users_tree"/>
+        <field name="arch" type="xml">
+            <field name="login" position="after">
+                <field name="nc_profile_ids" widget="many2many_tags"
+                       optional="show" string="Profiles"/>
+                <field name="nc_is_password_expired"
+                       widget="boolean_toggle"
+                       optional="hide" string="Pw Expired"/>
+            </field>
+        </field>
+    </record>
+
+</odoo>

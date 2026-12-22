@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <record id="view_pos_order_form_inherit_reference" model="ir.ui.view">
+        <field name="name">pos.order.form.inherit.reference</field>
+        <field name="model">pos.order</field>
+        <field name="inherit_id" ref="point_of_sale.view_pos_pos_form"/>
+        <field name="arch" type="xml">
+
+            <!-- On ajoute le champ Référence en haut de l'onglet Paiements -->
+            <xpath expr="//page[@name='payments']" position="inside">
+                <div class="o_row mb-4 p-3 bg-light border rounded">
+                    <strong class="text-primary">Référence client (depuis note POS) :</strong>
+                    <div class="mt-2">
+                        <field name="x_reference_from_note"
+                               placeholder="Aucune référence"
+                               readonly="1"
+                               nolabel="1"
+                               class="fw-bold text-success"/>
+                    </div>
+                </div>
+            </xpath>
+
+        </field>
+    </record>
+</odoo>

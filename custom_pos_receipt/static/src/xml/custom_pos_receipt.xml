@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates id="template" xml:space="preserve">
+    <!-- Extension du ticket POS pour les infos MECEF -->
+    <t t-name="custom_pos_receipt.OrderReceipt"
+       t-inherit="point_of_sale.OrderReceipt"
+       t-inherit-mode="extension">
+
+        <!--  Insertion APRÈS la section des paiements -->
+        <xpath expr="//div[contains(@class, 'paymentlines')][last()]" position="after">
+
+            <t t-if="props.order.is_normalized">
+                <div style="font-size: 12px; border-top: 1px dashed #000; padding-top: 5px; display: flex; align-items: flex-start; margin-top: 6px;">
+                    
+                    <!--  QR Code MECEF à gauche -->
+                    <div style="flex: 0 0 auto; margin-right: 10px; text-align: center;">
+                        <t t-if="props.order.qr_code_image">
+                            <img t-att-src="'data:image/png;base64,' + props.order.qr_code_image"
+                                 style="width: 90px; height: 90px; border: 1px solid #ddd;"/>
+                        </t>
+                        <t t-else="">
+                            <span style="font-size: 11px; color: #666;">QR indisponible</span>
+                        </t>
+                    </div>
+
+                    <!--  Infos de normalisation à droite -->
+                    <div style="flex: 1; text-align: left;">
+                        <div><strong style="color:#000;">Code MECEF/DGI :</strong> <t t-esc="props.order.secu_codemecefdgi or 'N/A'"/></div>
+                        <div><strong style="color:#000;">NIM :</strong> <t t-esc="props.order.secu_nim or 'N/A'"/></div>
+                        <div><strong style="color:#000;">Date de normalisation :</strong> <t t-esc="props.order.normalization_date or 'N/A'"/></div>
+                        <div><strong style="color:#000;">Compteurs :</strong> <t t-esc="props.order.secu_counters or 'N/A'"/></div>
+                        <div><strong style="color:#000;">Date et heure MECEF :</strong> <t t-esc="props.order.secu_datetime or 'N/A'"/></div>
+                    </div>
+                </div>
+            </t>
+
+        </xpath>
+    </t>
+</templates>

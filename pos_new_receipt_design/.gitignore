@@ -1,0 +1,54 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*.pyo
+
+# Backup files
+*~
+
+# macOS system files
+.DS_Store
+
+# Editor files
+.vscode/
+.idea/
+*.sublime-project
+*.sublime-workspace
+
+# Odoo-specific
+*.egg-info/
+*.log
+*.pot
+*.mo
+
+
+# Python virtual environment
+venv/
+env/
+ENV/
+
+# Node modules (if using npm/yarn for frontend)
+node_modules/
+
+# Build/dist folders (for packaging)
+build/
+dist/
+
+# Coverage and test outputs
+.coverage
+htmlcov/
+nosetests.xml
+coverage.xml
+*.cover
+*.log
+
+# pylint/mypy
+.mypy_cache/
+pylint.log
+
+# Packaging
+*.tar.gz
+*.zip
+
+# pyproject
+pip-wheel-metadata/

@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="seq_cash_reserve_movement" model="ir.sequence">
+        <field name="name">Mouvement de réserve de monnaie</field>
+        <field name="code">cash.reserve.movement</field>
+        <field name="prefix">RM/</field>
+        <field name="padding">5</field>
+        <field name="company_id" eval="False"/>
+    </record>
+    <record id="seq_cash_reserve_inventory" model="ir.sequence">
+        <field name="name">Inventaire de réserve de monnaie</field>
+        <field name="code">cash.reserve.inventory</field>
+        <field name="prefix">RM/INV/</field>
+        <field name="padding">5</field>
+        <field name="company_id" eval="False"/>
+    </record>
+    <record id="seq_cash_fund_replenishment" model="ir.sequence">
+        <field name="name">Bon de reapprovisionnement du fonds de caisse</field>
+        <field name="code">cash.fund.replenishment</field>
+        <field name="prefix">BON/%(year)s/</field>
+        <field name="padding">4</field>
+        <field name="company_id" eval="False"/>
+    </record>
+</odoo>

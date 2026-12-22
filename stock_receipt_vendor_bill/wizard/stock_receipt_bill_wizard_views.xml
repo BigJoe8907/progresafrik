@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="stock_receipt_bill_wizard_view_form" model="ir.ui.view">
+        <field name="name">stock.receipt.bill.wizard.form</field>
+        <field name="model">stock.receipt.bill.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Upload Vendor Invoice">
+                <field name="company_id" invisible="1"/>
+                <field name="currency_id" invisible="1"/>
+                <group string="Vendor Invoice">
+                    <field name="attachment_ids" widget="many2many_binary"
+                           nolabel="1" colspan="2"/>
+                </group>
+                <group>
+                    <group>
+                        <field name="partner_id" options="{'no_quick_create': True}"/>
+                        <field name="ref" placeholder="e.g. FA-2026-0042"/>
+                        <field name="picking_ids" widget="many2many_tags"
+                               options="{'no_create': True}"
+                               domain="[('billing_state', '=', 'to_bill'),
+                                        ('partner_id', '=', partner_id),
+                                        ('company_id', '=', company_id)]"/>
+                    </group>
+                    <group>
+                        <field name="invoice_date"/>
+                        <field name="invoice_date_due"/>
+                        <field name="journal_id" options="{'no_create': True}"/>
+                        <field name="fiscal_position_id" options="{'no_create': True}"/>
+                    </group>
+                </group>
+                <notebook>
+                    <page string="Bill Lines" name="lines">
+                        <field name="line_ids" nolabel="1">
+                            <list editable="bottom" create="0">
+                                <!-- move_id carries the link back to the receipt and
+                                     must stay in the view: the web client only sends
+                                     back the fields the view declares. -->
+                                <field name="move_id" column_invisible="True"/>
+                                <field name="company_id" column_invisible="True"/>
+                                <field name="currency_id" column_invisible="True"/>
+                                <field name="picking_id" optional="hide"/>
+                                <field name="product_id"/>
+                                <field name="name"/>
+                                <field name="quantity"/>
+                                <field name="product_uom_id" groups="uom.group_uom"
+                                       options="{'no_open': True, 'no_create': True}"/>
+                                <field name="price_unit"/>
+                                <field name="analytic_distribution"
+                                       widget="analytic_distribution"
+                                       groups="analytic.group_analytic_accounting"
+                                       optional="hide"/>
+                                <field name="tax_ids" widget="many2many_tags"
+                                       options="{'no_create': True}"/>
+                                <field name="account_id" options="{'no_create': True}"/>
+                                <field name="price_subtotal" sum="Untaxed Amount"/>
+                            </list>
+                        </field>
+                        <group class="oe_subtotal_footer oe_right">
+                            <field name="amount_untaxed"/>
+                            <field name="amount_tax"/>
+                            <field name="amount_total" class="oe_subtotal_footer_separator"/>
+                        </group>
+                    </page>
+                </notebook>
+                <footer>
+                    <button name="action_create_bill" string="Create Draft Bill"
+                            type="object" class="btn-primary" data-hotkey="q"/>
+                    <button string="Cancel" class="btn-secondary" special="cancel"
+                            data-hotkey="x"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <!-- Kept reachable programmatically only: the Actions entry below replaces it
+         so selecting receipts goes straight to the file picker. -->
+    <record id="stock_receipt_bill_wizard_action" model="ir.actions.act_window">
+        <field name="name">Upload Vendor Invoice</field>
+        <field name="res_model">stock.receipt.bill.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+        <field name="binding_model_id" eval="False"/>
+        <field name="binding_view_types" eval="False"/>
+    </record>
+
+    <record id="stock_receipt_bill_upload_action" model="ir.actions.client">
+        <field name="name">Upload Vendor Invoice</field>
+        <field name="tag">stock_receipt_vendor_bill.upload</field>
+        <field name="binding_model_id" ref="stock.model_stock_picking"/>
+        <field name="binding_view_types">list</field>
+    </record>
+
+</odoo>

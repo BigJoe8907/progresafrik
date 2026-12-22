@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Top-level app menu -->
+    <menuitem id="menu_nc_root"
+              name="Access Management"
+              web_icon="nc_odoo_access_managment,static/description/icon.png"
+              sequence="80"
+              groups="nc_odoo_access_managment.group_nc_access_admin"/>
+
+    <menuitem id="menu_nc_profiles"
+              name="Profiles"
+              parent="menu_nc_root"
+              action="nc_user_profile_action"
+              sequence="10"/>
+
+    <menuitem id="menu_nc_packs"
+              name="Access Packs"
+              parent="menu_nc_root"
+              action="nc_access_pack_action"
+              sequence="20"/>
+
+    <menuitem id="menu_nc_sessions"
+              name="Session Activity"
+              parent="menu_nc_root"
+              action="nc_session_activity_action"
+              sequence="30"/>
+
+    <menuitem id="menu_nc_audit_root"
+              name="Audit"
+              parent="menu_nc_root"
+              sequence="40"/>
+
+    <menuitem id="menu_nc_audit_log"
+              name="Audit Log"
+              parent="menu_nc_audit_root"
+              action="nc_audit_log_action"
+              sequence="10"/>
+
+    <!-- V19: "Audited Models" submenu removed — the ir.model extension
+         was dropped because of a V19 security-pipeline conflict.
+         Audited model selection is now configured in Settings. -->
+
+    <menuitem id="menu_nc_config"
+              name="Configuration"
+              parent="menu_nc_root"
+              sequence="90"/>
+
+    <menuitem id="menu_nc_settings"
+              name="Settings"
+              parent="menu_nc_config"
+              action="nc_res_config_settings_action"
+              sequence="10"/>
+
+</odoo>

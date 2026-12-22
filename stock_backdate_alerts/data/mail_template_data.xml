@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+
+        <record id="mail_template_stock_alert" model="mail.template">
+            <field name="name">Alerte de stock - Produit sous le seuil</field>
+            <field name="model_id" ref="model_stock_alert_line"/>
+            <field name="subject">[Alerte Stock] {{ object.product_id.display_name }} - Stock bas</field>
+            <field name="body_html" type="html">
+<div style="margin:0;padding:0;background:#f6f6f6;font-family:Arial,sans-serif;color:#333;">
+  <div style="max-width:600px;margin:20px auto;background:#fff;border:1px solid #ddd;border-radius:6px;overflow:hidden;">
+    <div style="background:#C00000;color:#fff;padding:16px 20px;">
+      <h2 style="margin:0;font-size:18px;">Alerte de stock</h2>
+    </div>
+    <div style="padding:20px;">
+      <p>Bonjour,</p>
+      <p>Le produit ci-dessous est passe sous son seuil d'alerte :</p>
+      <table style="width:100%;border-collapse:collapse;margin:12px 0;">
+        <tr><td style="padding:6px;border-bottom:1px solid #eee;"><b>Produit :</b></td>
+            <td style="padding:6px;border-bottom:1px solid #eee;" t-out="object.product_id.display_name"/></tr>
+        <tr><td style="padding:6px;border-bottom:1px solid #eee;"><b>Reference :</b></td>
+            <td style="padding:6px;border-bottom:1px solid #eee;" t-out="object.product_id.default_code or '-'"/></tr>
+        <tr><td style="padding:6px;border-bottom:1px solid #eee;"><b>Qte disponible :</b></td>
+            <td style="padding:6px;border-bottom:1px solid #eee;" t-out="'%.2f' % object.qty_available"/></tr>
+        <tr><td style="padding:6px;border-bottom:1px solid #eee;"><b>Seuil d'alerte :</b></td>
+            <td style="padding:6px;border-bottom:1px solid #eee;" t-out="'%.2f' % object.qty_alert"/></tr>
+        <tr><td style="padding:6px;"><b>Manque :</b></td>
+            <td style="padding:6px;color:#C00000;font-weight:bold;" t-out="'%.2f' % object.qty_diff"/></tr>
+      </table>
+      <p>Merci de prendre les dispositions necessaires (reapprovisionnement, transfert interne...).</p>
+    </div>
+  </div>
+</div>
+            </field>
+            <field name="email_from">{{ (object.company_id.email or user.email) | safe }}</field>
+            <field name="auto_delete" eval="False"/>
+        </record>
+
+    </data>
+</odoo>

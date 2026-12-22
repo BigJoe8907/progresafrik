@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head><meta charset="utf-8"/><title>Facture NETPRO : designs libres</title>
+<style>
+* { box-sizing: border-box; }
+body { margin: 0; padding: 24px 0 70px; background: #e7eaf0;
+       font-family: 'Lato', 'Helvetica Neue', Helvetica, Arial, sans-serif; color: #1f2430; }
+table { width: 100%; border-collapse: collapse; }
+.r { text-align: right; }
+.mq-intro { width: 210mm; margin: 0 auto 6px; font-size: 13px; line-height: 1.5; color: #3e4856; }
+.mq-intro h1 { margin: 0 0 4px; font-size: 20px; color: #1f2430; }
+.mq-caption { width: 210mm; margin: 34px auto 10px; font-size: 15px; font-weight: 700; }
+.mq-step { display: inline-block; width: 24px; height: 24px; margin-right: 8px; border-radius: 12px;
+            background: #1f2430; color: #fff; text-align: center; line-height: 24px; font-size: 13px; }
+.mq-sub { margin-left: 8px; font-weight: 400; color: #6b7685; font-size: 13px; }
+.mq-sheet { width: 210mm; height: 297mm; margin: 0 auto; background: #fff; overflow: hidden;
+             box-shadow: 0 6px 22px rgba(20, 30, 50, 0.16); display: flex; flex-direction: column;
+             font-size: 12.5px; line-height: 1.45; }
+.mq-grow { flex: 1; }
+
+/* ===== C : bandeau ===== */
+.c-band { padding: 11mm 13mm 9mm; background: #3842aa; color: #ffffff; }
+.c-band td { vertical-align: middle; }
+.c-logo-cell { width: 1%; padding-right: 14px; }
+.c-logo { width: 54px; height: 54px; border: 1.5px dashed rgba(255, 255, 255, 0.6); border-radius: 8px;
+           color: rgba(255, 255, 255, 0.85); font-size: 10px; line-height: 51px; text-align: center; }
+.c-company { font-size: 18px; font-weight: 700; }
+.c-company-sub { font-size: 11px; color: rgba(255, 255, 255, 0.78); }
+.c-band-right { text-align: right; }
+.c-doc { font-size: 30px; font-weight: 300; letter-spacing: 7px; line-height: 1; }
+.c-num { margin-top: 7px; font-size: 13px; font-weight: 700; letter-spacing: 0.5px; }
+.c-pill { display: inline-block; margin-top: 7px; padding: 2px 10px; border-radius: 10px;
+           background: rgba(255, 255, 255, 0.18); font-size: 10.5px; font-weight: 600; }
+.c-body { padding: 9mm 13mm 0; }
+.c-tiles { margin-bottom: 9mm; border-collapse: separate; border-spacing: 0; }
+.c-tile { width: 32%; padding: 13px 15px; background: #f4f5fa; border-radius: 10px; vertical-align: top; }
+.c-tile-amount { background: #ecedf8; }
+.c-gap { width: 2%; }
+.c-label { margin-bottom: 4px; font-size: 9.5px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: #8a919c; }
+.c-tile-main { font-size: 15px; font-weight: 700; }
+.c-tile-sub { margin-top: 2px; font-size: 11px; color: #6b727d; }
+.c-lines thead th { padding: 0 8px 8px; border-bottom: 2px solid #1f2430; font-size: 9.5px; font-weight: 700;
+                     letter-spacing: 1px; text-transform: uppercase; color: #8a919c; text-align: left; white-space: nowrap; }
+.c-lines thead th.r { text-align: right; }
+.c-lines tbody td { padding: 13px 8px; border-bottom: 1px solid #eceef2; vertical-align: top; }
+.c-item { font-size: 13px; font-weight: 700; }
+.c-item-sub { margin-top: 2px; font-size: 11.5px; color: #6b727d; }
+.c-summary { margin-top: 8mm; }
+.c-summary-left { width: 52%; padding-right: 28px; vertical-align: top; }
+.c-summary-right { vertical-align: top; }
+.c-words { margin-bottom: 14px; font-size: 12.5px; font-weight: 600; }
+.c-pay { font-size: 11px; color: #6b727d; }
+.c-thanks { margin-top: 18px; font-size: 15px; font-weight: 600; color: #3842aa; }
+.c-totals td { padding: 5px 12px; }
+.c-totals tr.c-note td { padding-top: 0; padding-bottom: 10px; font-size: 10.5px; color: #8a919c; }
+.c-grand { padding: 13px 15px !important; border-radius: 10px; background: #3842aa; color: #ffffff;
+            font-size: 16px; font-weight: 700; }
+.c-grand-amount { float: right; }
+.c-sign { margin-top: 16mm; text-align: right; }
+.c-sign span { display: inline-block; width: 200px; padding-top: 5px; border-top: 1px solid #cfd4db;
+                text-align: center; font-size: 10.5px; color: #8a919c; }
+.c-foot { padding: 6mm 13mm; background: #f4f5fa; }
+.c-foot td { vertical-align: middle; }
+.c-qr-cell { width: 1%; padding-right: 14px; }
+.c-qr { display: block; width: 78px; height: 78px; padding: 4px; background: #ffffff; border-radius: 6px; }
+.c-mecef-title { font-size: 10.5px; font-weight: 700; color: #3842aa; }
+.c-mecef-code { margin: 2px 0; font-family: 'Courier New', Courier, monospace; font-size: 12.5px; font-weight: 700; }
+.c-mecef-line { font-size: 10px; color: #6b727d; }
+.c-foot-company { text-align: right; font-size: 10px; line-height: 1.6; color: #6b727d; }
+.c-foot-company b { color: #1f2430; }
+
+/* ===== D : éditorial ===== */
+.d-wrap { padding: 15mm 15mm 0; }
+.d-head td { vertical-align: top; }
+.d-title { font-size: 42px; font-weight: 300; line-height: 1; letter-spacing: -0.5px; }
+.d-accent { width: 46px; height: 4px; margin: 13px 0 10px; border-radius: 2px; background: #3842aa; }
+.d-num { font-size: 13px; color: #6b727d; }
+.d-num b { color: #1f2430; }
+.d-pill { display: inline-block; margin-top: 9px; padding: 2px 10px; border-radius: 10px;
+           background: #e8f5ee; color: #276749; font-size: 10.5px; font-weight: 600; }
+.d-head-right { text-align: right; }
+.d-logo { display: inline-block; width: 54px; height: 54px; margin-bottom: 8px; border: 1px dashed #cfd4db;
+           border-radius: 8px; color: #b0b6bf; font-size: 10px; line-height: 52px; text-align: center; }
+.d-company { font-size: 14px; font-weight: 700; }
+.d-company-sub { font-size: 10.5px; line-height: 1.6; color: #8a919c; }
+.d-meta { margin: 12mm 0 9mm; border-top: 1px solid #eceef2; border-bottom: 1px solid #eceef2; }
+.d-meta td { width: 22%; padding: 15px 0; vertical-align: top; }
+.d-meta td.d-meta-amount { width: 34%; text-align: right; }
+.d-label { margin-bottom: 5px; font-size: 9.5px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: #3842aa; }
+.d-main { font-size: 13.5px; font-weight: 600; }
+.d-sub { font-size: 11px; color: #8a919c; }
+.d-amount { font-size: 25px; font-weight: 700; line-height: 1.1; color: #3842aa; }
+.d-amount small { font-size: 13px; font-weight: 600; }
+.d-lines { border-collapse: separate; border-spacing: 0 5px; }
+.d-lines thead th { padding: 0 14px 3px; font-size: 9.5px; font-weight: 700; letter-spacing: 1px;
+                     text-transform: uppercase; color: #8a919c; text-align: left; white-space: nowrap; }
+.d-lines thead th.r { text-align: right; }
+.d-lines tbody td { padding: 14px; background: #f6f7fb; vertical-align: top; }
+.d-lines tbody td:first-child { border-radius: 10px 0 0 10px; }
+.d-lines tbody td:last-child { border-radius: 0 10px 10px 0; }
+.d-item { font-size: 13px; font-weight: 700; }
+.d-item-sub { margin-top: 2px; font-size: 11.5px; color: #6b727d; }
+.d-summary { margin-top: 7mm; }
+.d-summary-left { width: 52%; padding-right: 28px; vertical-align: top; }
+.d-summary-right { vertical-align: top; }
+.d-words { font-size: 11.5px; color: #6b727d; }
+.d-words b { color: #1f2430; font-weight: 600; }
+.d-thanks { margin-top: 20px; font-size: 22px; font-weight: 300; color: #3842aa; }
+.d-totals td { padding: 5px 14px; }
+.d-totals tr.d-note td { padding-top: 0; font-size: 10.5px; color: #8a919c; }
+.d-totals tr.d-grand td { padding-top: 11px; border-top: 1px solid #1f2430; font-size: 17px; font-weight: 700; }
+.d-sign { margin-top: 15mm; text-align: right; }
+.d-sign span { display: inline-block; width: 200px; padding-top: 5px; border-top: 1px solid #cfd4db;
+                text-align: center; font-size: 10.5px; color: #8a919c; }
+.d-mecef { margin: 0 15mm 7mm; width: auto; border: 1px solid #e4e7ee; border-radius: 12px;
+            border-collapse: separate; border-spacing: 0; }
+.d-mecef td { padding: 13px 16px; vertical-align: middle; }
+.d-qr-cell { width: 1%; padding-right: 4px !important; }
+.d-qr { display: block; width: 76px; height: 76px; }
+.d-mecef-title { font-size: 10.5px; font-weight: 700; color: #3842aa; }
+.d-mecef-code { margin: 2px 0; font-family: 'Courier New', Courier, monospace; font-size: 13px; font-weight: 700; }
+.d-mecef-line { font-size: 10px; color: #6b727d; }
+.d-foot { margin: 0 15mm 8mm; padding-top: 7px; border-top: 1px solid #eceef2; font-size: 9.5px; color: #a3a9b2; }
+</style></head>
+<body>
+  <div class="mq-intro">
+    <h1>Facture NETPRO : deux designs libres</h1>
+    Même facture FAC/2026/00080. Les éléments e-MECeF (code MECeF/DGI, NIM, compteurs, QR code) restent, en discret.
+  </div>
+  
+  <div class="mq-caption"><span class="mq-step">C</span>Design C : bandeau<span class="mq-sub">en-tête plein en bleu NETPRO, chiffres clés en cartes, e-MECeF intégré au pied de page</span></div>
+  <div class="mq-sheet">
+    <div class="c-band">
+      <table><tr>
+        <td><table><tr>
+          <td class="c-logo-cell"><div class="c-logo">Logo</div></td>
+          <td><div class="c-company">NeTPRO Conseil</div><div class="c-company-sub">Etoile Rouge, Ancien Immeuble UPIB, 3e étage, Cotonou, Bénin</div></td>
+        </tr></table></td>
+        <td class="c-band-right">
+          <div class="c-doc">FACTURE</div>
+          <div class="c-num">N° FAC/2026/00080</div>
+          <div class="c-pill">Normalisée e-MECeF</div>
+        </td>
+      </tr></table>
+    </div>
+    <div class="c-body mq-grow">
+      <table class="c-tiles"><tr>
+        <td class="c-tile"><div class="c-label">Facturé à</div><div class="c-tile-main">VITAL FINANCE</div>
+          <div class="c-tile-sub">IFU 6200902019402</div></td>
+        <td class="c-gap"></td>
+        <td class="c-tile"><div class="c-label">Date</div><div class="c-tile-main">18/12/2026</div>
+          <div class="c-tile-sub">Échéance 18/12/2026</div></td>
+        <td class="c-gap"></td>
+        <td class="c-tile c-tile-amount"><div class="c-label">Montant à payer</div>
+          <div class="c-tile-main" style="color:#3842aa;">12 750 000 CFA</div>
+          <div class="c-tile-sub">Réf. FAC/2026/00080</div></td>
+      </tr></table>
+      <table class="c-lines">
+        <thead><tr><th>Description</th><th class="r">Qté</th><th class="r">Prix unitaire</th><th class="r">Montant</th></tr></thead>
+        <tbody><tr>
+          <td><div class="c-item">Troisieme Jalon</div><div class="c-item-sub">Prestations de déploiement de la solution Odoo (Core Banking + modules ERP) Phase de Mise en Production</div></td>
+          <td class="r">1</td><td class="r">12 750 000</td><td class="r">12 750 000</td>
+        </tr></tbody>
+      </table>
+      <table class="c-summary"><tr>
+        <td class="c-summary-left">
+          <div class="c-label">Montant en lettres</div>
+          <div class="c-words">Douze millions sept cent cinquante mille francs CFA</div>
+          <div class="c-pay">Émise par SERVICE FACTURATION</div>
+          <div class="c-thanks">Merci pour votre confiance.</div>
+        </td>
+        <td class="c-summary-right">
+          <table class="c-totals">
+            <tr><td>Sous-total HT</td><td class="r">12 750 000 CFA</td></tr>
+            <tr class="c-note"><td colspan="2">Non assujetti à la TVA (régime TPS)</td></tr>
+            <tr><td colspan="2" class="c-grand"><span class="c-grand-amount">12 750 000 CFA</span>Total TTC</td></tr>
+          </table>
+        </td>
+      </tr></table>
+      <div class="c-sign"><span>Cachet et signature</span></div>
+    </div>
+    <div class="c-foot">
+      <table><tr>
+        <td class="c-qr-cell"><img class="c-qr" src="data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%27132%27%20height%3D%27132%27%20class%3D%27segno%27%3E%3Cpath%20transform%3D%27scale%284%29%27%20class%3D%27qrline%27%20stroke%3D%27%23000%27%20d%3D%27M0%200.5h7m3%200h1m1%200h3m4%200h1m6%200h7m-33%201h1m5%200h1m1%200h1m1%200h1m4%200h2m3%200h1m1%200h1m1%200h1m1%200h1m5%200h1m-33%201h1m1%200h3m1%200h1m5%200h1m2%200h1m4%200h5m1%200h1m1%200h3m1%200h1m-33%201h1m1%200h3m1%200h1m1%200h3m1%200h2m1%200h4m1%200h5m1%200h1m1%200h3m1%200h1m-33%201h1m1%200h3m1%200h1m2%200h1m4%200h1m4%200h1m6%200h1m1%200h3m1%200h1m-33%201h1m5%200h1m1%200h2m1%200h2m2%200h1m1%200h1m4%200h1m3%200h1m5%200h1m-33%201h7m1%200h1m1%200h1m1%200h1m1%200h1m1%200h1m1%200h1m1%200h1m1%200h1m1%200h1m1%200h7m-24%201h3m6%200h2m1%200h1m1%200h1m-24%201h5m1%200h4m1%200h1m1%200h1m1%200h4m1%200h3m2%200h1m1%200h1m1%200h1m1%200h1m-31%201h3m1%200h1m2%200h1m1%200h1m1%200h3m4%200h1m1%200h4m5%200h3m-32%201h1m4%200h3m1%200h1m4%200h4m3%200h1m1%200h2m4%200h1m-31%201h1m1%200h2m1%200h1m1%200h2m3%200h1m1%200h2m2%200h1m2%200h1m2%200h1m2%200h2m1%200h2m-26%201h5m1%200h2m1%200h4m1%200h4m5%200h1m1%200h2m-33%201h3m4%200h1m1%200h1m4%200h1m2%200h1m1%200h1m1%200h2m2%200h2m3%200h1m-29%201h2m2%200h1m1%200h6m1%200h1m2%200h1m2%200h1m3%200h1m2%200h4m-31%201h1m1%200h2m2%200h3m1%200h1m4%200h1m1%200h2m1%200h3m2%200h1m3%200h2m-31%201h1m1%200h6m2%200h1m1%200h1m1%200h4m1%200h3m2%200h1m3%200h1m1%200h1m-31%201h2m4%200h1m4%200h1m1%200h1m4%200h1m1%200h1m1%200h3m3%200h2m-31%201h1m1%200h2m1%200h4m4%200h3m2%200h1m1%200h2m6%200h2m1%200h1m-32%201h1m2%200h1m4%200h1m1%200h1m1%200h1m6%200h1m1%200h2m2%200h4m1%200h3m-33%201h2m2%200h6m2%200h2m1%200h4m1%200h1m3%200h2m2%200h2m2%200h1m-33%201h2m6%200h2m4%200h1m2%200h1m1%200h1m1%200h2m2%200h1m1%200h1m2%200h3m-33%201h1m2%200h1m1%200h8m2%200h1m2%200h1m1%200h1m1%200h1m1%200h2m1%200h3m-30%201h1m1%200h1m1%200h2m1%200h2m2%200h1m2%200h2m3%200h1m1%200h1m1%200h1m1%200h2m3%200h1m1%200h1m-33%201h1m1%200h1m2%200h2m1%200h2m1%200h1m1%200h1m1%200h8m1%200h6m1%200h1m-24%201h1m3%200h1m1%200h1m4%200h1m4%200h1m3%200h3m-31%201h7m1%200h3m3%200h2m1%200h1m3%200h2m1%200h1m1%200h1m1%200h1m2%200h1m-32%201h1m5%200h1m3%200h1m1%200h1m1%200h1m5%200h2m1%200h2m3%200h1m1%200h1m1%200h1m-33%201h1m1%200h3m1%200h1m1%200h1m1%200h1m1%200h1m2%200h5m1%200h2m1%200h6m-30%201h1m1%200h3m1%200h1m1%200h1m1%200h1m6%200h1m2%200h1m2%200h1m1%200h1m2%200h1m1%200h1m-31%201h1m1%200h3m1%200h1m1%200h1m1%200h3m2%200h2m1%200h1m1%200h4m1%200h1m1%200h1m1%200h1m1%200h1m-32%201h1m5%200h1m1%200h1m2%200h1m9%200h1m2%200h1m3%200h1m1%200h1m-31%201h7m1%200h5m3%200h3m1%200h5m2%200h1m1%200h1m1%200h1%27%2F%3E%3C%2Fsvg%3E" alt="QR code e-MECeF"/></td>
+        <td>
+          <div class="c-mecef-title">Facture normalisée e-MECeF</div>
+          <div class="c-mecef-code">WYD6-SWPO-FE7X-7JON-VQA6-LLQL</div>
+          <div class="c-mecef-line">NIM EM01736336 · Compteurs 78/97 FV · 18/12/2026 09:26:15</div>
+        </td>
+        <td class="c-foot-company"><b>NeTPRO Conseil</b><br/>IFU 3202556281979 · RCCM RB/COT/25 B 40844 · Régime TPS<br/>Tél. 66420211 · contacts@ncbenin.com · ncbenin.com</td>
+      </tr></table>
+    </div>
+  </div>
+  
+  <div class="mq-caption"><span class="mq-step">D</span>Design D : éditorial<span class="mq-sub">fond blanc, grand titre, montant mis en avant, lignes en cartes arrondies</span></div>
+  <div class="mq-sheet">
+    <div class="d-wrap mq-grow">
+      <table class="d-head"><tr>
+        <td>
+          <div class="d-title">Facture</div>
+          <div class="d-accent"></div>
+          <div class="d-num">N° <b>FAC/2026/00080</b></div>
+          <div class="d-pill">Normalisée e-MECeF</div>
+        </td>
+        <td class="d-head-right">
+          <div class="d-logo">Logo</div>
+          <div class="d-company">NeTPRO Conseil</div>
+          <div class="d-company-sub">Etoile Rouge, Ancien Immeuble UPIB, 3e étage, Cotonou, Bénin<br/>Tél. 66420211 · contacts@ncbenin.com · ncbenin.com<br/>IFU 3202556281979 · RCCM RB/COT/25 B 40844 · Régime TPS</div>
+        </td>
+      </tr></table>
+      <table class="d-meta"><tr>
+        <td><div class="d-label">Pour</div><div class="d-main">VITAL FINANCE</div><div class="d-sub">IFU 6200902019402</div></td>
+        <td><div class="d-label">Émise le</div><div class="d-main">18 décembre 2026</div></td>
+        <td><div class="d-label">Échéance</div><div class="d-main">18 décembre 2026</div></td>
+        <td class="d-meta-amount"><div class="d-label">Total à payer</div><div class="d-amount">12 750 000 <small>CFA</small></div></td>
+      </tr></table>
+      <table class="d-lines">
+        <thead><tr><th>Description</th><th class="r">Qté</th><th class="r">Prix unitaire</th><th class="r">Montant</th></tr></thead>
+        <tbody><tr>
+          <td><div class="d-item">Troisieme Jalon</div><div class="d-item-sub">Prestations de déploiement de la solution Odoo (Core Banking + modules ERP) Phase de Mise en Production</div></td>
+          <td class="r">1</td><td class="r">12 750 000</td><td class="r">12 750 000</td>
+        </tr></tbody>
+      </table>
+      <table class="d-summary"><tr>
+        <td class="d-summary-left">
+          <div class="d-words">Arrêtée à la somme de <b>Douze millions sept cent cinquante mille francs CFA</b>.</div>
+          <div class="d-thanks">Merci pour votre confiance.</div>
+        </td>
+        <td class="d-summary-right">
+          <table class="d-totals">
+            <tr><td>Sous-total HT</td><td class="r">12 750 000 CFA</td></tr>
+            <tr class="d-note"><td colspan="2">Non assujetti à la TVA (régime TPS)</td></tr>
+            <tr class="d-grand"><td>Total TTC</td><td class="r" style="color:#3842aa;">12 750 000 CFA</td></tr>
+          </table>
+        </td>
+      </tr></table>
+      <div class="d-sign"><span>Cachet et signature</span></div>
+    </div>
+    <table class="d-mecef"><tr>
+      <td class="d-qr-cell"><img class="d-qr" src="data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%27132%27%20height%3D%27132%27%20class%3D%27segno%27%3E%3Cpath%20transform%3D%27scale%284%29%27%20class%3D%27qrline%27%20stroke%3D%27%23000%27%20d%3D%27M0%200.5h7m3%200h1m1%200h3m4%200h1m6%200h7m-33%201h1m5%200h1m1%200h1m1%200h1m4%200h2m3%200h1m1%200h1m1%200h1m1%200h1m5%200h1m-33%201h1m1%200h3m1%200h1m5%200h1m2%200h1m4%200h5m1%200h1m1%200h3m1%200h1m-33%201h1m1%200h3m1%200h1m1%200h3m1%200h2m1%200h4m1%200h5m1%200h1m1%200h3m1%200h1m-33%201h1m1%200h3m1%200h1m2%200h1m4%200h1m4%200h1m6%200h1m1%200h3m1%200h1m-33%201h1m5%200h1m1%200h2m1%200h2m2%200h1m1%200h1m4%200h1m3%200h1m5%200h1m-33%201h7m1%200h1m1%200h1m1%200h1m1%200h1m1%200h1m1%200h1m1%200h1m1%200h1m1%200h1m1%200h7m-24%201h3m6%200h2m1%200h1m1%200h1m-24%201h5m1%200h4m1%200h1m1%200h1m1%200h4m1%200h3m2%200h1m1%200h1m1%200h1m1%200h1m-31%201h3m1%200h1m2%200h1m1%200h1m1%200h3m4%200h1m1%200h4m5%200h3m-32%201h1m4%200h3m1%200h1m4%200h4m3%200h1m1%200h2m4%200h1m-31%201h1m1%200h2m1%200h1m1%200h2m3%200h1m1%200h2m2%200h1m2%200h1m2%200h1m2%200h2m1%200h2m-26%201h5m1%200h2m1%200h4m1%200h4m5%200h1m1%200h2m-33%201h3m4%200h1m1%200h1m4%200h1m2%200h1m1%200h1m1%200h2m2%200h2m3%200h1m-29%201h2m2%200h1m1%200h6m1%200h1m2%200h1m2%200h1m3%200h1m2%200h4m-31%201h1m1%200h2m2%200h3m1%200h1m4%200h1m1%200h2m1%200h3m2%200h1m3%200h2m-31%201h1m1%200h6m2%200h1m1%200h1m1%200h4m1%200h3m2%200h1m3%200h1m1%200h1m-31%201h2m4%200h1m4%200h1m1%200h1m4%200h1m1%200h1m1%200h3m3%200h2m-31%201h1m1%200h2m1%200h4m4%200h3m2%200h1m1%200h2m6%200h2m1%200h1m-32%201h1m2%200h1m4%200h1m1%200h1m1%200h1m6%200h1m1%200h2m2%200h4m1%200h3m-33%201h2m2%200h6m2%200h2m1%200h4m1%200h1m3%200h2m2%200h2m2%200h1m-33%201h2m6%200h2m4%200h1m2%200h1m1%200h1m1%200h2m2%200h1m1%200h1m2%200h3m-33%201h1m2%200h1m1%200h8m2%200h1m2%200h1m1%200h1m1%200h1m1%200h2m1%200h3m-30%201h1m1%200h1m1%200h2m1%200h2m2%200h1m2%200h2m3%200h1m1%200h1m1%200h1m1%200h2m3%200h1m1%200h1m-33%201h1m1%200h1m2%200h2m1%200h2m1%200h1m1%200h1m1%200h8m1%200h6m1%200h1m-24%201h1m3%200h1m1%200h1m4%200h1m4%200h1m3%200h3m-31%201h7m1%200h3m3%200h2m1%200h1m3%200h2m1%200h1m1%200h1m1%200h1m2%200h1m-32%201h1m5%200h1m3%200h1m1%200h1m1%200h1m5%200h2m1%200h2m3%200h1m1%200h1m1%200h1m-33%201h1m1%200h3m1%200h1m1%200h1m1%200h1m1%200h1m2%200h5m1%200h2m1%200h6m-30%201h1m1%200h3m1%200h1m1%200h1m1%200h1m6%200h1m2%200h1m2%200h1m1%200h1m2%200h1m1%200h1m-31%201h1m1%200h3m1%200h1m1%200h1m1%200h3m2%200h2m1%200h1m1%200h4m1%200h1m1%200h1m1%200h1m1%200h1m-32%201h1m5%200h1m1%200h1m2%200h1m9%200h1m2%200h1m3%200h1m1%200h1m-31%201h7m1%200h5m3%200h3m1%200h5m2%200h1m1%200h1m1%200h1%27%2F%3E%3C%2Fsvg%3E" alt="QR code e-MECeF"/></td>
+      <td>
+        <div class="d-mecef-title">Facture normalisée e-MECeF</div>
+        <div class="d-mecef-code">WYD6-SWPO-FE7X-7JON-VQA6-LLQL</div>
+        <div class="d-mecef-line">NIM EM01736336 · Compteurs 78/97 FV · 18/12/2026 09:26:15</div>
+      </td>
+    </tr></table>
+    <div class="d-foot">NeTPRO Conseil · Facture FAC/2026/00080</div>
+  </div>
+</body>
+</html>

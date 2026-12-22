@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="action_report_pos_acompte" model="ir.actions.report">
+        <field name="name">Reçu d'acompte</field>
+        <field name="model">pos.acompte</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">pos_acompte.report_pos_acompte</field>
+        <field name="report_file">pos_acompte.report_pos_acompte</field>
+        <field name="print_report_name">'Acompte - %s' % (object.name)</field>
+        <field name="binding_model_id" ref="model_pos_acompte"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <template id="report_pos_acompte">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="doc">
+                <t t-call="web.external_layout">
+                    <div class="page">
+                        <h2 class="text-center">
+                            REÇU D'ACOMPTE
+                            <span t-if="doc.state == 'refunded'"> — REMBOURSÉ</span>
+                        </h2>
+                        <div class="text-center mb-4">
+                            <strong t-field="doc.name"/>
+                        </div>
+
+                        <table class="table table-sm">
+                            <tr>
+                                <td style="width:35%"><strong>Client</strong></td>
+                                <td><span t-field="doc.partner_id"/></td>
+                            </tr>
+                            <tr>
+                                <td><strong>Date de versement</strong></td>
+                                <td><span t-field="doc.date"/></td>
+                            </tr>
+                            <tr>
+                                <td><strong>Mode de paiement</strong></td>
+                                <td><span t-field="doc.payment_method_id"/></td>
+                            </tr>
+                            <tr>
+                                <td><strong>Point de vente</strong></td>
+                                <td><span t-field="doc.config_id"/></td>
+                            </tr>
+                            <tr t-if="doc.date_pickup">
+                                <td><strong>Retrait prévu</strong></td>
+                                <td><span t-field="doc.date_pickup"/></td>
+                            </tr>
+                        </table>
+
+                        <table class="table table-sm">
+                            <tr>
+                                <td style="width:35%"><strong>Acompte versé</strong></td>
+                                <td class="text-end">
+                                    <span style="font-size:150%; font-weight:bold;"
+                                          t-field="doc.amount"/>
+                                </td>
+                            </tr>
+                            <tr t-if="doc.amount_used">
+                                <td><strong>Déjà imputé sur ventes</strong></td>
+                                <td class="text-end"><span t-field="doc.amount_used"/></td>
+                            </tr>
+                            <tr t-if="doc.amount_refunded">
+                                <td><strong>Remboursé</strong></td>
+                                <td class="text-end"><span t-field="doc.amount_refunded"/></td>
+                            </tr>
+                            <tr>
+                                <td><strong>Solde disponible</strong></td>
+                                <td class="text-end">
+                                    <strong t-field="doc.amount_residual"/>
+                                </td>
+                            </tr>
+                        </table>
+
+                        <div t-if="doc.note" class="mt-3">
+                            <strong>Commande du client :</strong>
+                            <div style="border:1px solid #ccc; padding:6px; min-height:60px;">
+                                <span t-field="doc.note"/>
+                            </div>
+                        </div>
+
+                        <div t-if="doc.refund_reason" class="mt-3">
+                            <strong>Motif du remboursement : </strong>
+                            <span t-field="doc.refund_reason"/>
+                        </div>
+
+                        <div class="row mt-5">
+                            <div class="col-6">
+                                <div>Le caissier : <span t-field="doc.user_id"/></div>
+                                <div style="height:40px; border-bottom:1px dotted #000;"/>
+                            </div>
+                            <div class="col-6">
+                                <div>Le client (signature) :</div>
+                                <div style="height:40px; border-bottom:1px dotted #000;"/>
+                            </div>
+                        </div>
+
+                        <p class="text-center mt-4" style="font-size:85%;">
+                            <strong>Document interne — ne vaut pas facture.</strong>
+                            Aucun reçu normalisé n'est émis pour un acompte :
+                            la facture normalisée est délivrée au retrait de la
+                            commande, pour son montant total. À présenter au
+                            retrait.
+                        </p>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+
+</odoo>

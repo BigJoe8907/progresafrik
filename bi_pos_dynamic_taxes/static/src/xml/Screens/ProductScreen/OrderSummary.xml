@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--<templates id="pos_dynamic_tax_template" inherit_id="point_of_sale.template" xml:space="preserve">-->
+<templates id="pos_dynamic_tax_template" inherit_id="point_of_sale.template" xml:space="preserve">
+
+    <t t-name="OrderDisplay" t-inherit="point_of_sale.OrderDisplay" t-inherit-mode="extension" owl="1">
+        <xpath expr="//div[hasclass('order-summary')]" position="replace">
+            <div t-if="props.mode !== 'receipt'" class="order-summary d-flex flex-column gap-1 p-2 border-bottom fw-bolder lh-sm">
+                    <div class="d-flex justify-content-between w-100 fs-3">
+                        Total <span t-esc="order.currencyDisplayPrice" class="total"/>
+                    </div>
+                    <div t-if="order.prices.taxDetails.has_tax_groups" class="tax-info subentry d-flex justify-content-between w-100 fs-6 text-muted ">
+                        <t t-if="env.services.pos.config.modify_taxes_line">
+                            <div class="fs-6 text-muted subentry tax-info subentry d-flex justify-content-between w-100 fs-6" id="order-widget-taxes">
+                                Taxes: <span t-esc="props.tax" class="tax"/>
+                            </div>
+                        </t>
+                        <t t-else="">
+                            Taxes
+                            <div id="order-widget-taxes">
+                                <span t-esc="order.currencyAmountTaxes" class="tax"/>
+                            </div>
+                        </t>
+                    </div>
+                </div>
+        </xpath>
+    </t>
+</templates>

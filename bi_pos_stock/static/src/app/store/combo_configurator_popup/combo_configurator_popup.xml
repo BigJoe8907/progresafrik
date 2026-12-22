@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<templates xml:space="preserve">
+    <t t-name="ComboConfiguratorPopupStockInherit" t-inherit="point_of_sale.ComboConfiguratorPopup" t-inherit-mode="extension" owl="1">
+        <xpath expr="//ProductCard" position="replace">
+            <ProductCard name="product.display_name" class="'flex-column h-100'" isComboPopup="true" productId="product.id" product="product" comboExtraPrice="formattedComboPrice(combo_item)" color="product.color || product.pos_categ_ids?.at(-1)?.color" imageUrl="pos.config.show_product_images and product.getImageUrl()" onClick="() => this.onClickProduct(product, combo_item)" stockQuantity="this._getAvailableStock(product)">
+                <t t-if="this.showQuantityButtons(combo_item)" t-set-slot="quantityButtons">
+                    <QuantityButtons quantity="state.qty[combo.id][combo_item.id]" setQuantity="quantity => this.setQuantity(combo_item, quantity)" isPlusButtonDisabled="this.totalQuantityForCombo(combo.id) == combo.qty_max" btnClasses="'d-inline-block w-auto'" />
+                </t>
+            </ProductCard>
+        </xpath>
+    </t>
+</templates>

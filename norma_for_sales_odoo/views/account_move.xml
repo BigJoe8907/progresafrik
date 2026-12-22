@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <record id="account_move_custom_inherit_form_view" model="ir.ui.view">
+            <field name="name">account_move_inherit.inherit_form_view</field>
+            <field name="model">account.move</field>
+            <field name="inherit_id" ref="account.view_move_form" />
+            <field name="type">form</field>
+            <field name="arch" type="xml">
+                <xpath expr="//button[@name='button_set_checked']" position="after">
+                    <field name="norma_is_clicked" invisible="1"/>
+                    <field name="is_normalized" invisible="1"/>
+                    <button name="normaliser_facture" invisible="move_type in ['entry',  'in_invoice', 'in_refund', 'out_receipt', 'in_receipt'] or state=='cancel' or is_normalized or state!='posted' or norma_is_clicked" string="NORMALISER" icon="fa-qrcode" type="object" confirm="Êtes-vous sûr(e) de vouloir normaliser cette facture?" class="oe_highlight btn btn-success"/>
+                    <button name="finaliser_facture" invisible="move_type in ['entry',  'in_invoice', 'in_refund', 'out_receipt', 'in_receipt'] or state=='cancel' or is_normalized or not norma_is_clicked or state=='draft'" string="FINALISER" icon="fa-check" type="object" class="oe_highlight btn btn-info"/>
+                    <button name="annuler_facture" invisible="move_type in ['entry',  'in_invoice', 'in_refund', 'out_receipt', 'in_receipt'] or state=='cancel' or state=='cancel' or is_normalized or not norma_is_clicked or state=='draft'" string="ANNULER" icon="fa-close" type="object" class="oe_highlight btn btn-danger"/>
+                    <button name="showr_facture"/>
+
+                    <!-- AVOIRS -->
+                    <!-- <button name="normaliser_facture" attrs="{'invisible':['|','|','|','|',('move_type','in', ['entry', 'in_invoice', 'in_refund', 'out_receipt', 'in_receipt']),('state','=','cancel'),('is_normalized','=',False),('state','!=','posted'),('norma_is_clicked','=',False)]}" string="NORMALISER" icon="fa-qrcode" type="object" confirm="Êtes-vous sûr(e) de vouloir normaliser cette facture?" class="oe_highlight btn btn-success" groups="norma_for_sales_odoo.norma_normalizer"/> -->
+                
+                </xpath>
+
+                 <xpath expr="//button[@name='button_draft']" position="replace">
+                    <button name="button_draft" string="REMETTRE EN BROUILLON" type="object" invisible="not show_reset_to_draft_button or is_normalized" data-hotkey="q"/>
+                </xpath>
+            </field>
+        </record>
+
+        <record model="ir.ui.view" id="invoice_response_data_dto_wizard">
+            <field name="name">Finaliser la normalisation</field>
+            <field name="model">invoice.response.data.dto</field>
+            <field name="type">form</field>
+            <field name="arch" type="xml">
+                <form>
+                    <group>
+                        <!-- <p>Totaux Retournés par e-MECeF:</p> -->
+                        <!-- <attribute name="string">Totaux Retournés par e-MECeF:</attribute> -->
+                        <field name="taa" readonly="1"/>
+                        <field name="tab" readonly="1"/>
+                        <field name="tac" readonly="1"/>
+                        <field name="tad" readonly="1"/>
+                        <field name="tae" readonly="1"/>
+                        <field name="hab" readonly="1"/>
+                        <field name="had" readonly="1"/>
+                        <field name="vab" readonly="1"/>
+                        <field name="vad" readonly="1"/>
+                        <field name="aib" readonly="1"/>
+                        <field name="ts" readonly="1"/>
+                        <field name="total" readonly="1"/>
+                    </group>
+                    <group>
+                        <!-- <p>Écarts calculés:</p> -->
+                        <!-- <attribute name="string">Écarts calculés:</attribute> -->
+                        <field name="ecart_tva" readonly="1"/>
+                        <field name="ecart_total_ttc" readonly="1"/>
+                    </group>
+                    <footer> 
+                        <button name="finaliser_demande" string="Finaliser" type="object" class="oe_highlight btn btn-danger" />                 
+                        <button name="annuler_demande" type="object" string="Annuler" class="oe_highlight btn btn-success"/>
+                    </footer>
+                </form>
+                </field>
+        </record>
+
+
+    </data>
+</odoo>

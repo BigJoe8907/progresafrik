@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_fec_balance_export_wizard_form" model="ir.ui.view">
+        <field name="name">fec.balance.export.wizard.form</field>
+        <field name="model">fec.balance.export.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Export Balance Sage">
+                <header>
+                    <field name="state" widget="statusbar"
+                           statusbar_visible="draft,done"/>
+                </header>
+                <sheet>
+                    <!-- Étape 1 : Configuration -->
+                    <div invisible="state != 'draft'">
+                        <h2>Exporter la balance comptable au format Sage</h2>
+                        <p>
+                            Génère la balance (Excel ou PDF) reprenant pour chaque
+                            compte : <b>Soldes d'ouverture</b>,
+                            <b>Mouvements de la période</b> et <b>Soldes finaux</b>,
+                            en convention française (un seul des deux côtés rempli
+                            par compte). La <b>référence</b> (code) et le
+                            <b>libellé</b> sont présentés dans des colonnes séparées.
+                        </p>
+                        <p>
+                            Idéal pour comparer ligne à ligne avec une balance
+                            issue de Sage SOPAI ou de tout autre logiciel comptable.
+                        </p>
+                        <group>
+                            <group string="Période">
+                                <field name="company_id"
+                                       groups="base.group_multi_company"/>
+                                <field name="date_from"/>
+                                <field name="date_to"/>
+                            </group>
+                            <group string="Filtres">
+                                <field name="journal_ids"
+                                       widget="many2many_tags"
+                                       options="{'no_create': True}"/>
+                                <field name="include_draft"/>
+                                <field name="only_with_movement"/>
+                            </group>
+                        </group>
+                    </div>
+
+                    <!-- Étape 2 : Téléchargement -->
+                    <div invisible="state != 'done'" class="text-center">
+                        <h2>✅ Balance générée</h2>
+                        <p>Cliquez sur le fichier ci-dessous pour le télécharger.</p>
+                        <group>
+                            <field name="file_data"
+                                   filename="file_name"
+                                   readonly="1"/>
+                            <field name="file_name" invisible="1"/>
+                        </group>
+                    </div>
+                </sheet>
+                <footer>
+                    <button name="action_export"
+                            string="Générer Excel"
+                            type="object"
+                            class="btn-primary"
+                            invisible="state != 'draft'"/>
+                    <button name="action_print_pdf"
+                            string="Imprimer PDF"
+                            type="object"
+                            class="btn-secondary"
+                            invisible="state != 'draft'"/>
+                    <button string="Fermer"
+                            class="btn-primary"
+                            special="cancel"
+                            invisible="state != 'done'"/>
+                    <button string="Annuler"
+                            class="btn-secondary"
+                            special="cancel"
+                            invisible="state == 'done'"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_fec_balance_export_wizard" model="ir.actions.act_window">
+        <field name="name">Exporter Balance (format Sage)</field>
+        <field name="res_model">fec.balance.export.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+</odoo>

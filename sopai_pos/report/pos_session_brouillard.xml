@@ -1,0 +1,156 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="action_report_pos_session_brouillard" model="ir.actions.report">
+        <field name="name">Brouillard de caisse</field>
+        <field name="model">pos.session</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">sopai_pos.report_pos_session_brouillard</field>
+        <field name="report_file">sopai_pos.report_pos_session_brouillard</field>
+        <field name="binding_model_id" ref="point_of_sale.model_pos_session"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <template id="report_pos_session_brouillard_document">
+        <t t-call="web.external_layout">
+            <div class="page">
+                <h2 class="text-center">Brouillard de caisse</h2>
+                <h4 class="text-center text-muted" t-out="o.name"/>
+                <div class="row mt-3 mb-2">
+                    <div class="col-6">
+                        <div><strong>Caisse : </strong>
+                            <span t-out="o.config_id.display_name"/></div>
+                        <div><strong>Responsable : </strong>
+                            <span t-out="o.user_id.display_name"/></div>
+                    </div>
+                    <div class="col-6 text-end">
+                        <div><strong>Ouverture : </strong>
+                            <span t-out="o.start_at" t-options='{"widget": "datetime"}'/></div>
+                        <div><strong>Clôture : </strong>
+                            <span t-out="o.stop_at" t-options='{"widget": "datetime"}'/></div>
+                    </div>
+                </div>
+
+                <!-- Billetage (tableau ouverture / clôture) -->
+                <t t-set="bill" t-value="o._sopai_billetage_table()"/>
+                <h5 class="mt-2">Billetage</h5>
+                <table class="table table-sm table-bordered">
+                    <thead>
+                        <tr>
+                            <th rowspan="2" class="align-middle">Coupure</th>
+                            <th colspan="2" class="text-center">Ouverture</th>
+                            <th colspan="2" class="text-center">Clôture</th>
+                        </tr>
+                        <tr>
+                            <th class="text-end">Nombre</th>
+                            <th class="text-end">Montant</th>
+                            <th class="text-end">Nombre</th>
+                            <th class="text-end">Montant</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr t-foreach="bill" t-as="b">
+                            <td t-out="b['denom']"
+                                t-options='{"widget": "monetary", "display_currency": o.currency_id}'/>
+                            <td class="text-end" t-out="b['open_count']"/>
+                            <td class="text-end" t-out="b['open_amount']"
+                                t-options='{"widget": "monetary", "display_currency": o.currency_id}'/>
+                            <td class="text-end" t-out="b['close_count']"/>
+                            <td class="text-end" t-out="b['close_amount']"
+                                t-options='{"widget": "monetary", "display_currency": o.currency_id}'/>
+                        </tr>
+                        <tr t-if="not bill">
+                            <td colspan="5" class="text-center text-muted">
+                                Aucun billetage saisi.
+                            </td>
+                        </tr>
+                    </tbody>
+                    <tfoot>
+                        <tr style="font-weight:bold;">
+                            <td>Total</td>
+                            <td class="text-end" t-out="sum([b['open_count'] for b in bill])"/>
+                            <td class="text-end" t-out="sum([b['open_amount'] for b in bill])"
+                                t-options='{"widget": "monetary", "display_currency": o.currency_id}'/>
+                            <td class="text-end" t-out="sum([b['close_count'] for b in bill])"/>
+                            <td class="text-end" t-out="sum([b['close_amount'] for b in bill])"
+                                t-options='{"widget": "monetary", "display_currency": o.currency_id}'/>
+                        </tr>
+                    </tfoot>
+                </table>
+
+
+                <!-- Mouvements de caisse -->
+                <h5 class="mt-4">Mouvements de caisse (espèces)</h5>
+                <table class="table table-sm table-bordered">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Libellé</th>
+                            <th class="text-end">Entrée</th>
+                            <th class="text-end">Sortie</th>
+                            <th class="text-end">Solde</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td t-out="o.start_at" t-options='{"widget": "date"}'/>
+                            <td><strong>Solde d'ouverture</strong></td>
+                            <td class="text-end"/>
+                            <td class="text-end"/>
+                            <td class="text-end"
+                                t-out="o.cash_register_balance_start"
+                                t-options='{"widget": "monetary", "display_currency": o.currency_id}'/>
+                        </tr>
+                        <tr t-foreach="o._sopai_brouillard_lines()" t-as="l">
+                            <td t-out="l['date']" t-options='{"widget": "date"}'/>
+                            <td t-out="l['label']"/>
+                            <td class="text-end" t-out="l['amount_in']"
+                                t-options='{"widget": "monetary", "display_currency": o.currency_id}'/>
+                            <td class="text-end" t-out="l['amount_out']"
+                                t-options='{"widget": "monetary", "display_currency": o.currency_id}'/>
+                            <td class="text-end" t-out="l['balance']"
+                                t-options='{"widget": "monetary", "display_currency": o.currency_id}'/>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <!-- Écarts -->
+                <h5 class="mt-4">Écarts de caisse (espèces)</h5>
+                <div class="row">
+                    <div class="col-5 offset-7">
+                        <table class="table table-sm">
+                            <tr>
+                                <td>Solde théorique</td>
+                                <td class="text-end"
+                                    t-out="o.cash_register_balance_end"
+                                    t-options='{"widget": "monetary", "display_currency": o.currency_id}'/>
+                            </tr>
+                            <tr>
+                                <td>Solde compté</td>
+                                <td class="text-end"
+                                    t-out="o.cash_register_balance_end_real"
+                                    t-options='{"widget": "monetary", "display_currency": o.currency_id}'/>
+                            </tr>
+                            <tr style="font-weight:bold;">
+                                <td>Écart</td>
+                                <td class="text-end"
+                                    t-att-style="(o.cash_register_difference &gt; 0.001 or o.cash_register_difference &lt; -0.001) and 'color:#b00020;' or ''"
+                                    t-out="o.cash_register_difference"
+                                    t-options='{"widget": "monetary", "display_currency": o.currency_id}'/>
+                            </tr>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </t>
+    </template>
+
+    <template id="report_pos_session_brouillard">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="sopai_pos.report_pos_session_brouillard_document"/>
+            </t>
+        </t>
+    </template>
+
+</odoo>

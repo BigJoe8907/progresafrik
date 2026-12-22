@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+
+        <record id="mail_act_circuit_control" model="mail.activity.type">
+            <field name="name">Contrôle de commande fournisseur</field>
+            <field name="res_model">purchase.order</field>
+            <field name="icon">fa-search</field>
+            <field name="delay_count">1</field>
+            <field name="sequence">60</field>
+        </record>
+
+        <record id="mail_act_circuit_approval" model="mail.activity.type">
+            <field name="name">Approbation de commande fournisseur</field>
+            <field name="res_model">purchase.order</field>
+            <field name="icon">fa-check</field>
+            <field name="delay_count">1</field>
+            <field name="sequence">61</field>
+        </record>
+
+        <record id="mail_act_circuit_correction" model="mail.activity.type">
+            <field name="name">Correction de commande fournisseur</field>
+            <field name="res_model">purchase.order</field>
+            <field name="icon">fa-pencil</field>
+            <field name="delay_count">1</field>
+            <field name="sequence">62</field>
+        </record>
+
+        <record id="mail_act_circuit_transmit" model="mail.activity.type">
+            <field name="name">Transmission de commande au fournisseur</field>
+            <field name="res_model">purchase.order</field>
+            <field name="icon">fa-paper-plane</field>
+            <field name="delay_count">1</field>
+            <field name="sequence">63</field>
+        </record>
+
+    </data>
+</odoo>

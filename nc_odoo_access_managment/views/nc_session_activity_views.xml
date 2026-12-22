@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="nc_session_activity_view_list" model="ir.ui.view">
+        <field name="name">nc.session.activity.list</field>
+        <field name="model">nc.session.activity</field>
+        <field name="arch" type="xml">
+            <list string="Sessions" decoration-success="is_active"
+                  decoration-muted="not is_active">
+                <field name="user_id"/>
+                <field name="login"/>
+                <field name="login_at"/>
+                <field name="logout_at"/>
+                <field name="duration" widget="float_time"/>
+                <field name="ip_address" optional="show"/>
+                <field name="user_agent" optional="hide"/>
+                <field name="is_active" widget="boolean_toggle"/>
+                <button name="action_force_logout" type="object"
+                        string="Force Logout" icon="fa-sign-out"
+                        invisible="not is_active"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="nc_session_activity_view_form" model="ir.ui.view">
+        <field name="name">nc.session.activity.form</field>
+        <field name="model">nc.session.activity</field>
+        <field name="arch" type="xml">
+            <form string="Session" create="false">
+                <header>
+                    <button name="action_force_logout" type="object"
+                            string="Force Logout" class="btn-danger"
+                            invisible="not is_active"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="user_id"/>
+                            <field name="login"/>
+                            <field name="ip_address"/>
+                            <field name="user_agent"/>
+                        </group>
+                        <group>
+                            <field name="login_at"/>
+                            <field name="logout_at"/>
+                            <field name="duration" widget="float_time"/>
+                            <field name="is_active"/>
+                            <field name="session_token" groups="base.group_no_one"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="nc_session_activity_view_search" model="ir.ui.view">
+        <field name="name">nc.session.activity.search</field>
+        <field name="model">nc.session.activity</field>
+        <field name="arch" type="xml">
+            <search string="Search">
+                <field name="user_id"/>
+                <field name="login"/>
+                <field name="ip_address"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="nc_session_activity_action" model="ir.actions.act_window">
+        <field name="name">Session Activity</field>
+        <field name="res_model">nc.session.activity</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="nc_session_activity_view_search"/>
+    </record>
+
+</odoo>

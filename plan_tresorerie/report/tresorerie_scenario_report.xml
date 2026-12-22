@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Sans entree au menu Imprimer : le bouton du scenario verifie d'abord
+         que le resultat correspond aux hypotheses. -->
+    <record id="action_report_tresorerie_scenario" model="ir.actions.report">
+        <field name="name">Scenario de tresorerie (PDF)</field>
+        <field name="model">tresorerie.scenario</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">plan_tresorerie.report_tresorerie_scenario</field>
+        <field name="report_file">plan_tresorerie.report_tresorerie_scenario</field>
+        <field name="print_report_name">'Scenario - %s' % object.name</field>
+        <field name="paperformat_id" ref="paperformat_tresorerie_paysage"/>
+    </record>
+
+    <template id="report_tresorerie_scenario">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="web.external_layout">
+                    <t t-set="company" t-value="o.company_id"/>
+                    <t t-set="devise" t-value="{'widget': 'monetary', 'display_currency': o.currency_id}"/>
+                    <div class="page" style="font-size: 10px;">
+                        <h4 class="mb-1">Scenario de tresorerie : <span t-field="o.name"/></h4>
+                        <div class="text-muted mb-2">
+                            <span t-field="o.company_id.name"/> - calcule le <t t-out="o._calcule_le()"/>
+                        </div>
+                        <p t-if="o.a_recalculer" class="text-danger">
+                            <strong>Les hypotheses ont change depuis ce calcul : resultat a recalculer.</strong>
+                        </p>
+                        <p t-if="o.description" t-field="o.description"/>
+                        <strong>Hypotheses</strong>
+                        <ul class="mb-2">
+                            <li t-foreach="(o.donnees or {}).get('hypotheses') or ['Aucune']" t-as="h"><t t-out="h"/></li>
+                        </ul>
+
+                        <table class="table table-sm table-borderless mb-2" style="width: auto;">
+                            <tr>
+                                <td><strong>Solde en fin d'horizon</strong></td>
+                                <td class="text-end"><span t-field="o.solde_fin"/></td>
+                                <td class="ps-4"><strong>Plan</strong></td>
+                                <td class="text-end"><span t-field="o.plan_solde_fin"/></td>
+                                <td class="ps-4"><strong>Ecart</strong></td>
+                                <td class="text-end"><span t-field="o.ecart_solde_fin"/></td>
+                            </tr>
+                            <tr>
+                                <td><strong>Premiere tension</strong></td>
+                                <td class="text-end">
+                                    <span t-if="o.tension_date" t-field="o.tension_date"/><span t-else="">Aucune</span>
+                                </td>
+                                <td class="ps-4"><strong>Plan</strong></td>
+                                <td class="text-end">
+                                    <span t-if="o.plan_tension_date" t-field="o.plan_tension_date"/><span t-else="">Aucune</span>
+                                </td>
+                                <td class="ps-4"><strong>Point bas</strong></td>
+                                <td class="text-end">
+                                    <span t-field="o.point_bas"/> <t t-if="o.point_bas_au">(<span t-field="o.point_bas_au"/>)</t>
+                                </td>
+                            </tr>
+                        </table>
+
+                        <table class="table table-sm table-bordered">
+                            <thead>
+                                <tr class="table-light">
+                                    <th>Semaine du</th>
+                                    <th class="text-end">Solde du plan</th>
+                                    <th class="text-end">Solde du scenario</th>
+                                    <th class="text-end">Ecart</th>
+                                    <th class="text-end">Seuil d'alerte</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr t-foreach="o._semaines_export()" t-as="s"
+                                    t-att-style="'background-color: #fde2e1;' if s['alerte'] else None">
+                                    <td><t t-out="s['debut'].strftime('%d/%m/%Y')"/></td>
+                                    <td class="text-end"><t t-out="s['plan']" t-options="devise"/></td>
+                                    <td class="text-end"><strong><t t-out="s['scenario']" t-options="devise"/></strong></td>
+                                    <td class="text-end"><t t-out="s['ecart']" t-options="devise"/></td>
+                                    <td class="text-end"><t t-out="s['seuil']" t-options="devise"/></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                        <div class="text-muted">
+                            Lignes en rouge : solde du scenario sous le seuil d'alerte. Le scenario ne modifie pas le plan.
+                        </div>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+
+</odoo>

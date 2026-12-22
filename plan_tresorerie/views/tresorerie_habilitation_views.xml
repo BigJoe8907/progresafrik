@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_tresorerie_habilitation_list" model="ir.ui.view">
+        <field name="name">tresorerie.habilitation.list</field>
+        <field name="model">tresorerie.habilitation</field>
+        <field name="arch" type="xml">
+            <list string="Roles par societe" editable="bottom" open_form_view="1" default_group_by="user_id">
+                <field name="user_id" options="{'no_create': True}"/>
+                <field name="company_id" options="{'no_create': True}"/>
+                <field name="role" widget="badge" decoration-info="role == 'lecture'" decoration-warning="role == 'raf'" decoration-success="role == 'direction'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_tresorerie_habilitation_form" model="ir.ui.view">
+        <field name="name">tresorerie.habilitation.form</field>
+        <field name="model">tresorerie.habilitation</field>
+        <field name="arch" type="xml">
+            <form string="Role par societe">
+                <sheet>
+                    <group>
+                        <field name="user_id" options="{'no_create': True}"/>
+                        <field name="company_id" options="{'no_create': True}"/>
+                        <field name="role" widget="radio"/>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_tresorerie_habilitation_search" model="ir.ui.view">
+        <field name="name">tresorerie.habilitation.search</field>
+        <field name="model">tresorerie.habilitation</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="user_id"/>
+                <field name="company_id"/>
+                <filter name="par_societe" string="Societe" context="{'group_by': 'company_id'}"/>
+                <filter name="par_utilisateur" string="Utilisateur" context="{'group_by': 'user_id'}"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_tresorerie_habilitation" model="ir.actions.act_window">
+        <field name="name">Roles par societe</field>
+        <field name="res_model">tresorerie.habilitation</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Des roles differents selon la societe</p>
+            <p>Sans ligne ici, le groupe de l'utilisateur (lecture, RAF ou
+            direction) vaut dans toutes ses societes. Des la premiere ligne,
+            il n'accede plus qu'aux societes citees, au role indique, sans
+            depasser son groupe.</p>
+        </field>
+    </record>
+
+</odoo>

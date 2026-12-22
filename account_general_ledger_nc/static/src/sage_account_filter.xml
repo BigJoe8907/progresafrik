@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<templates xml:space="preserve">
+
+    <!-- Contenu du filtre « Comptes » (multi-sélection de comptes).
+         Réutilise getMultiRecordSelectorProps du composant
+         AccountReportFilters (générique : lie l'option sage_account_ids et
+         recharge le rapport à chaque sélection). -->
+    <t t-name="account_general_ledger_nc.AccountReportFilterSageAccount">
+        <Dropdown menuClass="'account_report_filter sage_account'">
+            <button class="btn btn-secondary">
+                <i class="fa fa-book me-1"/>Comptes
+            </button>
+            <t t-set-slot="content">
+                <div class="dropdown-item gap-2 align-items-center">
+                    <label>Comptes</label>
+                    <MultiRecordSelector
+                        t-props="getMultiRecordSelectorProps('account.account', 'sage_account_ids')"/>
+                </div>
+            </t>
+        </Dropdown>
+    </t>
+
+    <!-- Injection du filtre dans la barre de filtres, après le Partenaire.
+         Affiché uniquement quand l'option sage_account_ids existe
+         (= Grand Livre Général). -->
+    <t t-inherit="account_reports.AccountReportFiltersCustomizable"
+       t-inherit-mode="extension">
+        <!-- Ancré après le filtre Journaux (présent sur le Grand Livre ET
+             la Balance), pour que le filtre Comptes s'affiche sur les deux. -->
+        <xpath expr="//div[@id='filter_journal']" position="after">
+            <t t-if="'sage_account_ids' in controller.options">
+                <div id="filter_sage_account" class="filter_sage_account">
+                    <t t-call="account_general_ledger_nc.AccountReportFilterSageAccount"/>
+                </div>
+            </t>
+        </xpath>
+    </t>
+
+</templates>

@@ -1,0 +1,304 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <!--    Form view of salary advance.-->
+    <record id="salary_advance_view_form" model="ir.ui.view">
+        <field name="name">salary.advance.view.form</field>
+        <field name="model">salary.advance</field>
+        <field name="arch" type="xml">
+            <form string="Avance sur Salaire">
+                <header>
+                    <button name="action_submit_to_manager" string="Soumettre"
+                            invisible="state not in ('draft')"
+                            type="object" class="oe_highlight"/>
+                    <button name="approve_request" string="Approuver"
+                            invisible="state not in ('submit')"
+                            type="object" class="oe_highlight"
+                            groups="hr.group_hr_manager,hr.group_hr_user"/>
+                    <button name="action_approve_dg" string="Approuver (Direction Générale)"
+                            type="object"
+                            invisible="state not in ('waiting_dg')"
+                            class="oe_highlight"
+                            groups="ohrms_salary_advance.group_salary_advance_dg"/>
+                    <button name="approve_request_acc_dept" string="Approuver (Comptabilité)"
+                            type="object"
+                            invisible="state not in ('waiting_approval')"
+                            class="oe_highlight"
+                            groups="account.group_account_manager,account.group_account_user"/>
+                    <button name="action_cancel" string="Annuler" type="object"
+                            invisible="state not in ('draft','submit')"/>
+                    <button name="action_reject" string="Rejeter" type="object"
+                            invisible="state not in ('waiting_dg','waiting_approval')"/>
+                    <field name="state" widget="statusbar"
+                           statusbar_visible="draft,submit,waiting_dg,waiting_approval,approve,cancel,reject"/>
+                </header>
+
+                <sheet>
+                    <div class="alert alert-warning" role="alert"
+                         invisible="not dg_required or state in ('approve','cancel','reject')">
+                        L'échéancier dépasse 6 mensualités : l'approbation de
+                        la Direction Générale est requise avant le passage en
+                        comptabilité.
+                    </div>
+                    <div class="oe_title oe_left">
+                        <h2>
+                            <field name="name" class="oe_inline" readonly="1"/>
+                        </h2>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="employee_id"
+                                   readonly="state in ('approve','cancel','reject')"/>
+                            <field name="department_id"
+                                   readonly="state in ('approve','cancel','reject')"/>
+                            <field name="date"
+                                   readonly="state in ('approve','cancel','reject')"/>
+                            <field name="reason"
+                                   readonly="state in ('approve','cancel','reject')"/>
+                            <field name="exceed_condition"
+                                   readonly="state in ('approve','cancel','reject')"
+                                   groups="hr.group_hr_manager,hr.group_hr_user"/>
+                        </group>
+                        <group>
+                            <!-- Le brut et le plafond sont affichés AVANT le
+                                 montant : on doit savoir jusqu'où l'on peut
+                                 aller au moment de saisir, et non le
+                                 découvrir au refus de la soumission. -->
+                            <field name="salaire_brut"
+                                   readonly="state in ['approve','cancel','reject']"
+                                   groups="hr.group_hr_user"/>
+                            <field name="plafond_avance" readonly="1"
+                                   groups="hr.group_hr_user"/>
+                            <field name="advance"
+                                   readonly="state in ['approve','cancel','reject']"/>
+                            <div class="text-danger" colspan="2"
+                                 groups="hr.group_hr_user"
+                                 invisible="exceed_condition or not plafond_avance or advance &lt;= plafond_avance">
+                                Ce montant dépasse le tiers du salaire brut.
+                                Sans l'autorisation de dépassement, la demande
+                                sera refusée à la soumission.
+                            </div>
+                            <field name="currency_id"
+                                   readonly="state in ['approve','cancel','reject']"
+                                   groups="base.group_multi_currency"/>
+                            <field name="company_id"
+                                   readonly="state in ['approve','cancel','reject']"
+                                   groups="base.group_multi_currency"/>
+                            <field name="credit_id"
+                                   invisible="state in ('draft','submit')"
+                                   readonly="state in ('approve','cancel','reject')"
+                                   groups="account.group_account_manager"/>
+                            <field name="debit_id"
+                                   invisible="state in ('draft','submit')"
+                                   readonly="state in ('approve','cancel','reject')"
+                                   groups="account.group_account_manager"/>
+                            <field name="journal_id"
+                                   invisible="state in ('draft','submit')"
+                                   readonly="state in ('approve','cancel','reject')"
+                                   groups="account.group_account_manager"/>
+                            <field name="employee_contract_id"
+                                   readonly="state in ['approve','cancel','reject']"
+                                   invisible="state in ('draft','approve')"
+                                   groups="hr.group_hr_manager,hr.group_hr_user"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Échéancier" name="schedule">
+                            <group>
+                                <group>
+                                    <field name="nb_mensualites"
+                                           readonly="state not in ('draft','submit')"/>
+                                    <field name="date_premiere_echeance"
+                                           readonly="state not in ('draft','submit')"/>
+                                </group>
+                                <group>
+                                    <!-- currency_id n'est visible qu'en
+                                         multi-devise : on le réexpose ici,
+                                         invisible, pour que les champs
+                                         monétaires de l'onglet aient leur
+                                         devise. -->
+                                    <field name="currency_id" invisible="1"/>
+                                    <field name="montant_planifie"/>
+                                    <field name="dg_required"/>
+                                </group>
+                            </group>
+                            <button name="action_generate_schedule"
+                                    string="Régénérer l'échéancier"
+                                    type="object" icon="fa-refresh"
+                                    class="btn-link"
+                                    invisible="state not in ('draft','submit')"/>
+                            <!--
+                                L'écart se lit pendant la saisie, et non à la
+                                soumission : la dernière échéance absorbe le
+                                reste toute seule, mais si les montants
+                                saisis dépassent déjà l'avance, elle ne peut
+                                pas descendre sous zéro. Ce cas-là doit se
+                                voir sur-le-champ.
+                            -->
+                            <div class="alert alert-warning mb-2" role="status"
+                                 invisible="not ecart_echeancier">
+                                Le total de l'échéancier ne solde pas l'avance.
+                                Reste à répartir :
+                                <field name="ecart_echeancier" nolabel="1"
+                                       readonly="1" class="oe_inline fw-bold"/>
+                            </div>
+                            <field name="line_ids"
+                                   readonly="state not in ('draft','submit')">
+                                <list editable="bottom">
+                                    <field name="date"/>
+                                    <field name="amount"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+    <!--    List view of salary advance-->
+    <record model="ir.ui.view" id="salary_advance_view_tree">
+        <field name="name">salary.advance.view.list</field>
+        <field name="model">salary.advance</field>
+        <field name="arch" type="xml">
+            <list string="Avance sur Salaire">
+                <field name="employee_id"/>
+                <field name="date"/>
+                <field name="advance"/>
+                <field name="nb_mensualites"/>
+                <field name="state"/>
+            </list>
+        </field>
+    </record>
+    <!--  Search view of salary advance.-->
+    <record id="salary_advance_view_search" model="ir.ui.view">
+        <field name="name">salary.advance.view.search</field>
+        <field name="model">salary.advance</field>
+        <field name="arch" type="xml">
+            <search string="Recherche">
+                <field name="name" string="Référence"
+                       filter_domain="['|',('name','ilike',self)]"/>
+                <field name="employee_id"/>
+                <field name="state"/>
+                <filter string="Mes Demandes"
+                        domain="[('employee_id.user_id.id','=',uid)]"
+                        name="my_requests_filter"/>
+                <filter domain="[('state', '=', 'draft')]" string="À Soumettre"
+                        name="to_report" help="Nouvelles demandes"/>
+                <filter domain="[('state','in',('submit','waiting_dg','waiting_approval'))]"
+                        string="À Approuver" name="submitted"
+                        help="Demandes soumises"/>
+                <filter domain="[('state', '=', 'waiting_dg')]"
+                        string="À Valider par la DG" name="waiting_dg"
+                        help="Échéanciers de plus de 6 mensualités"/>
+                <filter domain="[('state', '=', 'approve')]" string="Approuvées"
+                        name="approved" help="Demandes approuvées"/>
+                <separator/>
+                <filter string="Employé" name="employee_id" domain="[]"
+                        context="{'group_by':'employee_id'}"/>
+                <filter name="State" string="Statut" domain="[]"
+                        context="{'group_by':'state'}"/>
+                <filter string="Date" domain="[]" name="date"
+                        context="{'group_by':'date'}"/>
+            </search>
+        </field>
+    </record>
+    <!--   Window action to view own all records.-->
+    <record id="salary_advance_own_action" model="ir.actions.act_window">
+        <field name="name">Avances sur Salaire</field>
+        <field name="type">ir.actions.act_window</field>
+        <field name="res_model">salary.advance</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="salary_advance_view_search"/>
+        <field name="context">{'search_default_my_requests_filter':1}</field>
+        <field name="domain">[('employee_id.user_id', '=', uid)]</field>
+        <field name="help" type="html">
+            <p class="oe_view_nocontent_create">
+                Cliquez pour créer une demande d'avance.
+            </p>
+        </field>
+    </record>
+    <!--   Window action to view own request approved records.-->
+    <record id="salary_advance_own_request_approved_action"
+            model="ir.actions.act_window">
+        <field name="name">Mes Avances Approuvées</field>
+        <field name="type">ir.actions.act_window</field>
+        <field name="res_model">salary.advance</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="salary_advance_view_search"/>
+        <field name="context">{'search_default_approved':1}</field>
+        <field name="domain">[('employee_id.user_id', '=', uid)]</field>
+        <field name="help" type="html">
+            <p class="oe_view_nocontent_create">
+                Consultez vos demandes approuvées.
+            </p>
+        </field>
+    </record>
+    <!--   Window action to view records to approve.-->
+    <record id="salary_advance_to_approve_action" model="ir.actions.act_window">
+        <field name="name">Demandes à Valider</field>
+        <field name="type">ir.actions.act_window</field>
+        <field name="res_model">salary.advance</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="salary_advance_view_search"/>
+        <field name="context">{'search_default_submitted': 1}</field>
+        <field name="domain"></field>
+        <field name="help" type="html">
+            <p class="oe_view_nocontent_create">
+                Aucune demande d'avance en attente d'approbation.
+            </p>
+        </field>
+    </record>
+    <!--   Window action for the general management approval step.-->
+    <record id="salary_advance_dg_action" model="ir.actions.act_window">
+        <field name="name">Avances à Valider (DG)</field>
+        <field name="type">ir.actions.act_window</field>
+        <field name="res_model">salary.advance</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="salary_advance_view_search"/>
+        <field name="context">{'search_default_waiting_dg': 1}</field>
+        <field name="domain"></field>
+        <field name="help" type="html">
+            <p class="oe_view_nocontent_create">
+                Aucune demande d'avance en attente de la Direction Générale.
+            </p>
+        </field>
+    </record>
+    <!--  Menu items of salary advance.-->
+    <!--
+        Les avances vivent sous la paie, et non sous Employés : une avance se
+        retient sur le bulletin, se décide dans la fenêtre du mois de paie, et
+        c'est le responsable de paie qui la traite.
+
+        Leur place exacte est sous les bulletins, juste après les lots. Le nom
+        technique de ce parent n'est pas écrit ici : il change d'une version
+        d'Odoo à l'autre, et un parent qui manque sa cible empêche le module de
+        s'installer. Il est retrouvé en base à l'installation et à chaque
+        migration ; la racine ci-dessous n'est qu'un point de chute sûr.
+
+        noupdate : sans cela, la prochaine mise à jour écraserait le rangement.
+    -->
+    <data noupdate="1">
+        <menuitem id="salary_advance_menu_root"
+                  name="Avances sur Salaire"
+                  parent="hr_work_entry_enterprise.menu_hr_payroll_root"
+                  sequence="50"/>
+    </data>
+    <menuitem id="salary_advance_menu_own" action="salary_advance_own_action"
+              parent="salary_advance_menu_root" name="Demander une Avance"
+              sequence="1"/>
+    <menuitem id="salary_advance_menu_to_approve"
+              action="salary_advance_to_approve_action"
+              parent="salary_advance_menu_root"
+              name="Avances à Approuver" sequence="3"
+              groups="hr.group_hr_manager,hr.group_hr_user,account.group_account_manager"/>
+    <menuitem id="salary_advance_menu_dg"
+              action="salary_advance_dg_action"
+              parent="salary_advance_menu_root"
+              name="Avances à Valider (DG)" sequence="4"
+              groups="ohrms_salary_advance.group_salary_advance_dg"/>
+    <menuitem id="salary_advance_menu_my_approved"
+              action="salary_advance_own_request_approved_action"
+              parent="salary_advance_menu_root"
+              name="Mes Avances Approuvées" sequence="2"/>
+</odoo>

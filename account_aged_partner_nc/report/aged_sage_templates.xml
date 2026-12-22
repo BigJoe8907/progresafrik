@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="report_aged_sage">
+        <html>
+            <head>
+                <meta charset="utf-8"/>
+                <style>
+                    @page { size: A4 landscape; }
+                    body { font-family: Arial, sans-serif; font-size: 10.5px; color:#000; }
+                    .gl-title { text-align:center; margin-bottom:8px; }
+                    .gl-title span { display:inline-block; border:2px solid #000;
+                        padding:6px 40px; font-size:16px; font-weight:bold;
+                        letter-spacing:1px; box-shadow:3px 3px 0 #bbb; }
+                    .gl-head { width:100%; font-size:11.5px; margin-bottom:3px;
+                        border-collapse:collapse; }
+                    .gl-head td { vertical-align:top; padding:1px 0; }
+                    table.ech { width:100%; border-collapse:collapse;
+                        font-size:10.5px; table-layout:fixed; }
+                    table.ech th, table.ech td { border:1px solid #000;
+                        padding:3px 5px; word-wrap:break-word; overflow-wrap:break-word; }
+                    table.ech th { background:#dddddd; font-size:10px; text-align:center; }
+                    table.ech td.head-block { border:none; padding:0 0 5px 0; }
+                    .num { text-align:right; }
+                    tr.part td { background:#ededed; font-weight:bold; }
+                    tr.sub td { background:#ededed; font-weight:bold; }
+                    tr.total td { background:#bdbdbd; font-weight:bold; }
+                    table.ech thead { display:table-header-group; }
+                    table.ech tr { page-break-inside:avoid; }
+                </style>
+            </head>
+            <body>
+                <table class="ech">
+                    <colgroup>
+                        <col style="width:10%"/>
+                        <col style="width:8%"/>
+                        <col style="width:8%"/>
+                        <col style="width:7%"/>
+                        <col style="width:19%"/>
+                        <t t-foreach="buckets" t-as="b"><col style="width:7.5%"/></t>
+                        <col style="width:8%"/>
+                    </colgroup>
+                    <thead>
+                        <tr>
+                            <td t-att-colspan="6 + len(buckets)" class="head-block">
+                                <div class="gl-title"><span t-out="title"/></div>
+                                <table class="gl-head">
+                                    <tr>
+                                        <td style="width:33%; font-size:13px; font-weight:bold"
+                                            t-out="company_name"/>
+                                        <td style="width:34%; text-align:center;
+                                                   font-size:12px; font-weight:bold">
+                                            [ Tous les sites ]
+                                        </td>
+                                        <td style="width:33%; text-align:right">
+                                            PAGE : <span class="page"/>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>Début exercice : <span t-out="exercice_start_s"/></td>
+                                        <td style="text-align:center">Situation au
+                                            <span t-out="date_to_s"/></td>
+                                        <td style="text-align:right">Edité le :
+                                            <span t-out="edited_date"/></td>
+                                    </tr>
+                                    <tr>
+                                        <td>Fin exercice : <span t-out="exercice_end_s"/></td>
+                                        <td/>
+                                        <td style="text-align:right">Edité à :
+                                            <span t-out="edited_time"/></td>
+                                    </tr>
+                                </table>
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>N° PIECE</th>
+                            <th>DATE FACTURE</th>
+                            <th>ECHEANCE</th>
+                            <th>COMPTE</th>
+                            <th>LIBELLE</th>
+                            <th t-foreach="buckets" t-as="b" t-out="b[1]"/>
+                            <th>TOTAL</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <t t-foreach="partners" t-as="p">
+                            <tr class="part">
+                                <td t-att-colspan="6 + len(buckets)">
+                                    Partenaire : <span t-out="p['name']"/>
+                                </td>
+                            </tr>
+                            <tr t-foreach="p['lines']" t-as="l">
+                                <td t-out="l['piece']"/>
+                                <td t-out="l['date']"/>
+                                <td t-out="l['due']"/>
+                                <td t-out="l['account']"/>
+                                <td t-out="l['label']"/>
+                                <td t-foreach="buckets" t-as="b" class="num"
+                                    t-out="l['amounts_s'][b[0]]"/>
+                                <td class="num" t-out="l['total_s']"/>
+                            </tr>
+                            <tr class="sub">
+                                <td colspan="5" style="text-align:right">
+                                    Total <span t-out="p['name']"/>
+                                </td>
+                                <td t-foreach="buckets" t-as="b" class="num"
+                                    t-out="p['totals_s'][b[0]]"/>
+                                <td class="num" t-out="p['total_s']"/>
+                            </tr>
+                        </t>
+                        <tr class="total">
+                            <td colspan="5" style="text-align:right">TOTAL GENERAL</td>
+                            <td t-foreach="buckets" t-as="b" class="num"
+                                t-out="grand_s[b[0]]"/>
+                            <td class="num" t-out="grand_total_s"/>
+                        </tr>
+                    </tbody>
+                </table>
+            </body>
+        </html>
+    </template>
+</odoo>

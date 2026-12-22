@@ -1,0 +1,259 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="marge_analysis_view_list" model="ir.ui.view">
+        <field name="name">marge.analysis.list</field>
+        <field name="model">marge.analysis</field>
+        <field name="arch" type="xml">
+            <list string="Analyse des marges" create="false" delete="false"
+                  default_order="markup_rate asc">
+                <field name="product_id" readonly="1"/>
+                <field name="categ_id" optional="show" readonly="1"/>
+                <field name="abc_class" optional="show" readonly="1"/>
+                <field name="price_catalog_ht" optional="hide" readonly="1"/>
+                <field name="price_real_ht" optional="show" readonly="1"/>
+                <field name="price_used_ht" optional="hide" readonly="1"/>
+                <field name="cost_unit" optional="show" readonly="1"/>
+                <field name="margin_unit" optional="show" readonly="1"/>
+                <field name="markup_rate" optional="show" readonly="1"/>
+                <field name="markup_status" optional="show" readonly="1"
+                       widget="badge" class="o_marge_badge"
+                       decoration-danger="markup_status == 'insufficient'"
+                       decoration-warning="markup_status == 'vigilance'"
+                       decoration-success="markup_status == 'correct'"/>
+                <field name="markup_gap" optional="hide" readonly="1"/>
+                <field name="qty_sold" optional="show" sum="Total" readonly="1"/>
+                <field name="revenue_ht" optional="show" sum="Total" readonly="1"/>
+                <field name="margin_total" optional="show" sum="Total" readonly="1"/>
+                <field name="margin_share" optional="hide" readonly="1"/>
+                <field name="qty_available" optional="show" readonly="1"/>
+                <field name="stock_value" optional="show" sum="Total" readonly="1"/>
+                <field name="coverage_days" optional="hide" readonly="1"/>
+                <field name="days_since_last_sale" optional="hide" readonly="1"/>
+                <field name="anomaly" optional="show" readonly="1"
+                       widget="badge" class="o_marge_badge"
+                       decoration-danger="anomaly in ('no_cost', 'negative_stock')"
+                       decoration-warning="anomaly in ('cost_over_price', 'dormant_stock', 'excessive_coverage')"/>
+                <field name="recommendation" optional="show" readonly="1"
+                       widget="badge" class="o_marge_badge"
+                       decoration-danger="recommendation == 'stop'"
+                       decoration-warning="recommendation in ('raise_price', 'fix')"
+                       decoration-success="recommendation == 'push'"
+                       decoration-info="recommendation == 'reposition'"/>
+                <field name="cost_method" optional="hide" readonly="1"/>
+                <field name="uom_name" optional="hide" readonly="1"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="marge_analysis_view_form" model="ir.ui.view">
+        <field name="name">marge.analysis.form</field>
+        <field name="model">marge.analysis</field>
+        <field name="arch" type="xml">
+            <form string="Analyse de marge" create="false" delete="false">
+                <header>
+                    <button name="action_view_product" type="object"
+                            string="Voir l'article"/>
+                </header>
+                <sheet>
+                    <widget name="web_ribbon" title="Sous le seuil"
+                            bg_color="text-bg-danger"
+                            invisible="markup_status != 'insufficient'"/>
+                    <widget name="web_ribbon" title="Calcul impossible"
+                            bg_color="text-bg-secondary"
+                            invisible="markup_status != 'unknown'"/>
+                    <div class="oe_title">
+                        <h1><field name="product_id" readonly="1"/></h1>
+                    </div>
+                    <group>
+                        <group string="Prix et cout">
+                            <field name="price_catalog_ttc"/>
+                            <field name="price_catalog_ht"/>
+                            <field name="price_real_ht"/>
+                            <field name="cost_unit"/>
+                            <field name="cost_method"/>
+                        </group>
+                        <group string="Marge">
+                            <field name="basis"/>
+                            <field name="price_used_ht"/>
+                            <field name="margin_unit"/>
+                            <field name="markup_rate"/>
+                            <field name="markup_gap"/>
+                            <field name="markup_status"/>
+                            <field name="markup_rate_catalog"/>
+                            <field name="markup_rate_real"/>
+                        </group>
+                    </group>
+                    <group>
+                        <group string="Volumes et resultat">
+                            <field name="date_from"/>
+                            <field name="date_to"/>
+                            <field name="qty_sold"/>
+                            <field name="revenue_ht"/>
+                            <field name="cost_of_sales"/>
+                            <field name="margin_total"/>
+                            <field name="margin_share"/>
+                            <field name="abc_class"/>
+                        </group>
+                        <group string="Stock et tresorerie">
+                            <field name="qty_available"/>
+                            <field name="stock_value"/>
+                            <field name="daily_sales"/>
+                            <field name="coverage_days"/>
+                            <field name="days_since_last_sale"/>
+                        </group>
+                    </group>
+                    <group string="Anomalie" invisible="not anomaly">
+                        <field name="anomaly" readonly="1"/>
+                        <field name="anomaly_note" readonly="1" nolabel="1" colspan="2"/>
+                    </group>
+                    <group string="Orientation">
+                        <field name="recommendation" readonly="1"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="marge_analysis_view_search" model="ir.ui.view">
+        <field name="name">marge.analysis.search</field>
+        <field name="model">marge.analysis</field>
+        <field name="arch" type="xml">
+            <search string="Analyse des marges">
+                <field name="product_id"/>
+                <field name="categ_id"/>
+                <separator/>
+                <filter name="insufficient" string="Sous le seuil"
+                        domain="[('markup_status', '=', 'insufficient')]"/>
+                <filter name="vigilance" string="Zone de vigilance"
+                        domain="[('markup_status', '=', 'vigilance')]"/>
+                <filter name="correct" string="Au-dessus du seuil"
+                        domain="[('markup_status', '=', 'correct')]"/>
+                <filter name="unknown" string="Calcul impossible"
+                        domain="[('markup_status', '=', 'unknown')]"/>
+                <separator/>
+                <filter name="any_anomaly" string="Toutes anomalies"
+                        domain="[('anomaly', '!=', False)]"/>
+                <filter name="no_cost" string="Cout absent"
+                        domain="[('has_no_cost', '=', True)]"/>
+                <filter name="negative_stock" string="Stock negatif"
+                        domain="[('negative_stock', '=', True)]"/>
+                <filter name="cost_over_price" string="Vendu a perte"
+                        domain="[('cost_over_price', '=', True)]"/>
+                <filter name="dormant" string="Stock dormant"
+                        domain="[('dormant_stock', '=', True)]"/>
+                <filter name="excessive" string="Couverture excessive"
+                        domain="[('excessive_coverage', '=', True)]"/>
+                <separator/>
+                <filter name="abc_a" string="Classe A"
+                        domain="[('abc_class', '=', 'a')]"/>
+                <filter name="sold" string="Vendu sur la periode"
+                        domain="[('qty_sold', '&gt;', 0)]"/>
+                <filter name="in_stock" string="En stock"
+                        domain="[('qty_available', '&gt;', 0)]"/>
+                <group>
+                    <filter name="group_status" string="Situation" domain="[]"
+                            context="{'group_by': 'markup_status'}"/>
+                    <filter name="group_anomaly" string="Anomalie" domain="[]"
+                            context="{'group_by': 'anomaly'}"/>
+                    <filter name="group_reco" string="Orientation" domain="[]"
+                            context="{'group_by': 'recommendation'}"/>
+                    <filter name="group_categ" string="Categorie" domain="[]"
+                            context="{'group_by': 'categ_id'}"/>
+                    <filter name="group_abc" string="Classe ABC" domain="[]"
+                            context="{'group_by': 'abc_class'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="marge_analysis_view_pivot" model="ir.ui.view">
+        <field name="name">marge.analysis.pivot</field>
+        <field name="model">marge.analysis</field>
+        <field name="arch" type="xml">
+            <pivot string="Analyse des marges">
+                <field name="categ_id" type="row"/>
+                <field name="markup_status" type="col"/>
+                <field name="margin_total" type="measure"/>
+                <field name="revenue_ht" type="measure"/>
+                <field name="stock_value" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="marge_analysis_view_graph" model="ir.ui.view">
+        <field name="name">marge.analysis.graph</field>
+        <field name="model">marge.analysis</field>
+        <field name="arch" type="xml">
+            <graph string="Marge degagee par categorie" type="bar">
+                <field name="categ_id"/>
+                <field name="margin_total" type="measure"/>
+            </graph>
+        </field>
+    </record>
+
+    <record id="action_marge_analysis" model="ir.actions.act_window">
+        <field name="name">Analyse des marges</field>
+        <field name="res_model">marge.analysis</field>
+        <field name="view_mode">list,form,pivot,graph</field>
+        <field name="search_view_id" ref="marge_analysis_view_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Aucune analyse disponible</p>
+            <p>Lancez un calcul depuis le menu Calculer l'analyse pour obtenir, article
+               par article, la marge unitaire, le taux de marque et sa situation par
+               rapport au seuil minimal.</p>
+        </field>
+    </record>
+
+    <record id="action_marge_insufficient" model="ir.actions.act_window">
+        <field name="name">Marges insuffisantes</field>
+        <field name="res_model">marge.analysis</field>
+        <field name="view_mode">list,form,pivot</field>
+        <field name="search_view_id" ref="marge_analysis_view_search"/>
+        <field name="domain">[('markup_status', 'in', ['insufficient', 'vigilance'])]</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Aucun article sous le seuil</p>
+            <p>Tous les articles calculables degagent un taux de marque superieur a la
+               zone de vigilance.</p>
+        </field>
+    </record>
+
+    <record id="action_marge_anomalies" model="ir.actions.act_window">
+        <field name="name">Anomalies a corriger</field>
+        <field name="res_model">marge.analysis</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="marge_analysis_view_search"/>
+        <field name="domain">[('anomaly', '!=', False)]</field>
+        <field name="context">{'search_default_group_anomaly': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Aucune anomalie</p>
+            <p>Les articles sans cout valorise, vendus a perte ou dont le stock est
+               negatif apparaitront ici.</p>
+        </field>
+    </record>
+
+    <record id="action_marge_cash" model="ir.actions.act_window">
+        <field name="name">Tresorerie immobilisee</field>
+        <field name="res_model">marge.analysis</field>
+        <field name="view_mode">list,form,pivot</field>
+        <field name="search_view_id" ref="marge_analysis_view_search"/>
+        <field name="domain">[('stock_value', '&gt;', 0)]</field>
+        <field name="context">{'search_default_dormant': 1, 'search_default_excessive': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Aucun stock immobilise sans contrepartie</p>
+        </field>
+    </record>
+
+    <record id="action_marge_contribution" model="ir.actions.act_window">
+        <field name="name">Contribution au resultat</field>
+        <field name="res_model">marge.analysis</field>
+        <field name="view_mode">list,form,pivot,graph</field>
+        <field name="search_view_id" ref="marge_analysis_view_search"/>
+        <field name="domain">[('qty_sold', '&gt;', 0)]</field>
+        <field name="context">{'search_default_sold': 0}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Aucune vente sur la periode</p>
+        </field>
+    </record>
+
+</odoo>

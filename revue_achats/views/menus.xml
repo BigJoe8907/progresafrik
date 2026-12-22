@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <menuitem id="menu_revue_root" name="Revue des achats"
+              parent="purchase.menu_purchase_root" sequence="90"
+              groups="revue_achats.group_revue_reviewer"/>
+
+    <menuitem id="menu_revue_prix" name="Prix"
+              parent="menu_revue_root" sequence="10"/>
+
+    <menuitem id="menu_revue_price_history" name="Historique des prix"
+              parent="menu_revue_prix" action="action_purchase_price_history"
+              sequence="10"/>
+
+    <menuitem id="menu_revue_price_evolution" name="Evolution des prix"
+              parent="menu_revue_prix" action="action_price_evolution"
+              sequence="20"/>
+
+    <menuitem id="menu_revue_fournisseurs" name="Fournisseurs"
+              parent="menu_revue_root" sequence="20"/>
+
+    <menuitem id="menu_revue_supplier_review" name="Revue des fournisseurs"
+              parent="menu_revue_fournisseurs" action="action_supplier_review"
+              sequence="10"/>
+
+    <menuitem id="menu_revue_supplier_new" name="Nouveaux fournisseurs"
+              parent="menu_revue_fournisseurs" action="action_supplier_new"
+              sequence="20"/>
+
+    <menuitem id="menu_revue_supplier_inactive" name="Fournisseurs inactifs"
+              parent="menu_revue_fournisseurs" action="action_supplier_inactive"
+              sequence="30"/>
+
+    <menuitem id="menu_revue_concentration" name="Concentration des achats"
+              parent="menu_revue_fournisseurs" action="action_supplier_concentration"
+              sequence="40"/>
+
+    <menuitem id="menu_revue_controles" name="Points de controle"
+              parent="menu_revue_root" sequence="30"/>
+
+    <menuitem id="menu_revue_duplicates" name="Doublons"
+              parent="menu_revue_controles" action="action_review_duplicates"
+              sequence="10"/>
+
+    <menuitem id="menu_revue_bank_changes" name="Changements de RIB"
+              parent="menu_revue_controles" action="action_review_bank_changes"
+              sequence="20"/>
+
+    <menuitem id="menu_revue_created_paid" name="Crees puis payes"
+              parent="menu_revue_controles" action="action_review_created_paid"
+              sequence="30"/>
+
+    <menuitem id="menu_revue_single_source" name="Fournisseur unique"
+              parent="menu_revue_controles" action="action_review_single_source"
+              sequence="40"/>
+
+    <menuitem id="menu_revue_off_process" name="Achats hors procedure"
+              parent="menu_revue_controles" action="action_purchases_off_process"
+              sequence="50"/>
+
+</odoo>

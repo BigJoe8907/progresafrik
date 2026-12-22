@@ -1,0 +1,20 @@
+DOSSIER DES MODELES EDI
+=======================
+
+Placez ici les classeurs officiels de la DGI Benin, en respectant
+EXACTEMENT ces noms de fichiers :
+
+    edi-annexe-AIB.xlsm        (annexe AIB)
+    edi-annexe-TVA.xlsm        (annexe TVA)
+    edi-annexe-TVATE.xlsm      (retenue TVA des tiers etrangers)
+    edi-annexe-PRNR.xlsm       (retenue sur prestations de non-residents)
+    edi-annexe-RIRF.xlsm       (retenue sur revenus fonciers)
+    edi-annexe-DGI-CNSS.xlsm   (declaration commune DGI-CNSS)
+
+Le module les utilise automatiquement pour generer les fichiers EDI.
+Les six classeurs livres avec le module sont des modeles VIERGES
+(en-tete et lignes de saisie vides, macros et formules intactes).
+
+Remarque : si vous importez aussi un modele depuis Odoo
+(menu Fichier EDI > Configuration > Modeles EDI), c'est celui d'Odoo
+qui sera utilise en priorite.

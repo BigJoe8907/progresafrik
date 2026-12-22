@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="module_category_avance" model="ir.module.category">
+        <field name="name">Achats directs</field>
+        <field name="description">Demandes d'achat direct.</field>
+        <field name="sequence">24</field>
+    </record>
+
+    <record id="privilege_avance" model="res.groups.privilege">
+        <field name="name">Achats directs</field>
+        <field name="category_id" ref="module_category_avance"/>
+        <field name="description">Roles du circuit des achats directs.</field>
+        <field name="sequence">24</field>
+    </record>
+
+    <record id="group_avance_user" model="res.groups">
+        <field name="name">Demandeur</field>
+        <field name="privilege_id" ref="privilege_avance"/>
+        <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+        <field name="comment">Etablit les demandes d'achat direct et en suit l'execution.</field>
+    </record>
+
+    <record id="group_avance_receiver" model="res.groups">
+        <field name="name">Receptionnaire</field>
+        <field name="privilege_id" ref="privilege_avance"/>
+        <field name="implied_ids" eval="[(4, ref('avance_achat.group_avance_user'))]"/>
+        <field name="comment">Constate la reception des marchandises et valide les quantites recues.</field>
+    </record>
+
+    <record id="group_avance_cashier" model="res.groups">
+        <field name="name">Caissier</field>
+        <field name="privilege_id" ref="privilege_avance"/>
+        <field name="implied_ids" eval="[(4, ref('avance_achat.group_avance_user'))]"/>
+        <field name="comment">Role historique, conserve pour compatibilite.</field>
+    </record>
+
+    <record id="group_avance_approver" model="res.groups">
+        <field name="name">Valideur</field>
+        <field name="privilege_id" ref="privilege_avance"/>
+        <field name="implied_ids" eval="[(4, ref('avance_achat.group_avance_user'))]"/>
+        <field name="comment">Autorise la demande et le montant maximum.</field>
+    </record>
+
+    <record id="group_avance_controller" model="res.groups">
+        <field name="name">Controleur (lecture seule)</field>
+        <field name="privilege_id" ref="privilege_avance"/>
+        <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+        <field name="comment">Consulte toutes les demandes et le reporting, sans pouvoir agir.</field>
+    </record>
+
+    <record id="group_avance_admin" model="res.groups">
+        <field name="name">Administrateur du module</field>
+        <field name="privilege_id" ref="privilege_avance"/>
+        <field name="implied_ids" eval="[(4, ref('avance_achat.group_avance_approver')),
+                                         (4, ref('avance_achat.group_avance_cashier')),
+                                         (4, ref('avance_achat.group_avance_receiver')),
+                                         (4, ref('avance_achat.group_avance_controller'))]"/>
+        <field name="comment">Cumule tous les roles : demande, autorisation, reception et facturation, y compris sur ses propres demandes. La separation des fonctions ne s'applique pas a lui. A reserver a une ou deux personnes.</field>
+    </record>
+
+    <!-- Un demandeur ne voit que ses propres demandes : celles dont il est
+         le demandeur declare, et celles qu'il a saisies pour le compte d'un
+         autre. Les autres roles voient tout. -->
+    <record id="rule_avance_own" model="ir.rule">
+        <field name="name">Demandes : les siennes uniquement</field>
+        <field name="model_id" ref="model_avance_achat"/>
+        <field name="domain_force">['|', ('requester_id', '=', user.id), ('create_uid', '=', user.id)]</field>
+        <field name="groups" eval="[(4, ref('avance_achat.group_avance_user'))]"/>
+    </record>
+
+    <record id="rule_avance_all" model="ir.rule">
+        <field name="name">Demandes : toutes</field>
+        <field name="model_id" ref="model_avance_achat"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(4, ref('avance_achat.group_avance_approver')),
+                                    (4, ref('avance_achat.group_avance_cashier')),
+                                    (4, ref('avance_achat.group_avance_receiver')),
+                                    (4, ref('avance_achat.group_avance_controller')),
+                                    (4, ref('avance_achat.group_avance_admin'))]"/>
+    </record>
+
+    <record id="rule_avance_company" model="ir.rule">
+        <field name="name">Demandes : multi-societes</field>
+        <field name="model_id" ref="model_avance_achat"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        <field name="global" eval="True"/>
+    </record>
+
+</odoo>

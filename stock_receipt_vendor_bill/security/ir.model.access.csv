@@ -1,0 +1,5 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_stock_receipt_bill_wizard_stock_user,stock.receipt.bill.wizard stock user,model_stock_receipt_bill_wizard,stock.group_stock_user,1,1,1,1
+access_stock_receipt_bill_wizard_account_user,stock.receipt.bill.wizard account user,model_stock_receipt_bill_wizard,account.group_account_invoice,1,1,1,1
+access_stock_receipt_bill_wizard_line_stock_user,stock.receipt.bill.wizard.line stock user,model_stock_receipt_bill_wizard_line,stock.group_stock_user,1,1,1,1
+access_stock_receipt_bill_wizard_line_account_user,stock.receipt.bill.wizard.line account user,model_stock_receipt_bill_wizard_line,account.group_account_invoice,1,1,1,1

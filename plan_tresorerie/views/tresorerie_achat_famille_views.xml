@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="tresorerie_achat_famille_view_list" model="ir.ui.view">
+        <field name="name">tresorerie.achat.famille.list</field>
+        <field name="model">tresorerie.achat.famille</field>
+        <field name="arch" type="xml">
+            <list string="Achats courants">
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="categ_ids" widget="many2many_tags" optional="show"/>
+                <field name="compte_charge_ids" widget="many2many_tags" optional="show"/>
+                <field name="partner_ids" widget="many2many_tags" optional="hide"/>
+                <field name="periode"/>
+                <field name="methode" optional="show"/>
+                <field name="besoin"/>
+                <field name="besoin_detail" optional="show"/>
+                <field name="delai_paiement"/>
+                <field name="priorite" optional="show"/>
+                <field name="rubrique_id" optional="hide"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+                <field name="currency_id" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="tresorerie_achat_famille_view_form" model="ir.ui.view">
+        <field name="name">tresorerie.achat.famille.form</field>
+        <field name="model">tresorerie.achat.famille</field>
+        <field name="arch" type="xml">
+            <form string="Famille d'achats courants">
+                <sheet>
+                    <widget name="web_ribbon" title="Archive" bg_color="text-bg-danger" invisible="active"/>
+                    <div class="oe_title">
+                        <h1><field name="name" placeholder="ex. Farine"/></h1>
+                    </div>
+                    <group>
+                        <group string="Ce que la famille recouvre">
+                            <field name="categ_ids" widget="many2many_tags"/>
+                            <field name="compte_charge_ids" widget="many2many_tags"/>
+                            <field name="partner_ids" widget="many2many_tags"/>
+                            <field name="active" invisible="1"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                            <field name="currency_id" invisible="1"/>
+                        </group>
+                        <group string="Besoin">
+                            <field name="periode"/>
+                            <field name="methode" widget="radio"/>
+                            <field name="nb_periodes" invisible="methode != 'historique'"/>
+                            <field name="montant" invisible="methode != 'manuel'" required="methode == 'manuel'"/>
+                            <field name="besoin"/>
+                            <field name="besoin_detail" invisible="not besoin_detail"/>
+                        </group>
+                        <group string="Paiement">
+                            <field name="delai_paiement"/>
+                            <field name="priorite"/>
+                            <field name="rubrique_id"/>
+                            <field name="compte_id"/>
+                        </group>
+                    </group>
+                    <p class="text-muted">
+                        A chaque periode, le plan prevoit le besoin habituel moins ce qui est deja facture, commande ou autorise
+                        en achat direct sur la meme periode ; jamais un montant negatif. Le paiement tombe apres le delai indique.
+                    </p>
+                    <field name="note" placeholder="Notes..."/>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="tresorerie_achat_famille_view_search" model="ir.ui.view">
+        <field name="name">tresorerie.achat.famille.search</field>
+        <field name="model">tresorerie.achat.famille</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="partner_ids"/>
+                <filter name="archives" string="Archivees" domain="[('active', '=', False)]"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_tresorerie_achat_famille" model="ir.actions.act_window">
+        <field name="name">Achats courants par famille</field>
+        <field name="res_model">tresorerie.achat.famille</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Aucune famille d'achats</p>
+            <p>Farine, beurre, emballages, gasoil : le besoin habituel de chaque famille, avant meme la commande.
+               Le plan en retire ce qui est deja facture ou commande.</p>
+        </field>
+    </record>
+
+</odoo>

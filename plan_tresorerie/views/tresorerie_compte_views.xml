@@ -1,0 +1,212 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Soldes par compte, a l'instant -->
+    <record id="tresorerie_compte_view_list_soldes" model="ir.ui.view">
+        <field name="name">tresorerie.compte.list.soldes</field>
+        <field name="model">tresorerie.compte</field>
+        <field name="priority">20</field>
+        <field name="arch" type="xml">
+            <list string="Soldes par compte" create="0" delete="0" edit="0"
+                  decoration-muted="not inclure_total"
+                  decoration-warning="fiabilite in ('releve_ancien', 'non_rapproche')"
+                  decoration-danger="fiabilite == 'aucun_releve'">
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="type"/>
+                <field name="solde_rapproche" sum="Total"/>
+                <field name="emis_en_attente" sum="Total"/>
+                <field name="disponible" sum="Total"/>
+                <field name="en_transit" sum="Total"/>
+                <field name="transit_ancien" optional="hide" sum="Total"/>
+                <field name="plafond" sum="Total" optional="show"/>
+                <field name="utilise" optional="hide"/>
+                <field name="reliquat" optional="show"/>
+                <field name="validite_credit" optional="hide"/>
+                <field name="capacite" sum="Total"/>
+                <field name="dernier_releve_date"/>
+                <field name="dernier_releve_solde" optional="hide"/>
+                <field name="nb_non_rapprochees"/>
+                <field name="nb_cheques_anciens" optional="hide"/>
+                <field name="fiabilite" widget="badge" decoration-success="fiabilite == 'ok'"
+                       decoration-warning="fiabilite in ('releve_ancien', 'non_rapproche')"
+                       decoration-danger="fiabilite == 'aucun_releve'"/>
+                <field name="fiabilite_motif" optional="show"/>
+                <field name="inclure_total" column_invisible="1"/>
+                <field name="currency_id" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="tresorerie_compte_view_list" model="ir.ui.view">
+        <field name="name">tresorerie.compte.list</field>
+        <field name="model">tresorerie.compte</field>
+        <field name="arch" type="xml">
+            <list string="Comptes de tresorerie">
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="type"/>
+                <field name="account_id"/>
+                <field name="journal_ids" widget="many2many_tags"/>
+                <field name="compte_attente_ids" widget="many2many_tags" optional="show"/>
+                <field name="inclure_total"/>
+                <field name="delai_encaissement" optional="show"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="tresorerie_compte_view_form" model="ir.ui.view">
+        <field name="name">tresorerie.compte.form</field>
+        <field name="model">tresorerie.compte</field>
+        <field name="arch" type="xml">
+            <form string="Compte de tresorerie">
+                <header>
+                    <button name="action_detecter_attente" type="object" string="Reprendre les comptes d'attente des journaux"
+                            groups="plan_tresorerie.group_tresorerie_raf"/>
+                    <field name="releve_ia_disponible" invisible="1"/>
+                    <field name="rapprochement_disponible" invisible="1"/>
+                    <button name="action_importer_releve" type="object" string="Importer un releve (IA)"
+                            invisible="not releve_ia_disponible" groups="plan_tresorerie.group_tresorerie_raf"/>
+                    <button name="action_rapprocher" type="object" string="Rapprocher"
+                            invisible="not rapprochement_disponible" groups="plan_tresorerie.group_tresorerie_raf"/>
+                </header>
+                <sheet>
+                    <widget name="web_ribbon" title="Archive" bg_color="text-bg-danger" invisible="active"/>
+                    <div class="oe_title">
+                        <h1><field name="name" placeholder="ex. UBA"/></h1>
+                    </div>
+                    <group>
+                        <group string="Parametrage">
+                            <field name="type"/>
+                            <field name="account_id"/>
+                            <field name="journal_ids" widget="many2many_tags"/>
+                            <field name="compte_attente_ids" widget="many2many_tags"/>
+                            <field name="inclure_total"/>
+                            <field name="solde_minimum"/>
+                            <field name="delai_encaissement"/>
+                            <field name="sequence"/>
+                            <field name="active" invisible="1"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                            <field name="currency_id" invisible="1"/>
+                        </group>
+                        <group string="Soldes a l'instant">
+                            <field name="solde_rapproche"/>
+                            <field name="emis_en_attente"/>
+                            <field name="disponible"/>
+                            <field name="en_transit"/>
+                            <field name="transit_ancien"/>
+                            <field name="plafond"/>
+                            <field name="utilise"/>
+                            <field name="reliquat"/>
+                            <field name="capacite"/>
+                        </group>
+                        <group string="Fiabilite">
+                            <field name="dernier_releve_date"/>
+                            <field name="dernier_releve_solde"/>
+                            <field name="nb_non_rapprochees"/>
+                            <field name="nb_cheques_anciens"/>
+                            <field name="fiabilite" widget="badge" decoration-success="fiabilite == 'ok'"
+                                   decoration-warning="fiabilite in ('releve_ancien', 'non_rapproche')"
+                                   decoration-danger="fiabilite == 'aucun_releve'"/>
+                            <field name="fiabilite_motif"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Lignes de credit et decouverts" name="credit">
+                            <field name="ligne_credit_ids">
+                                <list decoration-muted="state == 'simulation'">
+                                    <field name="name"/>
+                                    <field name="type"/>
+                                    <field name="plafond"/>
+                                    <field name="date_debut"/>
+                                    <field name="date_fin"/>
+                                    <field name="state" widget="badge" decoration-success="state == 'confirmee'"
+                                           decoration-info="state == 'simulation'"/>
+                                    <field name="confirme_par_id" optional="show"/>
+                                    <button name="action_confirmer" type="object" string="Confirmer" icon="fa-check"
+                                            invisible="state != 'simulation'" groups="plan_tresorerie.group_tresorerie_direction"/>
+                                    <button name="action_simulation" type="object" string="Repasser en simulation" icon="fa-undo"
+                                            invisible="state != 'confirmee'" groups="plan_tresorerie.group_tresorerie_direction"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                </list>
+                                <form>
+                                    <group>
+                                        <group>
+                                            <field name="name"/>
+                                            <field name="type"/>
+                                            <field name="plafond"/>
+                                            <field name="currency_id" invisible="1"/>
+                                        </group>
+                                        <group>
+                                            <field name="date_debut"/>
+                                            <field name="date_fin"/>
+                                            <field name="state" readonly="1"/>
+                                            <field name="confirme_par_id"/>
+                                            <field name="confirme_le"/>
+                                        </group>
+                                    </group>
+                                    <field name="note" placeholder="Conditions, taux, garanties..."/>
+                                </form>
+                            </field>
+                            <p class="text-muted">
+                                Une demande reste en simulation jusqu'a sa confirmation par la direction et sa prise d'effet.
+                                Seules les lignes confirmees et en vigueur augmentent la capacite de paiement ; aucune ne produit d'encaissement.
+                            </p>
+                        </page>
+                        <page string="Notes" name="notes">
+                            <field name="note"/>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="tresorerie_compte_view_search" model="ir.ui.view">
+        <field name="name">tresorerie.compte.search</field>
+        <field name="model">tresorerie.compte</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="account_id"/>
+                <filter name="banques" string="Banques seules" domain="[('type', 'in', ('banque', 'mandat'))]"/>
+                <filter name="mobile" string="Mobile Money" domain="[('type', '=', 'mobile_money')]"/>
+                <filter name="caisses" string="Caisses et reserve" domain="[('type', 'in', ('caisse', 'reserve'))]"/>
+                <separator/>
+                <filter name="inactifs" string="Archives" domain="[('active', '=', False)]"/>
+                <group>
+                    <filter name="groupby_type" string="Type" context="{'group_by': 'type'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_tresorerie_compte_soldes" model="ir.actions.act_window">
+        <field name="name">Soldes par compte</field>
+        <field name="res_model">tresorerie.compte</field>
+        <field name="view_mode">list,form</field>
+        <field name="view_id" ref="tresorerie_compte_view_list_soldes"/>
+        <field name="domain">[('inclure_total', '=', True)]</field>
+    </record>
+
+    <record id="action_tresorerie_compte" model="ir.actions.act_window">
+        <field name="name">Comptes de tresorerie</field>
+        <field name="res_model">tresorerie.compte</field>
+        <field name="view_mode">list,form</field>
+        <field name="view_id" ref="tresorerie_compte_view_list"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Aucun compte de tresorerie</p>
+            <p>Utiliser « Initialiser depuis les journaux » pour creer un compte par compte de banque, de caisse et de Mobile Money, puis verifier chaque fiche.</p>
+        </field>
+    </record>
+
+    <record id="action_tresorerie_compte_initialiser" model="ir.actions.server">
+        <field name="name">Initialiser depuis les journaux</field>
+        <field name="model_id" ref="model_tresorerie_compte"/>
+        <field name="state">code</field>
+        <field name="code">action = model.action_initialiser()</field>
+        <field name="group_ids" eval="[Command.link(ref('group_tresorerie_raf'))]"/>
+    </record>
+
+</odoo>

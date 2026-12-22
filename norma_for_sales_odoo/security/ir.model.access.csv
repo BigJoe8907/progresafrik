@@ -1,0 +1,10 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+
+norma_access_normalizer,CRUD Invoice Response Data Dto Norma Normalizer,model_invoice_response_data_dto,norma_for_sales_odoo.norma_normalizer,1,1,1,1
+norma_access_normalizer2,CRUD Invoice Response Data DtoV Norma Normalizer,model_invoice_response_data_dtov,norma_for_sales_odoo.norma_normalizer,1,1,1,1
+norma_access_normalizer2_public,CRUD Invoice Response Data DtoV Public,model_invoice_response_data_dtov,,1,1,1,1
+norma_access_annulation,CRUD Annulation Data Dto Norma Normalizer,model_annulation_facture_dto,norma_for_sales_odoo.norma_normalizer,1,1,1,1
+norma_access_security_elements,CRUD Security Elements Dto Norma Normalizer,model_security_elements_dto,norma_for_sales_odoo.norma_normalizer,1,1,1,1
+norma_access_normalizer_public,CRUD Invoice Response Data Dto Public,model_invoice_response_data_dto,,1,1,1,1
+norma_access_security_elements_public,CRUD Security Elements Dto Public,model_security_elements_dto,,1,1,1,1
+norma_access_security_elements_public,CRUD Security Elements Dto Public,model_security_elements_dto,,1,1,1,1

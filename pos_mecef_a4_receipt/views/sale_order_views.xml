@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+
+        <record id="pos_order_form_add_a4_print_button" model="ir.ui.view">
+            <field name="name">pos.order.form.add.a4.print.button</field>
+            <field name="model">pos.order</field>
+            <field name="inherit_id" ref="point_of_sale.view_pos_pos_form"/>
+            <field name="arch" type="xml">
+
+                <xpath expr="//header" position="inside">
+                    <button name="%(pos_mecef_a4_receipt.action_report_pos_a4_receipt)d"
+                            string="Imprimer A4"
+                            type="action"
+                            class="btn btn-primary"
+                            invisible="not is_normalized"/>
+                </xpath>
+
+            </field>
+        </record>
+
+    </data>
+</odoo>

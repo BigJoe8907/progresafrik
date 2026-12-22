@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="report_invoice_document_inherit_norma" inherit_id="account.report_invoice_document">
+        <xpath expr="//div[@id='payment_term']" position="before">
+            <t t-if="o.is_normalized and o.secu_qr_code_image">
+                <div class="row mt-4 mb-3 avoid-page-break-inside">
+                    <div class="col-12">
+                        <table style="width: 75%; border: 1px solid #000; border-collapse: collapse; font-size: 12px;">
+                            
+                            <tr style="background-color: #f1f1f1; text-align: center;">
+                                <td colspan="2" style="padding: 6px; font-weight: bold;">
+                                    <strong>MECEf Code / DGI</strong>
+                                </td>
+                            </tr>
+                            
+                            <tr style="background-color: #f9f9f9;">
+                                <td colspan="2" style="padding: 6px; text-align: center; font-weight: bold;">
+                                    <span t-if="o.secu_codemecefdgi" t-field="o.secu_codemecefdgi"/>
+                                </td>
+                            </tr>
+                            
+                            <tr>
+                                <td style="width: 60%; padding: 6px; border-top: 1px solid #000; vertical-align: top;">
+                                    <div style="margin-bottom: 8px;">
+                                        <strong>MECEf NIM :</strong>
+                                        <span t-if="o.secu_nim" t-field="o.secu_nim"/>
+                                    </div>
+                                    <div style="border-top: 1px solid #000; padding-top: 8px;">
+                                        <strong>MECEf Compteur :</strong>
+                                        <span t-if="o.secu_counters" t-field="o.secu_counters"/>
+                                    </div>
+                                    <div style="border-top: 1px solid #000; padding-top: 8px;">
+                                        <strong>MECEf Heure :</strong>
+                                        <span t-if="o.secu_datetime" t-field="o.secu_datetime"/>
+                                    </div>
+                                <td style="width: 40%; padding: 6px; border-left: 1px solid #000; border-top: 1px solid #000; text-align: center;">
+                                    <img t-att-src="'data:image/png;base64,%s' % o.secu_qr_code_image.decode('utf-8')" style="max-width: 100px; max-height: 100px; border: 1px solid #000; padding: 5px;"/>
+                                </td>
+                                </td>
+                                
+                            </tr>
+                        </table>
+                    </div>
+                </div>
+            </t>
+        </xpath>
+    </template>
+</odoo>

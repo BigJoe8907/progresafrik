@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_sale_pos_unified_report_list" model="ir.ui.view">
+        <field name="name">sale.pos.unified.report.list</field>
+        <field name="model">sale.pos.unified.report</field>
+        <field name="arch" type="xml">
+            <list string="Rapport Ventes &amp; POS" create="false" edit="false">
+                <field name="date"/>
+                <field name="order_name"/>
+                <field name="partner_ref" optional="show"/>
+                <field name="partner_id"/>
+                <field name="partner_tags" optional="show"/>
+                <field name="warehouse_id" optional="show"/>
+                <field name="seller_ref" optional="show"/>
+                <field name="seller_name" optional="show"/>
+                <field name="category_id" optional="hide"/>
+                <field name="product_id"/>
+                <field name="product_uom_qty" sum="Total Qté"/>
+                <field name="qty_available" optional="show"/>
+                <field name="price_unit"/>
+                <field name="price_subtotal" sum="Total HT" optional="show"/>
+                <field name="price_tax" sum="Total Taxe" optional="show"/>
+                <field name="price_total" sum="Total TTC"/>
+                <field name="margin" sum="Profit" optional="hide"/>
+                <field name="source" widget="badge"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_sale_pos_unified_report_pivot" model="ir.ui.view">
+        <field name="name">sale.pos.unified.report.pivot</field>
+        <field name="model">sale.pos.unified.report</field>
+        <field name="arch" type="xml">
+            <pivot string="Analyse Ventes">
+                <field name="date" interval="month" type="row"/>
+                <field name="source" type="col"/>
+                <field name="price_total" type="measure"/>
+                <field name="margin" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="view_sale_pos_unified_report_search" model="ir.ui.view">
+        <field name="name">sale.pos.unified.report.search</field>
+        <field name="model">sale.pos.unified.report</field>
+        <field name="arch" type="xml">
+            <search string="Filtres">
+                <field name="order_name"/>
+                <field name="product_id"/>
+                <field name="warehouse_id"/>
+                <field name="partner_id"/>
+                <field name="partner_ref"/>
+                <field name="seller_ref"/>
+                <field name="seller_name"/>
+                <field name="source"/>
+
+                <separator/>
+                <filter string="Ventes Standard" name="sale" domain="[('source', '=', 'sale')]"/>
+                <filter string="Point de Vente" name="pos" domain="[('source', '=', 'pos')]"/>
+
+                <separator/>
+                <filter string="Date" name="filter_date" date="date"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_sale_pos_unified_report" model="ir.actions.act_window">
+        <field name="name">Analyse Ventes &amp; POS</field>
+        <field name="res_model">sale.pos.unified.report</field>
+        <field name="view_mode">pivot,list</field>
+        <field name="search_view_id" ref="view_sale_pos_unified_report_search"/>
+    </record>
+
+    <menuitem id="menu_sale_pos_unified_report_root" name="Rapports Centralisés" parent="sale.menu_sale_report" sequence="100"/>
+    <menuitem id="menu_sale_pos_unified_report_action" name="Ventes &amp; POS Unifiées" parent="menu_sale_pos_unified_report_root" action="action_sale_pos_unified_report" sequence="1"/>
+</odoo>

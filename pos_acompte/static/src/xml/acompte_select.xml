@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates id="template" xml:space="preserve">
+
+    <t t-name="pos_acompte.AcompteSelectPopup">
+        <Dialog title="'Imputer un acompte'" size="'md'">
+            <div class="pb-2">
+                Acomptes de <span class="fw-bolder" t-out="props.partnerName"/>
+                <span t-if="props.refund"> — recréditer un acompte imputé</span>
+            </div>
+            <div class="list-group">
+                <button class="list-group-item list-group-item-action"
+                        t-foreach="props.acomptes" t-as="acompte" t-key="acompte.id"
+                        t-on-click="() => this.select(acompte)">
+                    <div class="d-flex justify-content-between">
+                        <span class="fw-bolder" t-out="acompte.name"/>
+                        <span class="fw-bolder"
+                              t-out="env.utils.formatCurrency(this.amountFor(acompte))"/>
+                    </div>
+                    <div class="d-flex justify-content-between text-muted">
+                        <span>
+                            versé le <t t-out="acompte.date"/>
+                            <t t-if="acompte.date_pickup">
+                                — retrait <t t-out="acompte.date_pickup"/>
+                            </t>
+                        </span>
+                        <span>
+                            solde <t t-out="env.utils.formatCurrency(acompte.residual)"/>
+                            sur <t t-out="env.utils.formatCurrency(acompte.amount)"/>
+                        </span>
+                    </div>
+                    <div class="text-muted" t-if="acompte.note"
+                         style="white-space: pre-wrap;" t-out="acompte.note"/>
+                </button>
+            </div>
+            <t t-set-slot="footer">
+                <button class="btn btn-secondary btn-lg"
+                        t-on-click="() => this.cancel()">
+                    Annuler
+                </button>
+            </t>
+        </Dialog>
+    </t>
+
+</templates>

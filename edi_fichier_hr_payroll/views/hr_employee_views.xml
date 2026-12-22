@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Onglet « Fichier EDI » sur la fiche salarié : IFU et nature du
+         contrat CNSS utilisés par la déclaration commune DGI-CNSS. -->
+    <record id="view_employee_form_edi" model="ir.ui.view">
+        <field name="name">hr.employee.form.edi</field>
+        <field name="model">hr.employee</field>
+        <field name="inherit_id" ref="hr.view_employee_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//notebook" position="inside">
+                <page name="edi_fichier" string="Fichier EDI"
+                      groups="hr.group_hr_user">
+                    <group>
+                        <group string="Déclaration commune DGI-CNSS">
+                            <field name="edi_ifu"/>
+                            <field name="edi_cnss_contract_nature"/>
+                        </group>
+                    </group>
+                    <div class="text-muted">
+                        Ces informations, avec le n° de sécurité sociale
+                        (onglet Informations privées) et la date de début
+                        du contrat, alimentent la déclaration commune
+                        DGI-CNSS générée par le module « Fichier EDI ».
+                    </div>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

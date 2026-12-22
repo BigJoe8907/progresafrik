@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Vue simplifiée : pas de bouton action pour éviter le circular reference -->
+    <!-- L'accès au wizard se fait via le menu Comptabilité → Reporting -->
+</odoo>

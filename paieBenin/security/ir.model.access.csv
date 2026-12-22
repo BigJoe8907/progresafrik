@@ -1,0 +1,9 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_benin_payroll_import_wizard,benin.payroll.import.wizard,model_benin_payroll_import_wizard,hr_payroll.group_hr_payroll_user,1,1,1,1
+access_benin_payroll_mass_update_wizard,benin.payroll.mass.update.wizard,model_benin_payroll_mass_update_wizard,hr_payroll.group_hr_payroll_user,1,1,1,1
+access_benin_overtime_entry_wizard,benin.overtime.entry.wizard,model_benin_overtime_entry_wizard,hr_payroll.group_hr_payroll_user,1,1,1,1
+access_benin_overtime_entry_line,benin.overtime.entry.line,model_benin_overtime_entry_line,hr_payroll.group_hr_payroll_user,1,1,1,1
+access_bj_its_bracket_user,bj.its.bracket.user,model_bj_its_bracket,hr_payroll.group_hr_payroll_user,1,0,0,0
+access_bj_its_bracket_manager,bj.its.bracket.manager,model_bj_its_bracket,hr_payroll.group_hr_payroll_manager,1,1,1,1
+access_bj_avantage_forfait_user,bj.avantage.forfait.user,model_bj_avantage_forfait,hr_payroll.group_hr_payroll_user,1,0,0,0
+access_bj_avantage_forfait_manager,bj.avantage.forfait.manager,model_bj_avantage_forfait,hr_payroll.group_hr_payroll_manager,1,1,1,1

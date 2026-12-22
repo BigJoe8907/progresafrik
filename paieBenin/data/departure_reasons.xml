@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Motifs de rupture du Code du travail béninois.
+
+         Odoo n'en livre que trois, en anglais : « Fired », « Resigned »,
+         « Retired ». C'est insuffisant pour piloter des règles d'indemnités,
+         qui diffèrent selon que la rupture est un licenciement pour motif
+         personnel, économique ou pour faute lourde — le préavis n'étant pas
+         dû dans tous les cas, l'indemnité de licenciement non plus.
+
+         Ces motifs complètent la liste d'Odoo plutôt que de la doubler : le
+         circuit standard de départ continue de fonctionner, et c'est le code
+         technique porté par chacun qui déterminera les droits, jamais le
+         libellé affiché.
+
+         noupdate="1" : une fois créés, ces motifs appartiennent au dossier.
+         Les renommer, en archiver ou en ajouter ne sera pas défait par une
+         mise à jour du module. -->
+    <data noupdate="1">
+
+        <record id="departure_licenciement_personnel" model="hr.departure.reason">
+            <field name="name">Licenciement pour motif personnel</field>
+            <field name="bj_code">licenciement_personnel</field>
+            <field name="sequence">10</field>
+        </record>
+
+        <record id="departure_licenciement_economique" model="hr.departure.reason">
+            <field name="name">Licenciement pour motif économique</field>
+            <field name="bj_code">licenciement_economique</field>
+            <field name="sequence">11</field>
+        </record>
+
+        <record id="departure_faute_lourde" model="hr.departure.reason">
+            <field name="name">Licenciement pour faute lourde</field>
+            <field name="bj_code">faute_lourde</field>
+            <field name="sequence">12</field>
+        </record>
+
+        <record id="departure_demission" model="hr.departure.reason">
+            <field name="name">Démission</field>
+            <field name="bj_code">demission</field>
+            <field name="sequence">13</field>
+        </record>
+
+        <record id="departure_fin_cdd" model="hr.departure.reason">
+            <field name="name">Fin de contrat à durée déterminée</field>
+            <field name="bj_code">fin_cdd</field>
+            <field name="sequence">14</field>
+        </record>
+
+        <record id="departure_commun_accord" model="hr.departure.reason">
+            <field name="name">Rupture d'un commun accord</field>
+            <field name="bj_code">commun_accord</field>
+            <field name="sequence">15</field>
+        </record>
+
+        <record id="departure_retraite" model="hr.departure.reason">
+            <field name="name">Départ à la retraite</field>
+            <field name="bj_code">retraite</field>
+            <field name="sequence">16</field>
+        </record>
+
+        <record id="departure_deces" model="hr.departure.reason">
+            <field name="name">Décès</field>
+            <field name="bj_code">deces</field>
+            <field name="sequence">17</field>
+        </record>
+
+        <record id="departure_fin_essai" model="hr.departure.reason">
+            <field name="name">Fin de période d'essai</field>
+            <field name="bj_code">fin_essai</field>
+            <field name="sequence">18</field>
+        </record>
+
+        <!-- Ni démission ni licenciement : le salarié reste dans le groupe.
+             Ni préavis, ni indemnité de licenciement, et l'ancienneté se
+             poursuit. Le cas se présente entre les trois sociétés. -->
+        <record id="departure_mutation_groupe" model="hr.departure.reason">
+            <field name="name">Mutation intra-groupe</field>
+            <field name="bj_code">mutation_groupe</field>
+            <field name="sequence">19</field>
+        </record>
+
+    </data>
+</odoo>

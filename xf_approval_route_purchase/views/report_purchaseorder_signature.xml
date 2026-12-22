@@ -1,0 +1,42 @@
+<odoo>
+    <template
+        id="report_purchaseorder_document_signature"
+        inherit_id="purchase.report_purchaseorder_document"
+    >
+        <xpath expr="//div[@class='page']" position="inside">
+
+            <t t-if="o.get_actual_approvers() and not env['ir.module.module'].search([('name', '=', 'purchase_order_signatures'), ('state','=','installed')], limit=1)">
+                <!-- (Payment ribbon removed for UI-only display) -->
+                <div style="margin-top:40px;">
+                    <h3>Signatures des approbateurs</h3>
+
+                    <table class="table table-sm" style="width:100%; text-align:center;">
+                        <tr>
+                            <t t-foreach="o.get_display_approvers()" t-as="emp">
+                                <div style="margin-top:5px; display:inline-block; width:30%; text-align:center;">
+                                    <t t-if="emp.signature">
+                                        <img t-att-src="'data:image/png;base64,%s' % emp.signature" style="max-height:50px;"/>
+                                    </t>
+                                    <div style="margin-top:6px;">
+                                        <strong><t t-esc="emp.name"/></strong><br/>
+                                        <t t-if="emp.job_id and emp.job_id.name">
+                                            <small><t t-esc="emp.job_id.name"/></small><br/>
+                                        </t>
+                                        <t t-if="o.get_approval_datetime(emp)">
+                                            <small><t t-esc="o.get_approval_datetime(emp)"/></small>
+                                        </t>
+                                    </div>
+                                </div>
+                            </t>
+
+
+
+
+                        </tr>
+                    </table>
+                </div>
+            </t>
+
+        </xpath>
+    </template>
+</odoo>

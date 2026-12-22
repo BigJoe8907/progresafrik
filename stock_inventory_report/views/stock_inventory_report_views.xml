@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Form -->
+    <record id="view_stock_inventory_report_form" model="ir.ui.view">
+        <field name="name">stock.inventory.report.form</field>
+        <field name="model">stock.inventory.report</field>
+        <field name="arch" type="xml">
+            <form string="Rapport d'inventaire">
+                <header>
+                    <button name="action_print_report" type="object"
+                            string="Imprimer" class="btn-primary" icon="fa-print"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name" readonly="1"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="date"/>
+                            <field name="user_id"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                        <group>
+                            <field name="line_count"/>
+                            <field name="diff_count"/>
+                            <field name="total_diff_value"/>
+                            <field name="currency_id" invisible="1"/>
+                            <field name="note"/>
+                            <field name="excluded_category_ids" widget="many2many_tags"
+                                   options="{'no_create': True}"
+                                   placeholder="Catégories à ne pas imprimer…"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Lignes d'inventaire">
+                            <field name="line_ids">
+                                <list editable="bottom" create="0">
+                                    <field name="product_id"/>
+                                    <field name="category_id" optional="show"/>
+                                    <field name="location_id"/>
+                                    <field name="lot_id" optional="show"/>
+                                    <field name="product_uom_id" optional="hide"/>
+                                    <field name="unit_cost"/>
+                                    <field name="theoretical_qty"/>
+                                    <field name="theoretical_value"/>
+                                    <field name="counted_qty"/>
+                                    <field name="counted_value"/>
+                                    <field name="diff_qty"
+                                           decoration-danger="diff_qty &lt; 0"
+                                           decoration-success="diff_qty &gt; 0"/>
+                                    <field name="diff_value"/>
+                                    <field name="diff_type" string="Type d'écart"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- List -->
+    <record id="view_stock_inventory_report_list" model="ir.ui.view">
+        <field name="name">stock.inventory.report.list</field>
+        <field name="model">stock.inventory.report</field>
+        <field name="arch" type="xml">
+            <list string="Rapports d'inventaire">
+                <field name="name"/>
+                <field name="date"/>
+                <field name="user_id"/>
+                <field name="line_count"/>
+                <field name="diff_count"/>
+                <field name="total_diff_value"/>
+                <field name="currency_id" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_stock_inventory_report_search" model="ir.ui.view">
+        <field name="name">stock.inventory.report.search</field>
+        <field name="model">stock.inventory.report</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="user_id"/>
+                <filter name="with_diff" string="Avec écarts"
+                        domain="[('diff_count', '&gt;', 0)]"/>
+                <separator/>
+                <filter name="g_user" string="Réalisé par"
+                        context="{'group_by': 'user_id'}"/>
+                <filter name="g_date" string="Date"
+                        context="{'group_by': 'date'}"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_stock_inventory_report" model="ir.actions.act_window">
+        <field name="name">Rapports d'inventaire</field>
+        <field name="res_model">stock.inventory.report</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_stock_inventory_report_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Aucun rapport d'inventaire</p>
+            <p>Depuis les Ajustements d'inventaire, sélectionnez les lignes
+               comptées puis utilisez l'action « Rapport d'inventaire ».</p>
+        </field>
+    </record>
+
+    <menuitem id="menu_stock_inventory_report"
+              name="Rapports d'inventaire"
+              parent="stock.menu_warehouse_report"
+              action="action_stock_inventory_report"
+              sequence="50"/>
+
+</odoo>

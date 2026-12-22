@@ -1,0 +1,30 @@
+<odoo>
+    <record id="view_employee_form_signature" model="ir.ui.view">
+        <field name="name">hr.employee.form.signature</field>
+        <field name="model">hr.employee</field>
+        <field name="inherit_id" ref="hr.view_employee_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//notebook" position="inside">
+                <page string="Signature">
+                    <group>
+
+                        <field name="signature"
+                               widget="signature"
+                               modifiers="{'invisible': [('signature_mode','!=','draw')]}"/>
+
+                        <field name="signature"
+                               widget="image"
+                               class="oe_avatar"
+                               modifiers="{'invisible': [('signature_mode','!=','upload')]}"/>
+
+                        <button type="object"
+                                name="clear_signature"
+                                string="Effacer la signature"
+                                class="btn btn-secondary"
+                                modifiers="{'invisible': [('signature','=',False)]}"/>
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+</odoo>

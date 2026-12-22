@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!--
+        Sur les factures fournisseurs ET clients :
+        - Le champ « Taxe retenue » (sous le partenaire) désigne la
+          taxe de retenue à la source appliquée au règlement : retenue
+          opérée par nous (achats) ou subie de la part du client (ventes).
+          Vide = aucune retenue. Dès qu'il est renseigné, l'AIB total,
+          l'AIB déjà retenu et l'AIB restant à prélever s'affichent.
+        - La retenue est intégrée aux paiements (au prorata en cas de
+          paiement partiel). L'onglet « Retenues AIB » liste chaque
+          retenue prélevée, avec la possibilité de l'annuler.
+        - Le bouton « Comptabiliser la retenue AIB » sert aux paiements
+          enregistrés à part (OD manuelle).
+    -->
+    <record id="view_move_form_aib_payment" model="ir.ui.view">
+        <field name="name">account.move.form.aib.payment</field>
+        <field name="model">account.move</field>
+        <field name="inherit_id" ref="account.view_move_form"/>
+        <field name="arch" type="xml">
+
+            <!-- Boutons AIB dans le bandeau -->
+            <xpath expr="//header" position="inside">
+                <button name="action_process_aib_payment_manual"
+                        type="object"
+                        string="Comptabiliser la retenue à la source"
+                        class="btn-secondary"
+                        invisible="move_type not in ('in_invoice', 'in_refund', 'out_invoice', 'out_refund')
+                                or not withholding_tax_ids
+                                or aib_payment_processed
+                                or state != 'posted'"/>
+                <button name="action_cancel_aib_payment"
+                        type="object"
+                        string="Annuler la dernière retenue"
+                        class="btn-secondary"
+                        confirm="La dernière retenue sera annulée, ainsi que le paiement ou l'OD qui la porte. La part correspondante de la facture redeviendra à régler. Confirmer ?"
+                        invisible="move_type not in ('in_invoice', 'in_refund', 'out_invoice', 'out_refund')
+                                or aib_withholding_count == 0"/>
+            </xpath>
+
+            <!-- Champs AIB insérés juste sous le fournisseur (le champ
+                 visible de la feuille, pas une éventuelle occurrence
+                 technique cachée ailleurs dans la vue) -->
+            <xpath expr="//sheet//field[@name='partner_id']" position="after">
+                <field name="aib_withholding_count" invisible="1"/>
+                <field name="aib_payment_processed" invisible="1"/>
+                <field name="aib_withholding_required" invisible="1"/>
+                <!-- Groupe dédié : garantit l'affichage des libellés
+                     (« Taxe retenue », montants) quel que soit le
+                     conteneur du champ Fournisseur dans la vue native. -->
+                <group name="edi_withholding" col="2"
+                       invisible="move_type not in ('in_invoice', 'in_refund', 'out_invoice', 'out_refund')">
+                    <field name="withholding_tax_ids"
+                           string="Taxes retenues"
+                           widget="many2many_tags"
+                           options="{'no_create': True}"
+                           required="aib_withholding_required and move_type in ('in_invoice', 'in_refund', 'out_invoice', 'out_refund')"/>
+                    <field name="aib_withholding_base"
+                           string="Base de la retenue (HT)"
+                           invisible="not withholding_tax_ids"/>
+                    <field name="aib_payment_amount"
+                           string="Retenue totale"
+                           invisible="not withholding_tax_ids"/>
+                    <field name="aib_withheld_amount"
+                           string="Déjà retenu"
+                           invisible="not withholding_tax_ids or aib_withholding_count == 0"/>
+                    <field name="aib_remaining_amount"
+                           string="Restant à prélever"
+                           decoration-warning="aib_remaining_amount > 0 and aib_withholding_count > 0"
+                           decoration-success="aib_remaining_amount == 0 and aib_withholding_count > 0"
+                           invisible="not withholding_tax_ids"/>
+                    <field name="aib_withholding_summary" nolabel="1" colspan="2"
+                           invisible="not aib_withholding_summary"/>
+                </group>
+            </xpath>
+
+            <!-- Onglet : détail des retenues prélevées -->
+            <xpath expr="//notebook" position="inside">
+                <page name="aib_withholdings" string="Retenues à la source"
+                      invisible="move_type not in ('in_invoice', 'in_refund', 'out_invoice', 'out_refund') or aib_withholding_count == 0">
+                    <field name="aib_withholding_ids">
+                        <list create="false" edit="false" delete="false">
+                            <field name="date"/>
+                            <field name="tax_id"/>
+                            <field name="origin"/>
+                            <field name="paid_amount" sum="Total"/>
+                            <field name="base_amount" sum="Total"/>
+                            <field name="amount" sum="Total"/>
+                            <field name="entry_move_id"/>
+                            <field name="currency_id" column_invisible="1"/>
+                            <button name="action_open_entry" type="object"
+                                    icon="fa-external-link"
+                                    title="Ouvrir l'écriture"/>
+                            <button name="action_cancel" type="object"
+                                    icon="fa-undo"
+                                    title="Annuler cette retenue"
+                                    confirm="Cette retenue sera annulée, ainsi que le paiement ou l'OD qui la porte. Confirmer ?"/>
+                        </list>
+                    </field>
+                </page>
+            </xpath>
+
+        </field>
+    </record>
+
+</odoo>

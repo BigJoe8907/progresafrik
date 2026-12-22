@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="tresorerie_recurrent_view_list" model="ir.ui.view">
+        <field name="name">tresorerie.recurrent.list</field>
+        <field name="model">tresorerie.recurrent</field>
+        <field name="arch" type="xml">
+            <list string="Depenses recurrentes">
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="remplacement" optional="show"/>
+                <field name="partner_id"/>
+                <field name="compte_dette_ids" widget="many2many_tags" optional="hide"/>
+                <field name="rubrique_id"/>
+                <field name="priorite"/>
+                <field name="montant" sum="Total"/>
+                <field name="periodicite"/>
+                <field name="jour_echeance"/>
+                <field name="date_debut" optional="hide"/>
+                <field name="date_fin" optional="show"/>
+                <field name="currency_id" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="tresorerie_recurrent_view_form" model="ir.ui.view">
+        <field name="name">tresorerie.recurrent.form</field>
+        <field name="model">tresorerie.recurrent</field>
+        <field name="arch" type="xml">
+            <form string="Depense recurrente">
+                <sheet>
+                    <widget name="web_ribbon" title="Archive" bg_color="text-bg-danger" invisible="active"/>
+                    <div class="oe_title">
+                        <h1><field name="name" placeholder="ex. Electricite SBEE"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="remplacement" widget="radio"/>
+                            <field name="partner_id" required="remplacement == 'facture'"/>
+                            <field name="compte_dette_ids" widget="many2many_tags"
+                                   invisible="remplacement != 'ecriture'"
+                                   required="remplacement == 'ecriture'"/>
+                            <field name="rubrique_id"/>
+                            <field name="priorite"/>
+                            <field name="montant"/>
+                            <field name="compte_id"/>
+                        </group>
+                        <group>
+                            <field name="periodicite"/>
+                            <field name="jour_echeance"/>
+                            <field name="date_debut"/>
+                            <field name="date_fin"/>
+                            <field name="decalage_facture"/>
+                            <field name="compte_charge_ids" widget="many2many_tags"
+                                   invisible="remplacement != 'facture'"/>
+                            <field name="active" invisible="1"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                            <field name="currency_id" invisible="1"/>
+                        </group>
+                    </group>
+                    <p class="text-muted" invisible="remplacement != 'facture'">
+                        Des qu'une facture de ce fournisseur (et de cette nature, si des comptes de charge sont indiques) est comptabilisee
+                        sur la periode, elle remplace l'estimation : son reste a payer entre dans le plan, et une facture integralement
+                        compensee n'y entre plus.
+                    </p>
+                    <p class="text-muted" invisible="remplacement != 'ecriture'">
+                        Des que l'ecriture qui constate la dette (paie, declaration CNSS ou ITS) est comptabilisee au credit de l'un des
+                        comptes de dette sur la periode, elle remplace l'estimation. Le reste du se lit sur le solde de ces comptes et reste
+                        prevu jusqu'a son reglement ; ces comptes sortent des dettes fournisseurs du plan pour ne pas etre comptes deux fois.
+                    </p>
+                    <field name="note" placeholder="Notes..."/>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_tresorerie_recurrent" model="ir.actions.act_window">
+        <field name="name">Depenses recurrentes</field>
+        <field name="res_model">tresorerie.recurrent</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Aucune depense recurrente</p>
+            <p>Loyer, SBEE, SONEB, honoraires OLA, abonnements, carburant : une estimation par periode, remplacee par la facture reelle.
+               Paie, CNSS, ITS : une estimation remplacee par l'ecriture comptable qui constate la dette.</p>
+        </field>
+    </record>
+
+</odoo>

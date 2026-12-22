@@ -1,0 +1,262 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_cheque_bancaire_form" model="ir.ui.view">
+        <field name="name">cheque.bancaire.form</field>
+        <field name="model">cheque.bancaire</field>
+        <field name="arch" type="xml">
+            <form string="Cheque">
+                <header>
+                    <button name="action_liberer" type="object"
+                            string="Liberer"
+                            invisible="state not in ('affecte', 'emis')"
+                            help="Detache le cheque de son paiement et le remet a disposition."/>
+                    <button name="action_assistant_rejeter" type="object"
+                            string="Rejet bancaire"
+                            invisible="state not in ('emis', 'encaisse')"
+                            groups="cheques_bancaires.group_cheque_responsable"
+                            help="Cheque refuse ou retourne impaye par la banque : motif, PV et cheque de remplacement."/>
+                    <button name="action_assistant_annuler" type="object"
+                            string="Annuler / remplacer"
+                            invisible="state in ('encaisse', 'annule', 'rejete')"
+                            groups="cheques_bancaires.group_cheque_responsable"
+                            help="Cheque mal libelle, perdu ou deteriore : le numero reste dans la sequence avec son motif et son PV."/>
+                    <button name="action_remettre_disponible" type="object"
+                            string="Remettre disponible"
+                            invisible="state != 'annule' or remplace_par_id"
+                            groups="cheques_bancaires.group_cheque_responsable"/>
+                    <field name="state" widget="statusbar"
+                           statusbar_visible="disponible,affecte,emis,encaisse"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_voir_paiement" type="object"
+                                class="oe_stat_button" icon="fa-money"
+                                invisible="not payment_id and not payment_origine_id">
+                            <span class="o_stat_text">Paiement</span>
+                        </button>
+                    </div>
+                    <widget name="web_ribbon" title="Portage" bg_color="text-bg-info"
+                            invisible="not pour_compte_de_id"/>
+                    <div class="oe_title">
+                        <label for="numero"/>
+                        <h1><field name="numero" placeholder="Numero du cheque"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="sens"/>
+                            <field name="carnet_id"
+                                   invisible="sens != 'emis'"
+                                   readonly="state != 'disponible'"/>
+                            <field name="journal_id"
+                                   readonly="carnet_id"/>
+                            <field name="serie" readonly="1"/>
+                            <field name="type_cheque" invisible="sens != 'emis'"/>
+                            <field name="pour_compte_de_id"
+                                   invisible="not pour_compte_de_id"/>
+                            <field name="bank_id"/>
+                            <field name="company_id" invisible="1"/>
+                            <field name="currency_id" invisible="1"/>
+                        </group>
+                        <group>
+                            <field name="partner_id"/>
+                            <field name="montant"/>
+                            <field name="montant_lettres"
+                                   invisible="not montant or sens != 'emis'"/>
+                            <field name="date_emission"/>
+                            <field name="date_echeance"/>
+                            <field name="date_encaissement"
+                                   invisible="state != 'encaisse'"/>
+                        </group>
+                    </group>
+                    <group string="Decharge du beneficiaire"
+                           invisible="not decharge_requise">
+                        <group>
+                            <field name="decharge_requise" invisible="1"/>
+                            <field name="decharge_manquante" invisible="1"/>
+                            <div class="alert alert-danger" role="alert" colspan="2"
+                                 invisible="not decharge_manquante">
+                                Cheque au porteur remis sans decharge : joignez
+                                la decharge signee du beneficiaire.
+                            </div>
+                            <field name="decharge_fichier"
+                                   filename="decharge_nom_fichier"/>
+                            <field name="decharge_nom_fichier" invisible="1"/>
+                        </group>
+                        <group>
+                            <field name="decharge_date"/>
+                            <field name="decharge_signataire"/>
+                        </group>
+                    </group>
+                    <group string="Annulation / rejet"
+                           invisible="not motif and not payment_origine_id and not remplace_par_id">
+                        <group>
+                            <field name="motif"/>
+                            <field name="pv_fichier" filename="pv_nom_fichier"/>
+                            <field name="pv_nom_fichier" invisible="1"/>
+                        </group>
+                        <group>
+                            <field name="payment_origine_id"
+                                   invisible="not payment_origine_id"/>
+                            <field name="remplace_par_id"
+                                   invisible="not remplace_par_id"/>
+                        </group>
+                    </group>
+                    <group string="Rattachements">
+                        <field name="payment_id" readonly="1"/>
+                        <field name="remplace_id" invisible="not remplace_id"/>
+                        <field name="statement_line_id" readonly="1"/>
+                    </group>
+                    <group string="Note">
+                        <field name="note" nolabel="1" placeholder="Motif d'annulation, incident, remarque..."/>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_cheque_bancaire_list" model="ir.ui.view">
+        <field name="name">cheque.bancaire.list</field>
+        <field name="model">cheque.bancaire</field>
+        <field name="arch" type="xml">
+            <list string="Cheques"
+                  decoration-success="state == 'encaisse'"
+                  decoration-muted="state in ('annule', 'disponible')"
+                  decoration-danger="state == 'rejete' or decharge_manquante">
+                <field name="serie" optional="show"/>
+                <field name="numero"/>
+                <field name="sens" optional="show"/>
+                <field name="type_cheque" optional="show"/>
+                <field name="pour_compte_de_id" optional="show"/>
+                <field name="journal_id" optional="show"/>
+                <field name="carnet_id" optional="hide"/>
+                <field name="bank_id" optional="hide"/>
+                <field name="partner_id"/>
+                <field name="date_emission"/>
+                <field name="date_echeance" optional="hide"/>
+                <field name="montant" sum="Total"/>
+                <field name="montant_lettres" optional="hide"/>
+                <field name="decharge_manquante" optional="hide"/>
+                <field name="motif" optional="hide"/>
+                <field name="remplace_par_id" optional="hide"/>
+                <field name="payment_id" optional="hide"/>
+                <field name="statement_line_id" optional="hide"/>
+                <field name="state" widget="badge"
+                       decoration-success="state == 'encaisse'"
+                       decoration-info="state == 'emis'"
+                       decoration-warning="state == 'affecte'"
+                       decoration-danger="state == 'rejete'"/>
+                <field name="currency_id" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_cheque_bancaire_search" model="ir.ui.view">
+        <field name="name">cheque.bancaire.search</field>
+        <field name="model">cheque.bancaire</field>
+        <field name="arch" type="xml">
+            <search string="Cheques">
+                <field name="numero"/>
+                <field name="partner_id"/>
+                <field name="journal_id"/>
+                <field name="carnet_id"/>
+                <field name="pour_compte_de_id"/>
+                <filter name="disponibles" string="Disponibles"
+                        domain="[('state', '=', 'disponible')]"/>
+                <filter name="en_circulation" string="En circulation"
+                        domain="[('state', 'in', ('affecte', 'emis'))]"/>
+                <filter name="encaisses" string="Encaisses"
+                        domain="[('state', '=', 'encaisse')]"/>
+                <filter name="rejetes" string="Rejetes"
+                        domain="[('state', '=', 'rejete')]"/>
+                <filter name="annules" string="Annules"
+                        domain="[('state', '=', 'annule')]"/>
+                <separator/>
+                <filter name="portage" string="Portage (pour le compte d'un tiers)"
+                        domain="[('pour_compte_de_id', '!=', False)]"/>
+                <filter name="propres" string="Cheques propres"
+                        domain="[('pour_compte_de_id', '=', False)]"/>
+                <separator/>
+                <filter name="barres" string="Barres"
+                        domain="[('type_cheque', '=', 'barre')]"/>
+                <filter name="porteur" string="Au porteur"
+                        domain="[('type_cheque', '=', 'porteur')]"/>
+                <filter name="sans_decharge" string="Porteur sans decharge"
+                        domain="[('decharge_manquante', '=', True)]"/>
+                <separator/>
+                <filter name="emis" string="Emis"
+                        domain="[('sens', '=', 'emis')]"/>
+                <filter name="recus" string="Recus"
+                        domain="[('sens', '=', 'recu')]"/>
+                <separator/>
+                <filter name="echus" string="Echeance depassee"
+                        domain="[('date_echeance', '&lt;', context_today().strftime('%Y-%m-%d')),
+                                 ('state', 'in', ('affecte', 'emis'))]"/>
+                <separator/>
+                <filter name="par_etat" string="Etat" domain="[]"
+                        context="{'group_by': 'state'}"/>
+                <filter name="par_journal" string="Journal" domain="[]"
+                        context="{'group_by': 'journal_id'}"/>
+                <filter name="par_tiers" string="Tiers" domain="[]"
+                        context="{'group_by': 'partner_id'}"/>
+                <filter name="par_carnet" string="Carnet" domain="[]"
+                        context="{'group_by': 'carnet_id'}"/>
+                <filter name="par_mandant" string="Pour le compte de" domain="[]"
+                        context="{'group_by': 'pour_compte_de_id'}"/>
+                <filter name="par_type" string="Type de cheque" domain="[]"
+                        context="{'group_by': 'type_cheque'}"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_cheque_bancaire" model="ir.actions.act_window">
+        <field name="name">Cheques</field>
+        <field name="res_model">cheque.bancaire</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{'search_default_en_circulation': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Aucun cheque au registre</p>
+            <p>
+                Les cheques emis sont generes depuis un carnet. Les cheques
+                recus des clients se saisissent ici, avec la banque tiree et
+                le tireur.
+            </p>
+        </field>
+    </record>
+
+    <!-- Cheques tires pour le compte d'un mandant : source du bloc « cheques
+         remis non debites » de l'etat de tresorerie du portage. -->
+    <record id="action_cheque_portage" model="ir.actions.act_window">
+        <field name="name">Cheques du portage</field>
+        <field name="res_model">cheque.bancaire</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('pour_compte_de_id', '!=', False)]</field>
+        <field name="context">{'search_default_en_circulation': 1, 'search_default_par_carnet': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Aucun cheque de portage</p>
+            <p>
+                Les cheques des carnets tires pour le compte d'un tiers
+                apparaissent ici. Retirez le filtre « En circulation » pour
+                voir aussi les cheques encaisses, annules et rejetes.
+            </p>
+        </field>
+    </record>
+
+    <record id="action_cheque_recu" model="ir.actions.act_window">
+        <field name="name">Cheques recus</field>
+        <field name="res_model">cheque.bancaire</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('sens', '=', 'recu')]</field>
+        <field name="context">{'default_sens': 'recu', 'default_state': 'emis'}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Enregistrer un cheque recu</p>
+            <p>
+                Saisissez le numero porte par le cheque du client, sa banque
+                et le tireur : le numero devient selectionnable a
+                l'encaissement et servira au rapprochement.
+            </p>
+        </field>
+    </record>
+
+</odoo>

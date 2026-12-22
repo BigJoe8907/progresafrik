@@ -1,0 +1,338 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- ===================== Fonds de caisse ===================== -->
+    <record id="cash_fund_view_form" model="ir.ui.view">
+        <field name="name">cash.fund.form</field>
+        <field name="model">cash.fund</field>
+        <field name="arch" type="xml">
+            <form string="Fonds de caisse">
+                <header>
+                    <button name="action_generate_reference_lines"
+                            type="object" string="Générer le billetage"
+                            invisible="is_constituted"/>
+                    <button name="action_constitute" type="object"
+                            string="Constituer le fonds" class="btn-primary"
+                            invisible="is_constituted"
+                            confirm="Constituer le fonds de caisse ? Deux écritures seront passées via le compte 585001 (sortie de la réserve, constitution du fonds) et le stock de la réserve diminuera des coupures remises."/>
+                    <button name="action_new_bon" type="object"
+                            string="Nouveau bon de réapprovisionnement"
+                            invisible="not is_constituted"/>
+                </header>
+                <sheet>
+                    <widget name="web_ribbon" title="Constitué"
+                            bg_color="text-bg-success"
+                            invisible="not is_constituted"/>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_moves" type="object"
+                                class="oe_stat_button" icon="fa-book"
+                                invisible="move_count == 0">
+                            <field name="move_count" widget="statinfo"
+                                   string="Écritures"/>
+                        </button>
+                    </div>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name" placeholder="Fonds de caisse Boutique 1"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="reserve_id"
+                                   options="{'no_create': True}"/>
+                            <field name="pos_config_id"
+                                   options="{'no_create': True}"/>
+                            <field name="account_id"
+                                   readonly="is_constituted"
+                                   options="{'no_create': True}"/>
+                        </group>
+                        <group>
+                            <field name="reference_amount"/>
+                            <field name="cashier_ids" widget="many2many_tags"
+                                   options="{'no_create': True}"/>
+                            <field name="is_constituted" invisible="1"/>
+                            <field name="constitution_move_id"
+                                   invisible="not is_constituted"/>
+                            <field name="currency_id" invisible="1"/>
+                            <field name="company_id"
+                                   groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page name="reference" string="Composition de référence">
+                            <field name="reference_line_ids">
+                                <list editable="bottom">
+                                    <field name="denom"/>
+                                    <field name="qty_available" readonly="1"/>
+                                    <field name="qty"/>
+                                    <field name="amount" sum="Total"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                    <field name="denom_value" column_invisible="1"/>
+                                </list>
+                            </field>
+                            <p class="text-muted">
+                                Composition permanente que la caisse doit
+                                contenir en début de journée (procédure
+                                CAI-002). Le fonds de caisse est une
+                                <b>avance</b> pour le rendu de monnaie : ce
+                                n'est <b>pas une recette</b>.
+                            </p>
+                        </page>
+                        <page name="counts" string="Comptages">
+                            <field name="count_ids" readonly="1">
+                                <list create="0" delete="0"
+                                      decoration-warning="difference != 0">
+                                    <field name="date"/>
+                                    <field name="origin"/>
+                                    <field name="session_id" optional="show"/>
+                                    <field name="user_id"/>
+                                    <field name="theoretical_amount"/>
+                                    <field name="amount"/>
+                                    <field name="difference"/>
+                                    <field name="currency_id"
+                                           column_invisible="1"/>
+                                </list>
+                            </field>
+                            <p class="text-muted">
+                                Chaque ouverture de caisse enregistre le
+                                billetage saisi par la caissière : c'est ce
+                                qu'elle a <b>réellement en main</b>, et cela
+                                devient le point de départ de la composition
+                                du fonds. L'<b>écart</b> mesure la dérive par
+                                rapport à la composition attendue — un écart
+                                récurrent signale un fonds qui se vide ou un
+                                comptage approximatif.
+                            </p>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="cash_fund_view_list" model="ir.ui.view">
+        <field name="name">cash.fund.list</field>
+        <field name="model">cash.fund</field>
+        <field name="arch" type="xml">
+            <list string="Fonds de caisse">
+                <field name="name"/>
+                <field name="pos_config_id" optional="show"/>
+                <field name="account_id"/>
+                <field name="reference_amount" sum="Total"/>
+                <field name="is_constituted" widget="boolean_toggle"/>
+                <field name="currency_id" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_cash_fund" model="ir.actions.act_window">
+        <field name="name">Fonds de caisse</field>
+        <field name="res_model">cash.fund</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Définissez les fonds de caisse</p>
+            <p>Un fonds par caisse, avec sa composition de référence et son
+               compte dédié (57120x).</p>
+        </field>
+    </record>
+
+    <!-- ============ Bon de réapprovisionnement ============ -->
+    <record id="cash_fund_replenishment_view_form" model="ir.ui.view">
+        <field name="name">cash.fund.replenishment.form</field>
+        <field name="model">cash.fund.replenishment</field>
+        <field name="arch" type="xml">
+            <form string="Bon de réapprovisionnement du fonds de caisse">
+                <header>
+                    <button name="action_generate_lines" type="object"
+                            string="Générer le billetage"
+                            invisible="state != 'draft'"/>
+                    <button name="action_emit" type="object"
+                            string="Émettre le bon" class="btn-primary"
+                            invisible="state != 'draft'"/>
+                    <button name="action_execute" type="object"
+                            string="Exécuter (remise des espèces)"
+                            class="btn-primary"
+                            invisible="state != 'emitted'"/>
+                    <button name="action_cancel" type="object" string="Annuler"
+                            invisible="state in ('done', 'cancel')"/>
+                    <button name="action_reset_draft" type="object"
+                            string="Remettre en brouillon"
+                            invisible="state != 'cancel'"/>
+                    <field name="state" widget="statusbar"
+                           statusbar_visible="draft,emitted,done"/>
+                </header>
+                <sheet>
+                    <widget name="web_ribbon" title="Exécuté"
+                            bg_color="text-bg-success"
+                            invisible="state != 'done'"/>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_moves" type="object"
+                                class="oe_stat_button" icon="fa-book"
+                                invisible="move_count == 0">
+                            <field name="move_count" widget="statinfo"
+                                   string="Écritures"/>
+                        </button>
+                    </div>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name" readonly="1"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="fund_id" readonly="state != 'draft'"
+                                   options="{'no_create': True}"/>
+                            <field name="cashier_id" readonly="state != 'draft'"/>
+                            <field name="date" readonly="state != 'draft'"/>
+                        </group>
+                        <group>
+                            <field name="amount_remis"/>
+                            <field name="amount_demande"/>
+                            <field name="amount_difference"
+                                   decoration-danger="amount_difference != 0"
+                                   decoration-bf="amount_difference != 0"/>
+                            <field name="is_balanced" invisible="1"/>
+                            <field name="emitted_by_id"
+                                   invisible="state == 'draft'"/>
+                            <field name="executed_by_id"
+                                   invisible="state != 'done'"/>
+                            <field name="execution_date"
+                                   invisible="state != 'done'"/>
+                            <field name="currency_id" invisible="1"/>
+                        </group>
+                    </group>
+                    <div class="alert alert-warning" role="alert"
+                         invisible="is_balanced or not line_ids">
+                        <strong>Le montant servi diffère de celui remis.</strong>
+                        Rendre <b>moins</b> que les espèces remises réduit
+                        durablement le fonds de caisse et laisse la différence
+                        en réserve ; rendre <b>plus</b> l'augmente. Ce n'est
+                        pas bloquant, mais l'écart doit être voulu : à montant
+                        égal, il s'agit d'un simple échange de coupures.
+                    </div>
+                    <notebook>
+                        <page name="lines" string="Détail des espèces">
+                            <p class="text-muted"
+                               invisible="state != 'emitted'">
+                                Le bon est émis : les <b>espèces remises</b>
+                                par la caissière sont figées (les écritures
+                                sont passées), mais les <b>coupures
+                                demandées</b> restent ajustables — servez ce
+                                dont vous disposez réellement.
+                            </p>
+                            <field name="line_ids"
+                                   readonly="state not in ('draft', 'emitted')">
+                                <list editable="bottom">
+                                    <field name="line_type"
+                                           readonly="parent.state != 'draft'"/>
+                                    <field name="denom"/>
+                                    <field name="qty_available" readonly="1"/>
+                                    <field name="qty"/>
+                                    <field name="amount"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                    <field name="denom_value" column_invisible="1"/>
+                                </list>
+                            </field>
+                            <field name="note" placeholder="Observations..."/>
+                        </page>
+                        <page name="accounting" string="Écritures"
+                              invisible="state == 'draft'">
+                            <group>
+                                <field name="pos_transfer_move_id" readonly="1"/>
+                                <field name="emit_move_id" readonly="1"/>
+                                <field name="reserve_in_movement_id"
+                                       readonly="1"/>
+                                <field name="exec_reserve_move_id"
+                                       readonly="1"
+                                       invisible="state != 'done'"/>
+                                <field name="exec_move_id" readonly="1"
+                                       invisible="state != 'done'"/>
+                            </group>
+                            <p class="text-muted">
+                                Émission, en deux temps : d'abord
+                                <b>Dr fonds de caisse / Cr virement caisse →
+                                fonds</b>, qui solde le virement débité par
+                                la sortie de fonds au point de vente (la
+                                caisse recette y a été créditée) ; puis
+                                <b>Dr 585001 / Cr fonds de caisse</b>, le
+                                fonds partant vers la réserve. S'y ajoute
+                                l'entrée en réserve des espèces remises,
+                                <b>à approuver par la comptabilité</b>
+                                (Dr réserve / Cr 585001).
+                                Exécution : <b>Dr 585001 / Cr réserve</b> puis
+                                <b>Dr fonds de caisse / Cr 585001</b> — le
+                                compte de transit est soldé en fin de cycle.
+                            </p>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="cash_fund_replenishment_view_list" model="ir.ui.view">
+        <field name="name">cash.fund.replenishment.list</field>
+        <field name="model">cash.fund.replenishment</field>
+        <field name="arch" type="xml">
+            <list string="Bons de réapprovisionnement"
+                  decoration-muted="state == 'cancel'"
+                  decoration-warning="state == 'emitted'"
+                  decoration-success="state == 'done'">
+                <field name="name"/>
+                <field name="date"/>
+                <field name="fund_id"/>
+                <field name="cashier_id"/>
+                <field name="amount_demande"/>
+                <field name="amount_remis"/>
+                <field name="state" widget="badge"
+                       decoration-warning="state == 'emitted'"
+                       decoration-success="state == 'done'"/>
+                <field name="currency_id" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="cash_fund_replenishment_view_search" model="ir.ui.view">
+        <field name="name">cash.fund.replenishment.search</field>
+        <field name="model">cash.fund.replenishment</field>
+        <field name="arch" type="xml">
+            <search string="Bons de réapprovisionnement">
+                <field name="name"/>
+                <field name="fund_id"/>
+                <field name="cashier_id"/>
+                <filter name="state_emitted" string="En attente d'exécution"
+                        domain="[('state', '=', 'emitted')]"/>
+                <filter name="state_done" string="Exécutés"
+                        domain="[('state', '=', 'done')]"/>
+                <group name="group_by">
+                    <filter name="group_fund" string="Fonds de caisse"
+                            context="{'group_by': 'fund_id'}"/>
+                    <filter name="group_state" string="État"
+                            context="{'group_by': 'state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_cash_fund_replenishment" model="ir.actions.act_window">
+        <field name="name">Bons de réapprovisionnement</field>
+        <field name="res_model">cash.fund.replenishment</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="cash_fund_replenishment_view_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Aucun bon de réapprovisionnement</p>
+            <p>À la clôture, la caissière établit un bon précisant les espèces
+               remises et celles demandées (montants strictement égaux). Le bon
+               est ensuite exécuté à l'ouverture, après remise des espèces.</p>
+        </field>
+    </record>
+
+    <menuitem id="menu_cash_fund" name="Fonds de caisse"
+              parent="menu_cash_reserve_root"
+              action="action_cash_fund" sequence="15"/>
+    <menuitem id="menu_cash_fund_replenishment"
+              name="Bon Réapprovisionnement Caisse"
+              parent="menu_cash_reserve_supply_root"
+              action="action_cash_fund_replenishment" sequence="10"/>
+
+</odoo>

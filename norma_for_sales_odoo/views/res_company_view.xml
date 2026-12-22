@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <record id="res_company_custom_inherit_form_view" model="ir.ui.view">
+            <field name="name">res_company_inherit.inherit_form_view</field>
+            <field name="model">res.company</field>
+            <field name="inherit_id" ref="base.view_company_form" />
+            <field name="arch" type="xml">
+                <xpath expr="//page[@name='general_info']" position="after">
+                    <page string="Paramètres Normalisation">
+                        <group>
+                            <group>
+                                <field name="company_ifu"/>
+                                <field name="company_rccm"/>
+                                <field name="company_regime"/>
+                                <field name="company_token" widget="text"/>
+                                <field name="company_gecart"/>
+                                <field name="company_ecart" invisible="not company_gecart" required="company_gecart"/>
+                                <field name="company_mode" widget="radio" options="{'horizontal': true}"/>
+                            </group>
+                            <group colspan="2" col="2" style="margin-top:30px">
+                                <button name="check_status" invisible="not company_token or company_token==''" string="Tester la connexion" icon="fa-gear" type="object" class="btn btn-info"/>
+                            </group>
+                        </group>
+                    </page>
+                </xpath>
+            </field>
+        </record>
+    </data>
+</odoo>

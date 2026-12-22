@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <!-- ============================= -->
+    <!-- Bouton Rejeter sur note de frais -->
+    <!-- ============================= -->
+
+    <record id="view_hr_expense_form_reject" model="ir.ui.view">
+        <field name="name">hr.expense.form.reject</field>
+        <field name="model">hr.expense</field>
+        <field name="inherit_id" ref="hr_expense.hr_expense_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header" position="inside">
+                <field name="can_reject" invisible="1"/>
+                <button
+                    name="button_reject"
+                    string="Rejeter"
+                    type="object"
+                    class="btn-danger"
+                    invisible="state in ['approved', 'done', 'rejected'] or not can_reject"
+                />
+            </xpath>
+        </field>
+    </record>
+
+    <!-- ============================= -->
+    <!-- Assistant : motif de rejet     -->
+    <!-- ============================= -->
+
+    <record id="hr_expense_reject_wizard_form" model="ir.ui.view">
+        <field name="name">hr.expense.reject.wizard.form</field>
+        <field name="model">hr.expense.reject.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Rejeter la note de frais">
+                <field name="expense_id" invisible="1"/>
+                <group>
+                    <field name="reason"
+                           required="1"
+                           placeholder="Indiquez le motif du rejet..."/>
+                </group>
+                <footer>
+                    <button name="action_confirm_reject"
+                            string="Confirmer le rejet"
+                            type="object"
+                            class="btn-danger"/>
+                    <button string="Annuler"
+                            class="btn-secondary"
+                            special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+</odoo>

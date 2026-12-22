@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="pos_order_inherit_form_view" model="ir.ui.view">
+        <field name="name">pos.order.inherit.form.view</field>
+        <field name="model">pos.order</field>
+        <field name="inherit_id" ref="point_of_sale.view_pos_pos_form"/>
+        <field name="arch" type="xml">
+            
+            <xpath expr="//group[@name='order_fields']" position="inside">
+                <group string="Normalisation">
+                    <field name="is_normalized" readonly="1"/>
+                    <field name="normalization_status" readonly="1"/>
+                    <field name="normalization_error" readonly="1" invisible="not normalization_error"/>
+                    <field name="normalization_date" readonly="1"/>
+                    <field name="normalizer_id" readonly="1"/>
+                    <field name="qr_code_image" widget="image" readonly="1" class="oe_avatar" options="{'size': [200, 200]}"/>
+                    <field name="secu_codemecefdgi" readonly="1"/>
+                    <field name="secu_nim" readonly="1" string="NIM"/>
+                    <field name="secu_counters" readonly="1" string="MECEf Compteur"/>
+                    <field name="secu_datetime" readonly="1" string="Mecef Date et Heure"/>
+                    <field name="invoice_type" readonly="1"/>
+                </group>
+            </xpath>
+            
+        </field>
+    </record>
+
+    <record id="view_pos_pos_form" model="ir.ui.view">
+        <field name="name">point_of_sale.view_pos_pos_form</field>
+        <field name="model">pos.order</field>
+        <field name="inherit_id" ref="point_of_sale.view_pos_pos_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header" position="inside">
+                <button name="action_normalize_pos_order" string="Normaliser" type="object" class="oe_highlight"
+                        invisible="is_normalized or refunded_order_id or state in ['draft', 'cancel', 'invoiced']"/>
+                <button name="action_normalize_refunded_order" string="Normaliser Retour" type="object" class="oe_highlight" invisible="not refunded_order_id or state == 'invoiced'"/>
+                <button name="action_renormalize_pos_order" string="Renormaliser" type="object" class="btn-warning" invisible="not is_normalized or state == 'invoiced'"/>
+            </xpath>
+            <xpath expr="//group[@name='order_fields']" position="inside">
+                <field name="invoice_type" readonly="1"/>
+            </xpath>
+            <xpath expr="//field[@name='lines']/list" position="inside">
+                <field name="taxgroup" readonly="1" optional="show"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Liste des commandes : statut de normalisation visible d'un coup d'oeil -->
+    <record id="view_pos_order_tree_normalization_status" model="ir.ui.view">
+        <field name="name">pos.order.list.normalization.status</field>
+        <field name="model">pos.order</field>
+        <field name="inherit_id" ref="point_of_sale.view_pos_order_tree"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='state']" position="after">
+                <field name="normalization_status" widget="badge"
+                       decoration-success="normalization_status == 'normalized'"
+                       decoration-danger="normalization_status == 'to_normalize'"
+                       decoration-muted="normalization_status == 'disabled'"
+                       optional="show"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Filtres pour retrouver les ventes restees hors normalisation -->
+    <record id="view_pos_order_filter_normalization" model="ir.ui.view">
+        <field name="name">pos.order.search.normalization</field>
+        <field name="model">pos.order</field>
+        <field name="inherit_id" ref="point_of_sale.view_pos_order_filter"/>
+        <field name="arch" type="xml">
+            <xpath expr="//search" position="inside">
+                <separator/>
+                <filter string="À normaliser" name="filter_to_normalize"
+                        domain="[('is_normalized', '=', False), ('state', 'not in', ['draft', 'cancel', 'invoiced'])]"/>
+                <filter string="Normalisées" name="filter_normalized"
+                        domain="[('is_normalized', '=', True)]"/>
+                <filter string="Normalisation désactivée" name="filter_normalization_disabled"
+                        domain="[('normalization_status', '=', 'disabled')]"/>
+            </xpath>
+            <xpath expr="//search/group" position="inside">
+                <filter string="Statut normalisation" name="groupby_normalization_status"
+                        domain="[]" context="{'group_by': 'normalization_status'}"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Action de masse : rattrapage du lot au retour du reseau -->
+    <record id="action_pos_order_normalize_pending" model="ir.actions.server">
+        <field name="name">Normaliser (DGI)</field>
+        <field name="model_id" ref="point_of_sale.model_pos_order"/>
+        <field name="binding_model_id" ref="point_of_sale.model_pos_order"/>
+        <field name="binding_view_types">list</field>
+        <field name="state">code</field>
+        <field name="code">action = records.action_normalize_pending_orders()</field>
+    </record>
+</odoo>

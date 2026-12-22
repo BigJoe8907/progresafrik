@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Tableau de bord : action client OWL (static/src/tableau_bord), page
+         d'accueil de l'application. Une action client ne porte pas de
+         groupes : le menu est reserve aux roles tresorerie et
+         get_tableau_bord refuse les autres utilisateurs. -->
+    <record id="action_tresorerie_tableau_bord" model="ir.actions.client">
+        <field name="name">Tableau de bord</field>
+        <field name="tag">plan_tresorerie.tableau_bord</field>
+        <field name="path">tableau-tresorerie</field>
+    </record>
+
+</odoo>

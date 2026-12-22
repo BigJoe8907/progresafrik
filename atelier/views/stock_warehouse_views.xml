@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_warehouse_form_atelier_users" model="ir.ui.view">
+        <field name="name">stock.warehouse.form.atelier.users</field>
+        <field name="model">stock.warehouse</field>
+        <field name="inherit_id" ref="stock.view_warehouse"/>
+        <field name="arch" type="xml">
+            <xpath expr="//sheet" position="inside">
+                <group string="Atelier — utilisateurs autorisés (par entrepôt)">
+                    <field name="atelier_producer_ids" widget="many2many_tags"
+                           placeholder="Qui peut déclarer la production…"/>
+                    <field name="atelier_sender_ids" widget="many2many_tags"
+                           placeholder="Qui peut envoyer vers la boutique…"/>
+                    <field name="boutique_receiver_ids" widget="many2many_tags"
+                           placeholder="Qui peut réceptionner en boutique…"/>
+                    <div class="text-muted" colspan="2">
+                        Laisser une liste vide n'impose aucune restriction pour
+                        cette action sur cet entrepôt.
+                    </div>
+                </group>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

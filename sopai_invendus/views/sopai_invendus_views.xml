@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="sopai_invendus_view_form" model="ir.ui.view">
+        <field name="name">sopai.invendus.form</field>
+        <field name="model">sopai.invendus</field>
+        <field name="arch" type="xml">
+            <form string="Invendus du jour">
+                <header>
+                    <button name="action_generate" type="object"
+                            string="Générer les invendus" class="btn-primary"
+                            invisible="state != 'draft'"/>
+                    <button name="action_validate" type="object"
+                            string="Confirmer" class="btn-primary"
+                            invisible="state != 'draft' or not line_ids"/>
+                    <button name="action_generate_account_move" type="object"
+                            string="Générer écritures comptables" class="btn-primary"
+                            invisible="state != 'validated' or account_move_id or not has_ecart"/>
+                    <button name="action_reset_draft" type="object"
+                            string="Remettre en brouillon"
+                            invisible="state != 'cancel'"/>
+                    <button name="action_cancel" type="object" string="Annuler"
+                            invisible="state in ('validated', 'cancel')"/>
+                    <button name="action_export_xlsx" type="object"
+                            string="Export Excel" class="btn-secondary"
+                            invisible="not line_ids"/>
+                    <field name="state" widget="statusbar"
+                           statusbar_visible="draft,validated"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_account_move" type="object"
+                                class="oe_stat_button" icon="fa-book"
+                                invisible="not account_move_id">
+                            <div class="o_stat_info">
+                                <span class="o_stat_text">Écriture</span>
+                                <span class="o_stat_text">comptable</span>
+                            </div>
+                        </button>
+                    </div>
+                    <widget name="web_ribbon" title="Confirmé" bg_color="text-bg-success"
+                            invisible="state != 'validated'"/>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name" readonly="1"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="date" readonly="state != 'draft'"/>
+                            <field name="location_id" readonly="state != 'draft'"
+                                   options="{'no_create': True}"/>
+                        </group>
+                        <group>
+                            <field name="validated_by_id" invisible="state != 'validated'"/>
+                            <field name="validation_date" invisible="state != 'validated'"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page name="lines" string="Invendus">
+                            <field name="line_ids" readonly="state != 'draft'">
+                                <list editable="bottom" create="0">
+                                    <field name="product_id" readonly="1"/>
+                                    <field name="category_id" optional="show" readonly="1"/>
+                                    <field name="stock_theorique" readonly="1"
+                                           column_invisible="parent.state != 'validated'"/>
+                                    <field name="qty_physique"/>
+                                    <field name="ecart" readonly="1"
+                                           decoration-danger="ecart != 0"
+                                           column_invisible="parent.state != 'validated'"/>
+                                    <field name="product_uom_id" optional="hide"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="sopai_invendus_view_list" model="ir.ui.view">
+        <field name="name">sopai.invendus.list</field>
+        <field name="model">sopai.invendus</field>
+        <field name="arch" type="xml">
+            <list string="Invendus"
+                  decoration-muted="state == 'cancel'"
+                  decoration-success="state == 'validated'">
+                <field name="name"/>
+                <field name="date"/>
+                <field name="location_id" optional="show"/>
+                <field name="state" widget="badge"
+                       decoration-success="state == 'validated'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="sopai_invendus_view_search" model="ir.ui.view">
+        <field name="name">sopai.invendus.search</field>
+        <field name="model">sopai.invendus</field>
+        <field name="arch" type="xml">
+            <search string="Invendus">
+                <field name="name"/>
+                <field name="date"/>
+                <filter name="state_draft" string="Brouillon"
+                        domain="[('state', '=', 'draft')]"/>
+                <filter name="state_validated" string="Confirmés"
+                        domain="[('state', '=', 'validated')]"/>
+                <group name="group_by">
+                    <filter name="group_date" string="Date"
+                            context="{'group_by': 'date'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_sopai_invendus" model="ir.actions.act_window">
+        <field name="name">Invendus</field>
+        <field name="res_model">sopai.invendus</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="sopai_invendus_view_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Comptez les invendus du jour</p>
+            <p>Créez un comptage, cliquez « Générer les invendus », saisissez le
+               physique invendu et l'action, puis validez.</p>
+        </field>
+    </record>
+
+    <menuitem id="menu_sopai_invendus_root" name="Invendus"
+              parent="stock.menu_stock_root" sequence="16"/>
+    <menuitem id="menu_sopai_invendus" name="Comptage des invendus"
+              parent="menu_sopai_invendus_root"
+              action="action_sopai_invendus" sequence="10"/>
+
+</odoo>

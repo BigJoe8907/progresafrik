@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <menuitem id="menu_scan_ia_factures"
+              name="Scanner des factures (IA)"
+              parent="account.menu_finance_payables"
+              action="action_scan_ia_wizard_facture"
+              groups="account.group_account_invoice"
+              sequence="2"/>
+
+    <menuitem id="menu_facture_scan_regle"
+              name="Regles du scan IA"
+              parent="account.account_account_menu"
+              action="action_facture_scan_regle"
+              groups="account.group_account_manager"
+              sequence="90"/>
+
+    <menuitem id="menu_facture_scan_lecture"
+              name="Tableau de bord du scan IA"
+              parent="account.account_reports_management_menu"
+              action="action_facture_scan_lecture"
+              groups="account.group_account_manager"
+              sequence="90"/>
+
+    <menuitem id="menu_scan_ia_depenses"
+              name="Scanner des justificatifs (IA)"
+              parent="hr_expense.menu_hr_expense_my_expenses"
+              action="action_scan_ia_wizard_depense"
+              sequence="2"/>
+
+</odoo>

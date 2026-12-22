@@ -1,0 +1,1028 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!--
+        Grille des salaires du personnel — VITAL FINANCE BENIN.
+
+        Source : le tableau « Grille des salaires du personnel (Salaires de
+        base) » remis par la direction. Dix classes, dix échelons, cent cases.
+
+        Elle REMPLACE la grille de la fonction publique béninoise (catégories
+        A à E, 144 cases indiciaires) livrée jusqu'ici : ces données ne sont
+        pas celles de Vital Finance. L'ancienne grille est supprimée par la
+        migration 19.0.5.0.0, qui détache au passage les salariés qui y
+        étaient rattachés et les journalise nommément.
+
+        Chaque échelon vaut le précédent majoré de 5 %, arrondi au franc
+        supérieur à la demie. Les cent montants ont été recoupés un à un avec
+        cette règle avant d'être écrits ici : une erreur de lecture du
+        tableau se serait vue. Les montants restent néanmoins transcrits, et
+        non calculés — c'est le document qui fait foi, et une revalorisation
+        future ne suivra peut-être pas la même progression.
+
+        Il n'y a pas d'indice de traitement dans cette grille : la colonne
+        reste à zéro et ne s'affiche pas.
+
+        La couche « échelle » est technique. Le modèle rattache la catégorie
+        d'une case à travers son échelle ; la grille de Vital Finance n'ayant
+        pas ce niveau intermédiaire, une échelle est créée par classe, de
+        même code. Elle ne se saisit pas et ne s'affiche nulle part.
+
+        noupdate="1" : une revalorisation saisie à l'écran ne doit pas être
+        écrasée à la prochaine mise à jour du module.
+    -->
+    <data noupdate="1">
+
+        <!-- ========== Classes (catégories) ==========
+             « Fonction » est laissé vide : le tableau ne dit pas ce que
+             recouvrent les familles S, M et C. Le renseigner depuis l'écran
+             fait apparaître le libellé partout où la classe s'affiche. -->
+        <record id="vf_cat_s1" model="salary_grid.categorie_salariale">
+            <field name="name">Classe S1</field>
+            <field name="code">S1</field>
+            <field name="num_ordre">1</field>
+        </record>
+        <record id="vf_cat_s2" model="salary_grid.categorie_salariale">
+            <field name="name">Classe S2</field>
+            <field name="code">S2</field>
+            <field name="num_ordre">2</field>
+        </record>
+        <record id="vf_cat_s3" model="salary_grid.categorie_salariale">
+            <field name="name">Classe S3</field>
+            <field name="code">S3</field>
+            <field name="num_ordre">3</field>
+        </record>
+        <record id="vf_cat_s4" model="salary_grid.categorie_salariale">
+            <field name="name">Classe S4</field>
+            <field name="code">S4</field>
+            <field name="num_ordre">4</field>
+        </record>
+        <record id="vf_cat_m1" model="salary_grid.categorie_salariale">
+            <field name="name">Classe M1</field>
+            <field name="code">M1</field>
+            <field name="num_ordre">5</field>
+        </record>
+        <record id="vf_cat_m2" model="salary_grid.categorie_salariale">
+            <field name="name">Classe M2</field>
+            <field name="code">M2</field>
+            <field name="num_ordre">6</field>
+        </record>
+        <record id="vf_cat_c1" model="salary_grid.categorie_salariale">
+            <field name="name">Classe C1</field>
+            <field name="code">C1</field>
+            <field name="num_ordre">7</field>
+        </record>
+        <record id="vf_cat_c2" model="salary_grid.categorie_salariale">
+            <field name="name">Classe C2</field>
+            <field name="code">C2</field>
+            <field name="num_ordre">8</field>
+        </record>
+        <record id="vf_cat_c3" model="salary_grid.categorie_salariale">
+            <field name="name">Classe C3</field>
+            <field name="code">C3</field>
+            <field name="num_ordre">9</field>
+        </record>
+        <record id="vf_cat_c4" model="salary_grid.categorie_salariale">
+            <field name="name">Classe C4</field>
+            <field name="code">C4</field>
+            <field name="num_ordre">10</field>
+        </record>
+
+        <!-- ========== Échelles (niveau technique, une par classe) ========== -->
+        <record id="vf_echelle_s1" model="salary_grid.echelle_salariale">
+            <field name="name">Classe S1</field>
+            <field name="code">S1</field>
+            <field name="num_ordre">1</field>
+            <field name="categorie_id" ref="vf_cat_s1"/>
+        </record>
+        <record id="vf_echelle_s2" model="salary_grid.echelle_salariale">
+            <field name="name">Classe S2</field>
+            <field name="code">S2</field>
+            <field name="num_ordre">2</field>
+            <field name="categorie_id" ref="vf_cat_s2"/>
+        </record>
+        <record id="vf_echelle_s3" model="salary_grid.echelle_salariale">
+            <field name="name">Classe S3</field>
+            <field name="code">S3</field>
+            <field name="num_ordre">3</field>
+            <field name="categorie_id" ref="vf_cat_s3"/>
+        </record>
+        <record id="vf_echelle_s4" model="salary_grid.echelle_salariale">
+            <field name="name">Classe S4</field>
+            <field name="code">S4</field>
+            <field name="num_ordre">4</field>
+            <field name="categorie_id" ref="vf_cat_s4"/>
+        </record>
+        <record id="vf_echelle_m1" model="salary_grid.echelle_salariale">
+            <field name="name">Classe M1</field>
+            <field name="code">M1</field>
+            <field name="num_ordre">5</field>
+            <field name="categorie_id" ref="vf_cat_m1"/>
+        </record>
+        <record id="vf_echelle_m2" model="salary_grid.echelle_salariale">
+            <field name="name">Classe M2</field>
+            <field name="code">M2</field>
+            <field name="num_ordre">6</field>
+            <field name="categorie_id" ref="vf_cat_m2"/>
+        </record>
+        <record id="vf_echelle_c1" model="salary_grid.echelle_salariale">
+            <field name="name">Classe C1</field>
+            <field name="code">C1</field>
+            <field name="num_ordre">7</field>
+            <field name="categorie_id" ref="vf_cat_c1"/>
+        </record>
+        <record id="vf_echelle_c2" model="salary_grid.echelle_salariale">
+            <field name="name">Classe C2</field>
+            <field name="code">C2</field>
+            <field name="num_ordre">8</field>
+            <field name="categorie_id" ref="vf_cat_c2"/>
+        </record>
+        <record id="vf_echelle_c3" model="salary_grid.echelle_salariale">
+            <field name="name">Classe C3</field>
+            <field name="code">C3</field>
+            <field name="num_ordre">9</field>
+            <field name="categorie_id" ref="vf_cat_c3"/>
+        </record>
+        <record id="vf_echelle_c4" model="salary_grid.echelle_salariale">
+            <field name="name">Classe C4</field>
+            <field name="code">C4</field>
+            <field name="num_ordre">10</field>
+            <field name="categorie_id" ref="vf_cat_c4"/>
+        </record>
+
+        <!-- ========== Échelons 1 à 10 ========== -->
+        <record id="vf_echelon_01" model="salary_grid.echelon_salariale">
+            <field name="name">Échelon 1</field>
+            <field name="code">1</field>
+            <field name="num_ordre">1</field>
+        </record>
+        <record id="vf_echelon_02" model="salary_grid.echelon_salariale">
+            <field name="name">Échelon 2</field>
+            <field name="code">2</field>
+            <field name="num_ordre">2</field>
+        </record>
+        <record id="vf_echelon_03" model="salary_grid.echelon_salariale">
+            <field name="name">Échelon 3</field>
+            <field name="code">3</field>
+            <field name="num_ordre">3</field>
+        </record>
+        <record id="vf_echelon_04" model="salary_grid.echelon_salariale">
+            <field name="name">Échelon 4</field>
+            <field name="code">4</field>
+            <field name="num_ordre">4</field>
+        </record>
+        <record id="vf_echelon_05" model="salary_grid.echelon_salariale">
+            <field name="name">Échelon 5</field>
+            <field name="code">5</field>
+            <field name="num_ordre">5</field>
+        </record>
+        <record id="vf_echelon_06" model="salary_grid.echelon_salariale">
+            <field name="name">Échelon 6</field>
+            <field name="code">6</field>
+            <field name="num_ordre">6</field>
+        </record>
+        <record id="vf_echelon_07" model="salary_grid.echelon_salariale">
+            <field name="name">Échelon 7</field>
+            <field name="code">7</field>
+            <field name="num_ordre">7</field>
+        </record>
+        <record id="vf_echelon_08" model="salary_grid.echelon_salariale">
+            <field name="name">Échelon 8</field>
+            <field name="code">8</field>
+            <field name="num_ordre">8</field>
+        </record>
+        <record id="vf_echelon_09" model="salary_grid.echelon_salariale">
+            <field name="name">Échelon 9</field>
+            <field name="code">9</field>
+            <field name="num_ordre">9</field>
+        </record>
+        <record id="vf_echelon_10" model="salary_grid.echelon_salariale">
+            <field name="name">Échelon 10</field>
+            <field name="code">10</field>
+            <field name="num_ordre">10</field>
+        </record>
+
+        <!-- ========== Les cent cases ==========
+             Code de case : classe + échelon, « S1-1 » à « C4-10 ». -->
+
+        <!-- Classe S1 — de 40 000 à 62 053 F -->
+        <record id="vf_case_s1_01" model="salary_grid.grille_salaire">
+            <field name="name">Classe S1 — échelon 1</field>
+            <field name="code">S1-1</field>
+            <field name="num_ordre">21</field>
+            <field name="echelle_id" ref="vf_echelle_s1"/>
+            <field name="ech_id" ref="vf_echelon_01"/>
+            <field name="montant">40000</field>
+        </record>
+        <record id="vf_case_s1_02" model="salary_grid.grille_salaire">
+            <field name="name">Classe S1 — échelon 2</field>
+            <field name="code">S1-2</field>
+            <field name="num_ordre">22</field>
+            <field name="echelle_id" ref="vf_echelle_s1"/>
+            <field name="ech_id" ref="vf_echelon_02"/>
+            <field name="montant">42000</field>
+        </record>
+        <record id="vf_case_s1_03" model="salary_grid.grille_salaire">
+            <field name="name">Classe S1 — échelon 3</field>
+            <field name="code">S1-3</field>
+            <field name="num_ordre">23</field>
+            <field name="echelle_id" ref="vf_echelle_s1"/>
+            <field name="ech_id" ref="vf_echelon_03"/>
+            <field name="montant">44100</field>
+        </record>
+        <record id="vf_case_s1_04" model="salary_grid.grille_salaire">
+            <field name="name">Classe S1 — échelon 4</field>
+            <field name="code">S1-4</field>
+            <field name="num_ordre">24</field>
+            <field name="echelle_id" ref="vf_echelle_s1"/>
+            <field name="ech_id" ref="vf_echelon_04"/>
+            <field name="montant">46305</field>
+        </record>
+        <record id="vf_case_s1_05" model="salary_grid.grille_salaire">
+            <field name="name">Classe S1 — échelon 5</field>
+            <field name="code">S1-5</field>
+            <field name="num_ordre">25</field>
+            <field name="echelle_id" ref="vf_echelle_s1"/>
+            <field name="ech_id" ref="vf_echelon_05"/>
+            <field name="montant">48620</field>
+        </record>
+        <record id="vf_case_s1_06" model="salary_grid.grille_salaire">
+            <field name="name">Classe S1 — échelon 6</field>
+            <field name="code">S1-6</field>
+            <field name="num_ordre">26</field>
+            <field name="echelle_id" ref="vf_echelle_s1"/>
+            <field name="ech_id" ref="vf_echelon_06"/>
+            <field name="montant">51051</field>
+        </record>
+        <record id="vf_case_s1_07" model="salary_grid.grille_salaire">
+            <field name="name">Classe S1 — échelon 7</field>
+            <field name="code">S1-7</field>
+            <field name="num_ordre">27</field>
+            <field name="echelle_id" ref="vf_echelle_s1"/>
+            <field name="ech_id" ref="vf_echelon_07"/>
+            <field name="montant">53604</field>
+        </record>
+        <record id="vf_case_s1_08" model="salary_grid.grille_salaire">
+            <field name="name">Classe S1 — échelon 8</field>
+            <field name="code">S1-8</field>
+            <field name="num_ordre">28</field>
+            <field name="echelle_id" ref="vf_echelle_s1"/>
+            <field name="ech_id" ref="vf_echelon_08"/>
+            <field name="montant">56284</field>
+        </record>
+        <record id="vf_case_s1_09" model="salary_grid.grille_salaire">
+            <field name="name">Classe S1 — échelon 9</field>
+            <field name="code">S1-9</field>
+            <field name="num_ordre">29</field>
+            <field name="echelle_id" ref="vf_echelle_s1"/>
+            <field name="ech_id" ref="vf_echelon_09"/>
+            <field name="montant">59098</field>
+        </record>
+        <record id="vf_case_s1_10" model="salary_grid.grille_salaire">
+            <field name="name">Classe S1 — échelon 10</field>
+            <field name="code">S1-10</field>
+            <field name="num_ordre">30</field>
+            <field name="echelle_id" ref="vf_echelle_s1"/>
+            <field name="ech_id" ref="vf_echelon_10"/>
+            <field name="montant">62053</field>
+        </record>
+
+        <!-- Classe S2 — de 65 000 à 100 836 F -->
+        <record id="vf_case_s2_01" model="salary_grid.grille_salaire">
+            <field name="name">Classe S2 — échelon 1</field>
+            <field name="code">S2-1</field>
+            <field name="num_ordre">41</field>
+            <field name="echelle_id" ref="vf_echelle_s2"/>
+            <field name="ech_id" ref="vf_echelon_01"/>
+            <field name="montant">65000</field>
+        </record>
+        <record id="vf_case_s2_02" model="salary_grid.grille_salaire">
+            <field name="name">Classe S2 — échelon 2</field>
+            <field name="code">S2-2</field>
+            <field name="num_ordre">42</field>
+            <field name="echelle_id" ref="vf_echelle_s2"/>
+            <field name="ech_id" ref="vf_echelon_02"/>
+            <field name="montant">68250</field>
+        </record>
+        <record id="vf_case_s2_03" model="salary_grid.grille_salaire">
+            <field name="name">Classe S2 — échelon 3</field>
+            <field name="code">S2-3</field>
+            <field name="num_ordre">43</field>
+            <field name="echelle_id" ref="vf_echelle_s2"/>
+            <field name="ech_id" ref="vf_echelon_03"/>
+            <field name="montant">71663</field>
+        </record>
+        <record id="vf_case_s2_04" model="salary_grid.grille_salaire">
+            <field name="name">Classe S2 — échelon 4</field>
+            <field name="code">S2-4</field>
+            <field name="num_ordre">44</field>
+            <field name="echelle_id" ref="vf_echelle_s2"/>
+            <field name="ech_id" ref="vf_echelon_04"/>
+            <field name="montant">75246</field>
+        </record>
+        <record id="vf_case_s2_05" model="salary_grid.grille_salaire">
+            <field name="name">Classe S2 — échelon 5</field>
+            <field name="code">S2-5</field>
+            <field name="num_ordre">45</field>
+            <field name="echelle_id" ref="vf_echelle_s2"/>
+            <field name="ech_id" ref="vf_echelon_05"/>
+            <field name="montant">79008</field>
+        </record>
+        <record id="vf_case_s2_06" model="salary_grid.grille_salaire">
+            <field name="name">Classe S2 — échelon 6</field>
+            <field name="code">S2-6</field>
+            <field name="num_ordre">46</field>
+            <field name="echelle_id" ref="vf_echelle_s2"/>
+            <field name="ech_id" ref="vf_echelon_06"/>
+            <field name="montant">82958</field>
+        </record>
+        <record id="vf_case_s2_07" model="salary_grid.grille_salaire">
+            <field name="name">Classe S2 — échelon 7</field>
+            <field name="code">S2-7</field>
+            <field name="num_ordre">47</field>
+            <field name="echelle_id" ref="vf_echelle_s2"/>
+            <field name="ech_id" ref="vf_echelon_07"/>
+            <field name="montant">87106</field>
+        </record>
+        <record id="vf_case_s2_08" model="salary_grid.grille_salaire">
+            <field name="name">Classe S2 — échelon 8</field>
+            <field name="code">S2-8</field>
+            <field name="num_ordre">48</field>
+            <field name="echelle_id" ref="vf_echelle_s2"/>
+            <field name="ech_id" ref="vf_echelon_08"/>
+            <field name="montant">91462</field>
+        </record>
+        <record id="vf_case_s2_09" model="salary_grid.grille_salaire">
+            <field name="name">Classe S2 — échelon 9</field>
+            <field name="code">S2-9</field>
+            <field name="num_ordre">49</field>
+            <field name="echelle_id" ref="vf_echelle_s2"/>
+            <field name="ech_id" ref="vf_echelon_09"/>
+            <field name="montant">96035</field>
+        </record>
+        <record id="vf_case_s2_10" model="salary_grid.grille_salaire">
+            <field name="name">Classe S2 — échelon 10</field>
+            <field name="code">S2-10</field>
+            <field name="num_ordre">50</field>
+            <field name="echelle_id" ref="vf_echelle_s2"/>
+            <field name="ech_id" ref="vf_echelon_10"/>
+            <field name="montant">100836</field>
+        </record>
+
+        <!-- Classe S3 — de 85 000 à 131 863 F -->
+        <record id="vf_case_s3_01" model="salary_grid.grille_salaire">
+            <field name="name">Classe S3 — échelon 1</field>
+            <field name="code">S3-1</field>
+            <field name="num_ordre">61</field>
+            <field name="echelle_id" ref="vf_echelle_s3"/>
+            <field name="ech_id" ref="vf_echelon_01"/>
+            <field name="montant">85000</field>
+        </record>
+        <record id="vf_case_s3_02" model="salary_grid.grille_salaire">
+            <field name="name">Classe S3 — échelon 2</field>
+            <field name="code">S3-2</field>
+            <field name="num_ordre">62</field>
+            <field name="echelle_id" ref="vf_echelle_s3"/>
+            <field name="ech_id" ref="vf_echelon_02"/>
+            <field name="montant">89250</field>
+        </record>
+        <record id="vf_case_s3_03" model="salary_grid.grille_salaire">
+            <field name="name">Classe S3 — échelon 3</field>
+            <field name="code">S3-3</field>
+            <field name="num_ordre">63</field>
+            <field name="echelle_id" ref="vf_echelle_s3"/>
+            <field name="ech_id" ref="vf_echelon_03"/>
+            <field name="montant">93713</field>
+        </record>
+        <record id="vf_case_s3_04" model="salary_grid.grille_salaire">
+            <field name="name">Classe S3 — échelon 4</field>
+            <field name="code">S3-4</field>
+            <field name="num_ordre">64</field>
+            <field name="echelle_id" ref="vf_echelle_s3"/>
+            <field name="ech_id" ref="vf_echelon_04"/>
+            <field name="montant">98398</field>
+        </record>
+        <record id="vf_case_s3_05" model="salary_grid.grille_salaire">
+            <field name="name">Classe S3 — échelon 5</field>
+            <field name="code">S3-5</field>
+            <field name="num_ordre">65</field>
+            <field name="echelle_id" ref="vf_echelle_s3"/>
+            <field name="ech_id" ref="vf_echelon_05"/>
+            <field name="montant">103318</field>
+        </record>
+        <record id="vf_case_s3_06" model="salary_grid.grille_salaire">
+            <field name="name">Classe S3 — échelon 6</field>
+            <field name="code">S3-6</field>
+            <field name="num_ordre">66</field>
+            <field name="echelle_id" ref="vf_echelle_s3"/>
+            <field name="ech_id" ref="vf_echelon_06"/>
+            <field name="montant">108484</field>
+        </record>
+        <record id="vf_case_s3_07" model="salary_grid.grille_salaire">
+            <field name="name">Classe S3 — échelon 7</field>
+            <field name="code">S3-7</field>
+            <field name="num_ordre">67</field>
+            <field name="echelle_id" ref="vf_echelle_s3"/>
+            <field name="ech_id" ref="vf_echelon_07"/>
+            <field name="montant">113908</field>
+        </record>
+        <record id="vf_case_s3_08" model="salary_grid.grille_salaire">
+            <field name="name">Classe S3 — échelon 8</field>
+            <field name="code">S3-8</field>
+            <field name="num_ordre">68</field>
+            <field name="echelle_id" ref="vf_echelle_s3"/>
+            <field name="ech_id" ref="vf_echelon_08"/>
+            <field name="montant">119604</field>
+        </record>
+        <record id="vf_case_s3_09" model="salary_grid.grille_salaire">
+            <field name="name">Classe S3 — échelon 9</field>
+            <field name="code">S3-9</field>
+            <field name="num_ordre">69</field>
+            <field name="echelle_id" ref="vf_echelle_s3"/>
+            <field name="ech_id" ref="vf_echelon_09"/>
+            <field name="montant">125584</field>
+        </record>
+        <record id="vf_case_s3_10" model="salary_grid.grille_salaire">
+            <field name="name">Classe S3 — échelon 10</field>
+            <field name="code">S3-10</field>
+            <field name="num_ordre">70</field>
+            <field name="echelle_id" ref="vf_echelle_s3"/>
+            <field name="ech_id" ref="vf_echelon_10"/>
+            <field name="montant">131863</field>
+        </record>
+
+        <!-- Classe S4 — de 95 000 à 147 376 F -->
+        <record id="vf_case_s4_01" model="salary_grid.grille_salaire">
+            <field name="name">Classe S4 — échelon 1</field>
+            <field name="code">S4-1</field>
+            <field name="num_ordre">81</field>
+            <field name="echelle_id" ref="vf_echelle_s4"/>
+            <field name="ech_id" ref="vf_echelon_01"/>
+            <field name="montant">95000</field>
+        </record>
+        <record id="vf_case_s4_02" model="salary_grid.grille_salaire">
+            <field name="name">Classe S4 — échelon 2</field>
+            <field name="code">S4-2</field>
+            <field name="num_ordre">82</field>
+            <field name="echelle_id" ref="vf_echelle_s4"/>
+            <field name="ech_id" ref="vf_echelon_02"/>
+            <field name="montant">99750</field>
+        </record>
+        <record id="vf_case_s4_03" model="salary_grid.grille_salaire">
+            <field name="name">Classe S4 — échelon 3</field>
+            <field name="code">S4-3</field>
+            <field name="num_ordre">83</field>
+            <field name="echelle_id" ref="vf_echelle_s4"/>
+            <field name="ech_id" ref="vf_echelon_03"/>
+            <field name="montant">104738</field>
+        </record>
+        <record id="vf_case_s4_04" model="salary_grid.grille_salaire">
+            <field name="name">Classe S4 — échelon 4</field>
+            <field name="code">S4-4</field>
+            <field name="num_ordre">84</field>
+            <field name="echelle_id" ref="vf_echelle_s4"/>
+            <field name="ech_id" ref="vf_echelon_04"/>
+            <field name="montant">109974</field>
+        </record>
+        <record id="vf_case_s4_05" model="salary_grid.grille_salaire">
+            <field name="name">Classe S4 — échelon 5</field>
+            <field name="code">S4-5</field>
+            <field name="num_ordre">85</field>
+            <field name="echelle_id" ref="vf_echelle_s4"/>
+            <field name="ech_id" ref="vf_echelon_05"/>
+            <field name="montant">115473</field>
+        </record>
+        <record id="vf_case_s4_06" model="salary_grid.grille_salaire">
+            <field name="name">Classe S4 — échelon 6</field>
+            <field name="code">S4-6</field>
+            <field name="num_ordre">86</field>
+            <field name="echelle_id" ref="vf_echelle_s4"/>
+            <field name="ech_id" ref="vf_echelon_06"/>
+            <field name="montant">121247</field>
+        </record>
+        <record id="vf_case_s4_07" model="salary_grid.grille_salaire">
+            <field name="name">Classe S4 — échelon 7</field>
+            <field name="code">S4-7</field>
+            <field name="num_ordre">87</field>
+            <field name="echelle_id" ref="vf_echelle_s4"/>
+            <field name="ech_id" ref="vf_echelon_07"/>
+            <field name="montant">127309</field>
+        </record>
+        <record id="vf_case_s4_08" model="salary_grid.grille_salaire">
+            <field name="name">Classe S4 — échelon 8</field>
+            <field name="code">S4-8</field>
+            <field name="num_ordre">88</field>
+            <field name="echelle_id" ref="vf_echelle_s4"/>
+            <field name="ech_id" ref="vf_echelon_08"/>
+            <field name="montant">133675</field>
+        </record>
+        <record id="vf_case_s4_09" model="salary_grid.grille_salaire">
+            <field name="name">Classe S4 — échelon 9</field>
+            <field name="code">S4-9</field>
+            <field name="num_ordre">89</field>
+            <field name="echelle_id" ref="vf_echelle_s4"/>
+            <field name="ech_id" ref="vf_echelon_09"/>
+            <field name="montant">140358</field>
+        </record>
+        <record id="vf_case_s4_10" model="salary_grid.grille_salaire">
+            <field name="name">Classe S4 — échelon 10</field>
+            <field name="code">S4-10</field>
+            <field name="num_ordre">90</field>
+            <field name="echelle_id" ref="vf_echelle_s4"/>
+            <field name="ech_id" ref="vf_echelon_10"/>
+            <field name="montant">147376</field>
+        </record>
+
+        <!-- Classe M1 — de 135 000 à 209 429 F -->
+        <record id="vf_case_m1_01" model="salary_grid.grille_salaire">
+            <field name="name">Classe M1 — échelon 1</field>
+            <field name="code">M1-1</field>
+            <field name="num_ordre">101</field>
+            <field name="echelle_id" ref="vf_echelle_m1"/>
+            <field name="ech_id" ref="vf_echelon_01"/>
+            <field name="montant">135000</field>
+        </record>
+        <record id="vf_case_m1_02" model="salary_grid.grille_salaire">
+            <field name="name">Classe M1 — échelon 2</field>
+            <field name="code">M1-2</field>
+            <field name="num_ordre">102</field>
+            <field name="echelle_id" ref="vf_echelle_m1"/>
+            <field name="ech_id" ref="vf_echelon_02"/>
+            <field name="montant">141750</field>
+        </record>
+        <record id="vf_case_m1_03" model="salary_grid.grille_salaire">
+            <field name="name">Classe M1 — échelon 3</field>
+            <field name="code">M1-3</field>
+            <field name="num_ordre">103</field>
+            <field name="echelle_id" ref="vf_echelle_m1"/>
+            <field name="ech_id" ref="vf_echelon_03"/>
+            <field name="montant">148838</field>
+        </record>
+        <record id="vf_case_m1_04" model="salary_grid.grille_salaire">
+            <field name="name">Classe M1 — échelon 4</field>
+            <field name="code">M1-4</field>
+            <field name="num_ordre">104</field>
+            <field name="echelle_id" ref="vf_echelle_m1"/>
+            <field name="ech_id" ref="vf_echelon_04"/>
+            <field name="montant">156279</field>
+        </record>
+        <record id="vf_case_m1_05" model="salary_grid.grille_salaire">
+            <field name="name">Classe M1 — échelon 5</field>
+            <field name="code">M1-5</field>
+            <field name="num_ordre">105</field>
+            <field name="echelle_id" ref="vf_echelle_m1"/>
+            <field name="ech_id" ref="vf_echelon_05"/>
+            <field name="montant">164093</field>
+        </record>
+        <record id="vf_case_m1_06" model="salary_grid.grille_salaire">
+            <field name="name">Classe M1 — échelon 6</field>
+            <field name="code">M1-6</field>
+            <field name="num_ordre">106</field>
+            <field name="echelle_id" ref="vf_echelle_m1"/>
+            <field name="ech_id" ref="vf_echelon_06"/>
+            <field name="montant">172298</field>
+        </record>
+        <record id="vf_case_m1_07" model="salary_grid.grille_salaire">
+            <field name="name">Classe M1 — échelon 7</field>
+            <field name="code">M1-7</field>
+            <field name="num_ordre">107</field>
+            <field name="echelle_id" ref="vf_echelle_m1"/>
+            <field name="ech_id" ref="vf_echelon_07"/>
+            <field name="montant">180913</field>
+        </record>
+        <record id="vf_case_m1_08" model="salary_grid.grille_salaire">
+            <field name="name">Classe M1 — échelon 8</field>
+            <field name="code">M1-8</field>
+            <field name="num_ordre">108</field>
+            <field name="echelle_id" ref="vf_echelle_m1"/>
+            <field name="ech_id" ref="vf_echelon_08"/>
+            <field name="montant">189959</field>
+        </record>
+        <record id="vf_case_m1_09" model="salary_grid.grille_salaire">
+            <field name="name">Classe M1 — échelon 9</field>
+            <field name="code">M1-9</field>
+            <field name="num_ordre">109</field>
+            <field name="echelle_id" ref="vf_echelle_m1"/>
+            <field name="ech_id" ref="vf_echelon_09"/>
+            <field name="montant">199456</field>
+        </record>
+        <record id="vf_case_m1_10" model="salary_grid.grille_salaire">
+            <field name="name">Classe M1 — échelon 10</field>
+            <field name="code">M1-10</field>
+            <field name="num_ordre">110</field>
+            <field name="echelle_id" ref="vf_echelle_m1"/>
+            <field name="ech_id" ref="vf_echelon_10"/>
+            <field name="montant">209429</field>
+        </record>
+
+        <!-- Classe M2 — de 185 000 à 286 996 F -->
+        <record id="vf_case_m2_01" model="salary_grid.grille_salaire">
+            <field name="name">Classe M2 — échelon 1</field>
+            <field name="code">M2-1</field>
+            <field name="num_ordre">121</field>
+            <field name="echelle_id" ref="vf_echelle_m2"/>
+            <field name="ech_id" ref="vf_echelon_01"/>
+            <field name="montant">185000</field>
+        </record>
+        <record id="vf_case_m2_02" model="salary_grid.grille_salaire">
+            <field name="name">Classe M2 — échelon 2</field>
+            <field name="code">M2-2</field>
+            <field name="num_ordre">122</field>
+            <field name="echelle_id" ref="vf_echelle_m2"/>
+            <field name="ech_id" ref="vf_echelon_02"/>
+            <field name="montant">194250</field>
+        </record>
+        <record id="vf_case_m2_03" model="salary_grid.grille_salaire">
+            <field name="name">Classe M2 — échelon 3</field>
+            <field name="code">M2-3</field>
+            <field name="num_ordre">123</field>
+            <field name="echelle_id" ref="vf_echelle_m2"/>
+            <field name="ech_id" ref="vf_echelon_03"/>
+            <field name="montant">203963</field>
+        </record>
+        <record id="vf_case_m2_04" model="salary_grid.grille_salaire">
+            <field name="name">Classe M2 — échelon 4</field>
+            <field name="code">M2-4</field>
+            <field name="num_ordre">124</field>
+            <field name="echelle_id" ref="vf_echelle_m2"/>
+            <field name="ech_id" ref="vf_echelon_04"/>
+            <field name="montant">214161</field>
+        </record>
+        <record id="vf_case_m2_05" model="salary_grid.grille_salaire">
+            <field name="name">Classe M2 — échelon 5</field>
+            <field name="code">M2-5</field>
+            <field name="num_ordre">125</field>
+            <field name="echelle_id" ref="vf_echelle_m2"/>
+            <field name="ech_id" ref="vf_echelon_05"/>
+            <field name="montant">224869</field>
+        </record>
+        <record id="vf_case_m2_06" model="salary_grid.grille_salaire">
+            <field name="name">Classe M2 — échelon 6</field>
+            <field name="code">M2-6</field>
+            <field name="num_ordre">126</field>
+            <field name="echelle_id" ref="vf_echelle_m2"/>
+            <field name="ech_id" ref="vf_echelon_06"/>
+            <field name="montant">236112</field>
+        </record>
+        <record id="vf_case_m2_07" model="salary_grid.grille_salaire">
+            <field name="name">Classe M2 — échelon 7</field>
+            <field name="code">M2-7</field>
+            <field name="num_ordre">127</field>
+            <field name="echelle_id" ref="vf_echelle_m2"/>
+            <field name="ech_id" ref="vf_echelon_07"/>
+            <field name="montant">247918</field>
+        </record>
+        <record id="vf_case_m2_08" model="salary_grid.grille_salaire">
+            <field name="name">Classe M2 — échelon 8</field>
+            <field name="code">M2-8</field>
+            <field name="num_ordre">128</field>
+            <field name="echelle_id" ref="vf_echelle_m2"/>
+            <field name="ech_id" ref="vf_echelon_08"/>
+            <field name="montant">260314</field>
+        </record>
+        <record id="vf_case_m2_09" model="salary_grid.grille_salaire">
+            <field name="name">Classe M2 — échelon 9</field>
+            <field name="code">M2-9</field>
+            <field name="num_ordre">129</field>
+            <field name="echelle_id" ref="vf_echelle_m2"/>
+            <field name="ech_id" ref="vf_echelon_09"/>
+            <field name="montant">273329</field>
+        </record>
+        <record id="vf_case_m2_10" model="salary_grid.grille_salaire">
+            <field name="name">Classe M2 — échelon 10</field>
+            <field name="code">M2-10</field>
+            <field name="num_ordre">130</field>
+            <field name="echelle_id" ref="vf_echelle_m2"/>
+            <field name="ech_id" ref="vf_echelon_10"/>
+            <field name="montant">286996</field>
+        </record>
+
+        <!-- Classe C1 — de 225 000 à 349 049 F -->
+        <record id="vf_case_c1_01" model="salary_grid.grille_salaire">
+            <field name="name">Classe C1 — échelon 1</field>
+            <field name="code">C1-1</field>
+            <field name="num_ordre">141</field>
+            <field name="echelle_id" ref="vf_echelle_c1"/>
+            <field name="ech_id" ref="vf_echelon_01"/>
+            <field name="montant">225000</field>
+        </record>
+        <record id="vf_case_c1_02" model="salary_grid.grille_salaire">
+            <field name="name">Classe C1 — échelon 2</field>
+            <field name="code">C1-2</field>
+            <field name="num_ordre">142</field>
+            <field name="echelle_id" ref="vf_echelle_c1"/>
+            <field name="ech_id" ref="vf_echelon_02"/>
+            <field name="montant">236250</field>
+        </record>
+        <record id="vf_case_c1_03" model="salary_grid.grille_salaire">
+            <field name="name">Classe C1 — échelon 3</field>
+            <field name="code">C1-3</field>
+            <field name="num_ordre">143</field>
+            <field name="echelle_id" ref="vf_echelle_c1"/>
+            <field name="ech_id" ref="vf_echelon_03"/>
+            <field name="montant">248063</field>
+        </record>
+        <record id="vf_case_c1_04" model="salary_grid.grille_salaire">
+            <field name="name">Classe C1 — échelon 4</field>
+            <field name="code">C1-4</field>
+            <field name="num_ordre">144</field>
+            <field name="echelle_id" ref="vf_echelle_c1"/>
+            <field name="ech_id" ref="vf_echelon_04"/>
+            <field name="montant">260466</field>
+        </record>
+        <record id="vf_case_c1_05" model="salary_grid.grille_salaire">
+            <field name="name">Classe C1 — échelon 5</field>
+            <field name="code">C1-5</field>
+            <field name="num_ordre">145</field>
+            <field name="echelle_id" ref="vf_echelle_c1"/>
+            <field name="ech_id" ref="vf_echelon_05"/>
+            <field name="montant">273489</field>
+        </record>
+        <record id="vf_case_c1_06" model="salary_grid.grille_salaire">
+            <field name="name">Classe C1 — échelon 6</field>
+            <field name="code">C1-6</field>
+            <field name="num_ordre">146</field>
+            <field name="echelle_id" ref="vf_echelle_c1"/>
+            <field name="ech_id" ref="vf_echelon_06"/>
+            <field name="montant">287163</field>
+        </record>
+        <record id="vf_case_c1_07" model="salary_grid.grille_salaire">
+            <field name="name">Classe C1 — échelon 7</field>
+            <field name="code">C1-7</field>
+            <field name="num_ordre">147</field>
+            <field name="echelle_id" ref="vf_echelle_c1"/>
+            <field name="ech_id" ref="vf_echelon_07"/>
+            <field name="montant">301522</field>
+        </record>
+        <record id="vf_case_c1_08" model="salary_grid.grille_salaire">
+            <field name="name">Classe C1 — échelon 8</field>
+            <field name="code">C1-8</field>
+            <field name="num_ordre">148</field>
+            <field name="echelle_id" ref="vf_echelle_c1"/>
+            <field name="ech_id" ref="vf_echelon_08"/>
+            <field name="montant">316598</field>
+        </record>
+        <record id="vf_case_c1_09" model="salary_grid.grille_salaire">
+            <field name="name">Classe C1 — échelon 9</field>
+            <field name="code">C1-9</field>
+            <field name="num_ordre">149</field>
+            <field name="echelle_id" ref="vf_echelle_c1"/>
+            <field name="ech_id" ref="vf_echelon_09"/>
+            <field name="montant">332427</field>
+        </record>
+        <record id="vf_case_c1_10" model="salary_grid.grille_salaire">
+            <field name="name">Classe C1 — échelon 10</field>
+            <field name="code">C1-10</field>
+            <field name="num_ordre">150</field>
+            <field name="echelle_id" ref="vf_echelle_c1"/>
+            <field name="ech_id" ref="vf_echelon_10"/>
+            <field name="montant">349049</field>
+        </record>
+
+        <!-- Classe C2 — de 325 000 à 504 182 F -->
+        <record id="vf_case_c2_01" model="salary_grid.grille_salaire">
+            <field name="name">Classe C2 — échelon 1</field>
+            <field name="code">C2-1</field>
+            <field name="num_ordre">161</field>
+            <field name="echelle_id" ref="vf_echelle_c2"/>
+            <field name="ech_id" ref="vf_echelon_01"/>
+            <field name="montant">325000</field>
+        </record>
+        <record id="vf_case_c2_02" model="salary_grid.grille_salaire">
+            <field name="name">Classe C2 — échelon 2</field>
+            <field name="code">C2-2</field>
+            <field name="num_ordre">162</field>
+            <field name="echelle_id" ref="vf_echelle_c2"/>
+            <field name="ech_id" ref="vf_echelon_02"/>
+            <field name="montant">341250</field>
+        </record>
+        <record id="vf_case_c2_03" model="salary_grid.grille_salaire">
+            <field name="name">Classe C2 — échelon 3</field>
+            <field name="code">C2-3</field>
+            <field name="num_ordre">163</field>
+            <field name="echelle_id" ref="vf_echelle_c2"/>
+            <field name="ech_id" ref="vf_echelon_03"/>
+            <field name="montant">358313</field>
+        </record>
+        <record id="vf_case_c2_04" model="salary_grid.grille_salaire">
+            <field name="name">Classe C2 — échelon 4</field>
+            <field name="code">C2-4</field>
+            <field name="num_ordre">164</field>
+            <field name="echelle_id" ref="vf_echelle_c2"/>
+            <field name="ech_id" ref="vf_echelon_04"/>
+            <field name="montant">376228</field>
+        </record>
+        <record id="vf_case_c2_05" model="salary_grid.grille_salaire">
+            <field name="name">Classe C2 — échelon 5</field>
+            <field name="code">C2-5</field>
+            <field name="num_ordre">165</field>
+            <field name="echelle_id" ref="vf_echelle_c2"/>
+            <field name="ech_id" ref="vf_echelon_05"/>
+            <field name="montant">395040</field>
+        </record>
+        <record id="vf_case_c2_06" model="salary_grid.grille_salaire">
+            <field name="name">Classe C2 — échelon 6</field>
+            <field name="code">C2-6</field>
+            <field name="num_ordre">166</field>
+            <field name="echelle_id" ref="vf_echelle_c2"/>
+            <field name="ech_id" ref="vf_echelon_06"/>
+            <field name="montant">414792</field>
+        </record>
+        <record id="vf_case_c2_07" model="salary_grid.grille_salaire">
+            <field name="name">Classe C2 — échelon 7</field>
+            <field name="code">C2-7</field>
+            <field name="num_ordre">167</field>
+            <field name="echelle_id" ref="vf_echelle_c2"/>
+            <field name="ech_id" ref="vf_echelon_07"/>
+            <field name="montant">435531</field>
+        </record>
+        <record id="vf_case_c2_08" model="salary_grid.grille_salaire">
+            <field name="name">Classe C2 — échelon 8</field>
+            <field name="code">C2-8</field>
+            <field name="num_ordre">168</field>
+            <field name="echelle_id" ref="vf_echelle_c2"/>
+            <field name="ech_id" ref="vf_echelon_08"/>
+            <field name="montant">457308</field>
+        </record>
+        <record id="vf_case_c2_09" model="salary_grid.grille_salaire">
+            <field name="name">Classe C2 — échelon 9</field>
+            <field name="code">C2-9</field>
+            <field name="num_ordre">169</field>
+            <field name="echelle_id" ref="vf_echelle_c2"/>
+            <field name="ech_id" ref="vf_echelon_09"/>
+            <field name="montant">480173</field>
+        </record>
+        <record id="vf_case_c2_10" model="salary_grid.grille_salaire">
+            <field name="name">Classe C2 — échelon 10</field>
+            <field name="code">C2-10</field>
+            <field name="num_ordre">170</field>
+            <field name="echelle_id" ref="vf_echelle_c2"/>
+            <field name="ech_id" ref="vf_echelon_10"/>
+            <field name="montant">504182</field>
+        </record>
+
+        <!-- Classe C3 — de 450 000 à 698 098 F -->
+        <record id="vf_case_c3_01" model="salary_grid.grille_salaire">
+            <field name="name">Classe C3 — échelon 1</field>
+            <field name="code">C3-1</field>
+            <field name="num_ordre">181</field>
+            <field name="echelle_id" ref="vf_echelle_c3"/>
+            <field name="ech_id" ref="vf_echelon_01"/>
+            <field name="montant">450000</field>
+        </record>
+        <record id="vf_case_c3_02" model="salary_grid.grille_salaire">
+            <field name="name">Classe C3 — échelon 2</field>
+            <field name="code">C3-2</field>
+            <field name="num_ordre">182</field>
+            <field name="echelle_id" ref="vf_echelle_c3"/>
+            <field name="ech_id" ref="vf_echelon_02"/>
+            <field name="montant">472500</field>
+        </record>
+        <record id="vf_case_c3_03" model="salary_grid.grille_salaire">
+            <field name="name">Classe C3 — échelon 3</field>
+            <field name="code">C3-3</field>
+            <field name="num_ordre">183</field>
+            <field name="echelle_id" ref="vf_echelle_c3"/>
+            <field name="ech_id" ref="vf_echelon_03"/>
+            <field name="montant">496125</field>
+        </record>
+        <record id="vf_case_c3_04" model="salary_grid.grille_salaire">
+            <field name="name">Classe C3 — échelon 4</field>
+            <field name="code">C3-4</field>
+            <field name="num_ordre">184</field>
+            <field name="echelle_id" ref="vf_echelle_c3"/>
+            <field name="ech_id" ref="vf_echelon_04"/>
+            <field name="montant">520931</field>
+        </record>
+        <record id="vf_case_c3_05" model="salary_grid.grille_salaire">
+            <field name="name">Classe C3 — échelon 5</field>
+            <field name="code">C3-5</field>
+            <field name="num_ordre">185</field>
+            <field name="echelle_id" ref="vf_echelle_c3"/>
+            <field name="ech_id" ref="vf_echelon_05"/>
+            <field name="montant">546978</field>
+        </record>
+        <record id="vf_case_c3_06" model="salary_grid.grille_salaire">
+            <field name="name">Classe C3 — échelon 6</field>
+            <field name="code">C3-6</field>
+            <field name="num_ordre">186</field>
+            <field name="echelle_id" ref="vf_echelle_c3"/>
+            <field name="ech_id" ref="vf_echelon_06"/>
+            <field name="montant">574327</field>
+        </record>
+        <record id="vf_case_c3_07" model="salary_grid.grille_salaire">
+            <field name="name">Classe C3 — échelon 7</field>
+            <field name="code">C3-7</field>
+            <field name="num_ordre">187</field>
+            <field name="echelle_id" ref="vf_echelle_c3"/>
+            <field name="ech_id" ref="vf_echelon_07"/>
+            <field name="montant">603043</field>
+        </record>
+        <record id="vf_case_c3_08" model="salary_grid.grille_salaire">
+            <field name="name">Classe C3 — échelon 8</field>
+            <field name="code">C3-8</field>
+            <field name="num_ordre">188</field>
+            <field name="echelle_id" ref="vf_echelle_c3"/>
+            <field name="ech_id" ref="vf_echelon_08"/>
+            <field name="montant">633195</field>
+        </record>
+        <record id="vf_case_c3_09" model="salary_grid.grille_salaire">
+            <field name="name">Classe C3 — échelon 9</field>
+            <field name="code">C3-9</field>
+            <field name="num_ordre">189</field>
+            <field name="echelle_id" ref="vf_echelle_c3"/>
+            <field name="ech_id" ref="vf_echelon_09"/>
+            <field name="montant">664855</field>
+        </record>
+        <record id="vf_case_c3_10" model="salary_grid.grille_salaire">
+            <field name="name">Classe C3 — échelon 10</field>
+            <field name="code">C3-10</field>
+            <field name="num_ordre">190</field>
+            <field name="echelle_id" ref="vf_echelle_c3"/>
+            <field name="ech_id" ref="vf_echelon_10"/>
+            <field name="montant">698098</field>
+        </record>
+
+        <!-- Classe C4 — de 750 000 à 1 163 496 F -->
+        <record id="vf_case_c4_01" model="salary_grid.grille_salaire">
+            <field name="name">Classe C4 — échelon 1</field>
+            <field name="code">C4-1</field>
+            <field name="num_ordre">201</field>
+            <field name="echelle_id" ref="vf_echelle_c4"/>
+            <field name="ech_id" ref="vf_echelon_01"/>
+            <field name="montant">750000</field>
+        </record>
+        <record id="vf_case_c4_02" model="salary_grid.grille_salaire">
+            <field name="name">Classe C4 — échelon 2</field>
+            <field name="code">C4-2</field>
+            <field name="num_ordre">202</field>
+            <field name="echelle_id" ref="vf_echelle_c4"/>
+            <field name="ech_id" ref="vf_echelon_02"/>
+            <field name="montant">787500</field>
+        </record>
+        <record id="vf_case_c4_03" model="salary_grid.grille_salaire">
+            <field name="name">Classe C4 — échelon 3</field>
+            <field name="code">C4-3</field>
+            <field name="num_ordre">203</field>
+            <field name="echelle_id" ref="vf_echelle_c4"/>
+            <field name="ech_id" ref="vf_echelon_03"/>
+            <field name="montant">826875</field>
+        </record>
+        <record id="vf_case_c4_04" model="salary_grid.grille_salaire">
+            <field name="name">Classe C4 — échelon 4</field>
+            <field name="code">C4-4</field>
+            <field name="num_ordre">204</field>
+            <field name="echelle_id" ref="vf_echelle_c4"/>
+            <field name="ech_id" ref="vf_echelon_04"/>
+            <field name="montant">868219</field>
+        </record>
+        <record id="vf_case_c4_05" model="salary_grid.grille_salaire">
+            <field name="name">Classe C4 — échelon 5</field>
+            <field name="code">C4-5</field>
+            <field name="num_ordre">205</field>
+            <field name="echelle_id" ref="vf_echelle_c4"/>
+            <field name="ech_id" ref="vf_echelon_05"/>
+            <field name="montant">911630</field>
+        </record>
+        <record id="vf_case_c4_06" model="salary_grid.grille_salaire">
+            <field name="name">Classe C4 — échelon 6</field>
+            <field name="code">C4-6</field>
+            <field name="num_ordre">206</field>
+            <field name="echelle_id" ref="vf_echelle_c4"/>
+            <field name="ech_id" ref="vf_echelon_06"/>
+            <field name="montant">957211</field>
+        </record>
+        <record id="vf_case_c4_07" model="salary_grid.grille_salaire">
+            <field name="name">Classe C4 — échelon 7</field>
+            <field name="code">C4-7</field>
+            <field name="num_ordre">207</field>
+            <field name="echelle_id" ref="vf_echelle_c4"/>
+            <field name="ech_id" ref="vf_echelon_07"/>
+            <field name="montant">1005072</field>
+        </record>
+        <record id="vf_case_c4_08" model="salary_grid.grille_salaire">
+            <field name="name">Classe C4 — échelon 8</field>
+            <field name="code">C4-8</field>
+            <field name="num_ordre">208</field>
+            <field name="echelle_id" ref="vf_echelle_c4"/>
+            <field name="ech_id" ref="vf_echelon_08"/>
+            <field name="montant">1055325</field>
+        </record>
+        <record id="vf_case_c4_09" model="salary_grid.grille_salaire">
+            <field name="name">Classe C4 — échelon 9</field>
+            <field name="code">C4-9</field>
+            <field name="num_ordre">209</field>
+            <field name="echelle_id" ref="vf_echelle_c4"/>
+            <field name="ech_id" ref="vf_echelon_09"/>
+            <field name="montant">1108092</field>
+        </record>
+        <record id="vf_case_c4_10" model="salary_grid.grille_salaire">
+            <field name="name">Classe C4 — échelon 10</field>
+            <field name="code">C4-10</field>
+            <field name="num_ordre">210</field>
+            <field name="echelle_id" ref="vf_echelle_c4"/>
+            <field name="ech_id" ref="vf_echelon_10"/>
+            <field name="montant">1163496</field>
+        </record>
+
+    </data>
+</odoo>

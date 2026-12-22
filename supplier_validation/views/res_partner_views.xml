@@ -1,0 +1,129 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_partner_form_supplier_validation" model="ir.ui.view">
+        <field name="name">res.partner.form.supplier.validation</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_partner_form"/>
+        <field name="arch" type="xml">
+
+            <xpath expr="//sheet" position="before">
+                <header>
+                    <field name="is_supplier" invisible="1"/>
+                    <field name="supplier_validation_active" invisible="1"/>
+                    <button name="action_request_supplier_validation" type="object"
+                            string="Soumettre pour validation" class="btn-primary"
+                            invisible="not is_supplier or not supplier_validation_active or supplier_validation_state not in ('draft', 'refused')"
+                            groups="supplier_validation.group_supplier_submitter"/>
+                    <button name="action_validate_supplier" type="object"
+                            string="Valider" class="btn-primary"
+                            invisible="not is_supplier or not supplier_validation_active or supplier_validation_state != 'to_validate'"
+                            groups="supplier_validation.group_supplier_validator_director"/>
+                    <button name="action_refuse_supplier" type="object" string="Refuser"
+                            invisible="not is_supplier or not supplier_validation_active or supplier_validation_state != 'to_validate'"
+                            groups="supplier_validation.group_supplier_validator_director"/>
+                    <button name="action_reset_supplier_validation" type="object"
+                            string="Reinitialiser en brouillon"
+                            invisible="not is_supplier or not supplier_validation_active or supplier_validation_state == 'draft'"
+                            groups="supplier_validation.group_supplier_validator_director"/>
+                    <field name="supplier_validation_state" widget="statusbar"
+                           statusbar_visible="draft,to_validate,validated"
+                           invisible="not is_supplier or not supplier_validation_active"/>
+                </header>
+            </xpath>
+
+            <xpath expr="//notebook" position="inside">
+                <page name="supplier_validation_page" string="Validation Fournisseur"
+                      invisible="not is_supplier">
+                    <group>
+                        <group string="Identification">
+                            <field name="vat" string="IFU"
+                                   placeholder="13 chiffres"
+                                   invisible="is_informal_supplier"/>
+                            <field name="rccm"
+                                   invisible="is_informal_supplier"/>
+                            <field name="supplier_category"/>
+                            <field name="supplier_product_nature"/>
+                            <field name="is_informal_supplier"/>
+                        </group>
+                        <group string="Suivi de validation"
+                               invisible="not supplier_validation_active">
+                            <field name="supplier_requested_by_id"/>
+                            <field name="supplier_validated_by_id"/>
+                            <field name="supplier_validation_date"/>
+                        </group>
+                    </group>
+                    <group>
+                        <group string="Recours a un fournisseur unique">
+                            <field name="single_source_justification"/>
+                            <field name="single_source_review_date"/>
+                            <field name="single_source_note"
+                                   invisible="not single_source_justification"/>
+                        </group>
+                        <group string="Motif du refus"
+                               invisible="not supplier_validation_active or supplier_validation_state != 'refused'">
+                            <field name="supplier_validation_refuse_reason" nolabel="1"/>
+                        </group>
+                    </group>
+                </page>
+                <page name="supplier_pricelist_page" string="Liste de prix"
+                      invisible="not is_supplier">
+                    <field name="supplier_pricelist_ids">
+                        <list string="Liste de prix fournisseur" editable="bottom">
+                            <field name="sequence" widget="handle"/>
+                            <field name="product_tmpl_id" string="Produit"
+                                   options="{'no_create': True}"/>
+                            <field name="product_id" string="Variante" optional="hide"
+                                   options="{'no_create': True}"/>
+                            <field name="product_code" string="Code fournisseur" optional="show"/>
+                            <field name="product_name" string="Nom chez le fournisseur" optional="hide"/>
+                            <field name="min_qty" string="Quantite"/>
+                            <field name="product_uom_id" string="UdM" groups="uom.group_uom" optional="show"/>
+                            <field name="price" string="Prix"/>
+                            <field name="discount" string="Remise (%)" optional="hide"/>
+                            <field name="currency_id" groups="base.group_multi_currency" optional="show"/>
+                            <field name="delay" string="Delai (jours)"/>
+                            <field name="date_start" string="Debut de validite" optional="hide"/>
+                            <field name="date_end" string="Fin de validite" optional="hide"/>
+                            <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+                        </list>
+                    </field>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_partner_tree_supplier_validation" model="ir.ui.view">
+        <field name="name">res.partner.list.supplier.validation</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_partner_tree"/>
+        <field name="arch" type="xml">
+            <xpath expr="//list" position="inside">
+                <field name="supplier_validation_state" string="Validation fournisseur"
+                       optional="hide" widget="badge"
+                       decoration-muted="supplier_validation_state == 'draft'"
+                       decoration-warning="supplier_validation_state == 'to_validate'"
+                       decoration-success="supplier_validation_state == 'validated'"
+                       decoration-danger="supplier_validation_state == 'refused'"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_res_partner_filter_supplier_validation" model="ir.ui.view">
+        <field name="name">res.partner.search.supplier.validation</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_res_partner_filter"/>
+        <field name="arch" type="xml">
+            <xpath expr="//search" position="inside">
+                <separator/>
+                <filter name="filter_supplier_to_validate" string="Fournisseurs a valider"
+                        domain="[('supplier_validation_state', '=', 'to_validate')]"/>
+                <filter name="filter_supplier_validated" string="Fournisseurs valides"
+                        domain="[('supplier_validation_state', '=', 'validated')]"/>
+                <filter name="filter_supplier_refused" string="Fournisseurs refuses"
+                        domain="[('supplier_validation_state', '=', 'refused')]"/>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

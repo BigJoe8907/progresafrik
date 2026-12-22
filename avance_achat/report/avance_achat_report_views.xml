@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_avance_report_list" model="ir.ui.view">
+        <field name="name">avance.achat.report.list</field>
+        <field name="model">avance.achat.report</field>
+        <field name="arch" type="xml">
+            <list string="Analyse des demandes" create="false">
+                <field name="name"/>
+                <field name="request_date"/>
+                <field name="requester_id"/>
+                <field name="warehouse_id" optional="show"/>
+                <field name="line_name"/>
+                <field name="product_id" optional="hide"/>
+                <field name="partner_id" optional="show"/>
+                <field name="quantity" sum="Confirme"/>
+                <field name="qty_received" sum="Recu"/>
+                <field name="qty_invoiced" sum="Facture"/>
+                <field name="price_unit" avg="Prix unitaire moyen"/>
+                <field name="amount_line" sum="Montant"/>
+                <field name="amount_invoiced" sum="Montant facture"/>
+                <field name="is_pending" optional="show"/>
+                <field name="state"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_avance_report_pivot" model="ir.ui.view">
+        <field name="name">avance.achat.report.pivot</field>
+        <field name="model">avance.achat.report</field>
+        <field name="arch" type="xml">
+            <pivot string="Analyse des demandes">
+                <field name="warehouse_id" type="row"/>
+                <field name="request_date" interval="month" type="col"/>
+                <field name="amount_line" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="view_avance_report_graph" model="ir.ui.view">
+        <field name="name">avance.achat.report.graph</field>
+        <field name="model">avance.achat.report</field>
+        <field name="arch" type="xml">
+            <graph string="Analyse des demandes" type="bar">
+                <field name="warehouse_id"/>
+                <field name="amount_line" type="measure"/>
+            </graph>
+        </field>
+    </record>
+
+    <record id="view_avance_report_search" model="ir.ui.view">
+        <field name="name">avance.achat.report.search</field>
+        <field name="model">avance.achat.report</field>
+        <field name="arch" type="xml">
+            <search string="Analyse des demandes">
+                <field name="name"/>
+                <field name="requester_id"/>
+                <field name="product_id"/>
+                <field name="partner_id"/>
+                <filter name="filter_pending" string="En attente de reception"
+                        domain="[('is_pending', '=', True)]"/>
+                <separator/>
+                <filter name="filter_year" string="12 derniers mois"
+                        domain="[('request_date', '&gt;=', (context_today() - relativedelta(months=12)).strftime('%Y-%m-%d'))]"/>
+                <group name="group_by">
+                    <filter name="group_requester" string="Demandeur"
+                            context="{'group_by': 'requester_id'}"/>
+                    <filter name="group_warehouse" string="Entrepot"
+                            context="{'group_by': 'warehouse_id'}"/>
+                    <filter name="group_product" string="Article"
+                            context="{'group_by': 'product_id'}"/>
+                    <filter name="group_partner" string="Fournisseur"
+                            context="{'group_by': 'partner_id'}"/>
+                    <filter name="group_month" string="Mois"
+                            context="{'group_by': 'request_date:month'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_avance_report" model="ir.actions.act_window">
+        <field name="name">Analyse des demandes</field>
+        <field name="res_model">avance.achat.report</field>
+        <field name="view_mode">pivot,graph,list</field>
+        <field name="search_view_id" ref="view_avance_report_search"/>
+    </record>
+
+</odoo>

@@ -1,0 +1,1139 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* nc_odoo_access_managment
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-05-19 22:00+0000\n"
+"PO-Revision-Date: 2026-05-19 22:00+0000\n"
+"Last-Translator: NC Benin <support@ncbenin.com>\n"
+"Language-Team: French <fr@li.org>\n"
+"Language: fr\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: nc_odoo_access_managment
+#: model:ir.model,name:nc_odoo_access_managment.model_nc_access_pack
+#: model:ir.model.fields,field_description:nc_odoo_access_managment.field_ir_ui_view__nc_pack_id
+msgid "NC Access Pack"
+msgstr "Pack d'accès NC"
+
+#. module: nc_odoo_access_managment
+#: model:ir.model,name:nc_odoo_access_managment.model_nc_user_profile
+msgid "NC User Profile"
+msgstr "Profil utilisateur NC"
+
+#. module: nc_odoo_access_managment
+#: model:ir.model,name:nc_odoo_access_managment.model_nc_audit_log
+msgid "NC Audit Log"
+msgstr "Journal d'audit NC"
+
+#. module: nc_odoo_access_managment
+#: model:ir.model,name:nc_odoo_access_managment.model_nc_session_activity
+msgid "NC Session Activity"
+msgstr "Activité de session NC"
+
+#. module: nc_odoo_access_managment
+#: model:ir.model,name:nc_odoo_access_managment.model_nc_pack_menu_rule
+msgid "NC Pack — Menu Rule"
+msgstr "Pack NC — Règle de menu"
+
+#. module: nc_odoo_access_managment
+#: model:ir.model,name:nc_odoo_access_managment.model_nc_pack_field_rule
+msgid "NC Pack — Field Rule"
+msgstr "Pack NC — Règle de champ"
+
+#. module: nc_odoo_access_managment
+#: model:ir.model,name:nc_odoo_access_managment.model_nc_pack_button_rule
+msgid "NC Pack — Button & Tab Rule"
+msgstr "Pack NC — Règle de bouton et onglet"
+
+#. module: nc_odoo_access_managment
+#: model:ir.model,name:nc_odoo_access_managment.model_nc_pack_filter_rule
+msgid "NC Pack — Search Filter Rule"
+msgstr "Pack NC — Règle de filtre de recherche"
+
+#. module: nc_odoo_access_managment
+#: model:ir.model,name:nc_odoo_access_managment.model_nc_pack_model_rule
+msgid "NC Pack — Model CRUD Rule"
+msgstr "Pack NC — Règle CRUD de modèle"
+
+#. module: nc_odoo_access_managment
+#: model:ir.model,name:nc_odoo_access_managment.model_nc_pack_action_rule
+msgid "NC Pack — Toolbar Action Rule"
+msgstr "Pack NC — Règle d'action de barre d'outils"
+
+#. module: nc_odoo_access_managment
+#: model:ir.model,name:nc_odoo_access_managment.model_nc_pack_domain_rule
+msgid "NC Pack — Domain Rule"
+msgstr "Pack NC — Règle de domaine"
+
+#. module: nc_odoo_access_managment
+#: model:ir.model,name:nc_odoo_access_managment.model_nc_view_builder
+msgid "NC Access Pack — View Generation Engine"
+msgstr "Pack d'accès NC — Moteur de génération de vues"
+
+#. module: nc_odoo_access_managment
+#: model:ir.module.category,name:nc_odoo_access_managment.module_category_nc_access
+#: model_terms:ir.ui.view,arch_db:nc_odoo_access_managment.nc_res_config_settings_view_form
+msgid "NC Access Management"
+msgstr "Gestion des accès NC"
+
+#. module: nc_odoo_access_managment
+#: model:ir.module.category,description:nc_odoo_access_managment.module_category_nc_access
+msgid "Centralized access rights manager."
+msgstr "Gestionnaire centralisé des droits d'accès."
+
+#. module: nc_odoo_access_managment
+#: model:ir.module.category,name:nc_odoo_access_managment.module_category_nc_profiles
+msgid "NC Profiles"
+msgstr "Profils NC"
+
+#. module: nc_odoo_access_managment
+#: model:ir.module.category,description:nc_odoo_access_managment.module_category_nc_profiles
+msgid "Container category for access-pack profiles."
+msgstr "Catégorie conteneur pour les profils de packs d'accès."
+
+#. module: nc_odoo_access_managment
+#: model:res.groups,name:nc_odoo_access_managment.group_nc_access_admin
+msgid "Access Manager · Administrator"
+msgstr "Gestionnaire d'accès · Administrateur"
+
+#. module: nc_odoo_access_managment
+#: model:ir.model.fields,field_description:nc_odoo_access_managment.field_nc_access_pack__name
+#: model:ir.model.fields,field_description:nc_odoo_access_managment.field_nc_user_profile__name
+msgid "Name"
+msgstr "Nom"
+
+#. module: nc_odoo_access_managment
+#: model:ir.model.fields,field_description:nc_odoo_access_managment.field_nc_access_pack__active
+#: model:ir.model.fields,field_description:nc_odoo_access_managment.field_nc_session_activity__is_active
+msgid "Active"
+msgstr "Actif"
+
+#. module: nc_odoo_access_managment
+#: model:ir.model.fields,field_description:nc_odoo_access_managment.field_nc_access_pack__color
+#: model:ir.model.fields,field_description:nc_odoo_access_managment.field_nc_user_profile__color
+msgid "Colour Index"
+msgstr "Indice de couleur"
+
+#. module: nc_odoo_access_managment
+#: model:ir.model.fields,field_description:nc_odoo_access_managment.field_nc_access_pack__description
+#: model:ir.model.fields,field_description:nc_odoo_access_managment.field_nc_user_profile__description
+#: model_terms:ir.ui.view,arch_db:nc_odoo_access_managment.nc_access_pack_view_form
+#: model_terms:ir.ui.view,arch_db:nc_odoo_access_managment.nc_user_profile_view_form
+msgid "Description"
+msgstr "Description"
+
+#. module: nc_odoo_access_managment
+#: model:ir.model.fields,field_description:nc_odoo_access_managment.field_nc_access_pack__company_ids
+msgid "Companies"
+msgstr "Sociétés"
+
+#. module: nc_odoo_access_managment
+#: model:ir.model.fields,field_description:nc_odoo_access_managment.field_nc_access_pack__profile_ids
+#: model:ir.actions.act_window,name:nc_odoo_access_managment.nc_user_profile_action
+#: model:ir.ui.menu,name:nc_odoo_access_managment.menu_nc_profiles
+#: model_terms:ir.ui.view,arch_db:nc_odoo_access_managment.nc_user_profile_view_list
+#: model_terms:ir.ui.view,arch_db:nc_odoo_access_managment.nc_view_users_tree
+msgid "Profiles"
+msgstr "Profils"
+
+#. module: nc_odoo_access_managment
+#: model:ir.model.fields,field_description:nc_odoo_access_managment.field_nc_access_pack__user_ids
+#: model:ir.model.fields,field_description:nc_odoo_access_managment.field_nc_user_profile__user_ids
+#: model_terms:ir.ui.view,arch_db:nc_odoo_access_managment.nc_access_pack_view_form
+#: model_terms:ir.ui.view,arch_db:nc_odoo_access_managment.nc_user_profile_view_form
+msgid "Users"
+msgstr "Utilisateurs"
+
+#. module: nc_odoo_access_managment
+#: model:ir.model.fields,field_description:nc_odoo_access_managment.field_nc_access_pack__user_count
+msgid "# Users"
+msgstr "Nb d'utilisateurs"
+
+#. module: nc_odoo_access_managment
+#: model:ir.model.fields,field_description:nc_odoo_access_managment.field_nc_access_pack__readonly_system
+msgid "System-wide Read-Only"
+msgstr "Lecture seule globale"
+
+#. module: nc_odoo_access_managment
+#: model:ir.model.fields,help:nc_odoo_access_managment.field_nc_access_pack__readonly_system
+msgid "When ON, users of this pack cannot edit anything anywhere."
+msgstr "Lorsqu'elle est activée, les utilisateurs de ce pack ne peuvent rien modifier nulle part."
+
+#. module: nc_odoo_access_managment
+#: model:ir.model.fields,field_description:nc_odoo_access_managment.field_nc_access_pack__hide_chatter
+msgid "Hide Chatter"
+msgstr "Masquer le fil de discussion"
+
+#. module: nc_odoo_access_managment
+#: model:ir.model.fields,help:nc_odoo_access_managment.field_nc_access_pack__hide_chatter
+msgid "Hide the mail.thread chatter for users of this pack."
+msgstr "Masquer le fil de discussion mail.thread pour les utilisateurs de ce pack."
+
+#. module: nc_odoo_access_managment
+#: model:ir.model.fields,field_description:nc_odoo_access_managment.field_nc_access_pack__disable_dev_mode
+msgid "Disable Developer Mode"
+msgstr "Désactiver le mode développeur"
+
+#. module: nc_odoo_access_managment
+#: model:ir.model.fields,help:nc_odoo_access_managment.field_nc_access_pack__disable_dev_mode
+msgid "Prevent users of this pack from enabling developer tools."
+msgstr "Empêcher les utilisateurs de ce pack d'activer les outils de développeur."
+
+#. module: nc_odoo_access_managment
+#: model:ir.model.fields,field_description:nc_odoo_access_managment.field_nc_access_pack__menu_rule_ids
+msgid "Menu Rules"
+msgstr "Règles de menu"
+
+#. module: nc_odoo_access_managment
+#: model:ir.model.fields,field_description:nc_odoo_access_managment.field_nc_access_pack__field_rule_ids
+msgid "Field Rules"
+msgstr "Règles de champ"
+
+#. module: nc_odoo_access_managment
+#: model:ir.model.fields,field_description:nc_odoo_access_managment.field_nc_access_pack__button_rule_ids
+msgid "Button & Tab Rules"
+msgstr "Règles de boutons et d'onglets"
+
+#. module: nc_odoo_access_managment
+#: model:ir.model.fields,field_description:nc_odoo_access_managment.field_nc_access_pack__filter_rule_ids
+msgid "Filter Rules"
+msgstr "Règles de filtre"
+
+#. module: nc_odoo_access_managment
+#: model:ir.model.fields,field_description:nc_odoo_access_managment.field_nc_access_pack__model_rule_ids
+msgid "Model CRUD Rules"
+msgstr "Règles CRUD des modèles"
+
+#. module: nc_odoo_access_managment
+#: model:ir.model.fields,field_description:nc_odoo_access_managment.field_nc_access_pack__action_rule_ids
+msgid "Toolbar Action Rules"
+msgstr "Règles d'actions de la barre d'outils"
+
+#. module: nc_odoo_access_managment
+#: model:ir.model.fields,field_description:nc_odoo_access_managment.field_nc_access_pack__domain_rule_ids
+msgid "Domain Rules"
+msgstr "Règles de domaine"
+
+#. module: nc_odoo_access_managment
+#. odoo-python
+#: code:addons/nc_odoo_access_managment/models/nc_access_pack.py:0
+#: model:ir.model.fields,field_description:nc_odoo_access_managment.field_nc_access_pack__generated_view_ids
+msgid "Generated Views"
+msgstr "Vues générées"
+
+#. module: nc_odoo_access_managment
+#. odoo-python
+#: code:addons/nc_odoo_access_managment/models/nc_access_pack.py:0
+#: model:ir.model.fields,field_description:nc_odoo_access_managment.field_nc_access_pack__generated_rule_ids
+msgid "Generated Record Rules"
+msgstr "Règles d'enregistrement générées"
+
+#. module: nc_odoo_access_managment
+#: model:ir.model.fields,field_description:nc_odoo_access_managment.field_nc_access_pack__generated_rule_count
+msgid "Generated Rule Count"
+msgstr "Nombre de règles générées"
+
+#. module: nc_odoo_access_managment
+#: model:ir.model.fields,field_description:nc_odoo_access_managment.field_nc_user_profile__group_id
+msgid "Backing Group"
+msgstr "Groupe support"
+
+#. module: nc_odoo_access_managment
+#: model:ir.model.fields,help:nc_odoo_access_managment.field_nc_user_profile__group_id
+msgid "Internal res.groups record carrying the actual permissions."
+msgstr "Enregistrement res.groups interne portant les permissions effectives."
+
+#. module: nc_odoo_access_managment
+#: model:ir.model.fields,field_description:nc_odoo_access_managment.field_nc_user_profile__date_from
+msgid "Active From"
+msgstr "Actif à partir du"
+
+#. module: nc_odoo_access_managment
+#: model:ir.model.fields,help:nc_odoo_access_managment.field_nc_user_profile__date_from
+msgid "Profile applies starting this date (null = always active)."
+msgstr "Le profil s'applique à partir de cette date (vide = toujours actif)."
+
+#. module: nc_odoo_access_managment
+#: model:ir.model.fields,field_description:nc_odoo_access_managment.field_nc_user_profile__date_to
+msgid "Active Until"
+msgstr "Actif jusqu'au"
+
+#. module: nc_odoo_access_managment
+#: model:ir.model.fields,help:nc_odoo_access_managment.field_nc_user_profile__date_to
+msgid "Profile applies until this date inclusive (null = no expiry)."
+msgstr "Le profil s'applique jusqu'à cette date incluse (vide = pas d'expiration)."
+
+#. module: nc_odoo_access_managment
+#: model:ir.model.fields,field_description:nc_odoo_access_managment.field_nc_user_profile__is_active_now
+msgid "Currently Active"
+msgstr "Actuellement actif"
+
+#. module: nc_odoo_access_managment
+#. odoo-python
+#: code:addons/nc_odoo_access_managment/models/nc_user_profile.py:0
+msgid "New Profile"
+msgstr "Nouveau profil"
+
+#. module: nc_odoo_access_managment
+#. odoo-python
+#: code:addons/nc_odoo_access_managment/models/nc_user_profile.py:0
+#: code:addons/nc_odoo_access_managment/models/nc_access_pack.py:0
+msgid "%s (copy)"
+msgstr "%s (copie)"
+
+#. module: nc_odoo_access_managment
+#. odoo-python
+#: code:addons/nc_odoo_access_managment/models/nc_user_profile.py:0
+#: code:addons/nc_odoo_access_managment/models/nc_access_pack.py:0
+msgid "Users · %s"
+msgstr "Utilisateurs · %s"
+
+#. module: nc_odoo_access_managment
+#. odoo-python
+#: code:addons/nc_odoo_access_managment/models/nc_pack_action_rule.py:0
+msgid "Global"
+msgstr "Global"
+
+#. module: nc_odoo_access_managment
+#. odoo-python
+#: code:addons/nc_odoo_access_managment/models/nc_pack_button_rule.py:0
+#: code:addons/nc_odoo_access_managment/models/nc_pack_filter_rule.py:0
+#: code:addons/nc_odoo_access_managment/models/nc_pack_model_rule.py:0
+msgid "(empty)"
+msgstr "(vide)"
+
+#. module: nc_odoo_access_managment
+#. odoo-python
+#: code:addons/nc_odoo_access_managment/models/nc_pack_button_rule.py:0
+msgid "Buttons"
+msgstr "Boutons"
+
+#. module: nc_odoo_access_managment
+#. odoo-python
+#: code:addons/nc_odoo_access_managment/models/nc_pack_button_rule.py:0
+msgid "Tabs"
+msgstr "Onglets"
+
+#. module: nc_odoo_access_managment
+#. odoo-python
+#: code:addons/nc_odoo_access_managment/models/nc_pack_button_rule.py:0
+msgid "Kanban"
+msgstr "Kanban"
+
+#. module: nc_odoo_access_managment
+#. odoo-python
+#: code:addons/nc_odoo_access_managment/models/nc_pack_filter_rule.py:0
+#: model_terms:ir.ui.view,arch_db:nc_odoo_access_managment.nc_access_pack_view_form
+msgid "Filters"
+msgstr "Filtres"
+
+#. module: nc_odoo_access_managment
+#. odoo-python
+#: code:addons/nc_odoo_access_managment/models/nc_pack_filter_rule.py:0
+msgid "Group-By"
+msgstr "Regrouper par"
+
+#. module: nc_odoo_access_managment
+#. odoo-python
+#: code:addons/nc_odoo_access_managment/models/nc_pack_domain_rule.py:0
+msgid "Invalid domain on rule \"%s\": %s"
+msgstr "Domaine invalide sur la règle « %s » : %s"
+
+#. module: nc_odoo_access_managment
+#. odoo-python
+#: code:addons/nc_odoo_access_managment/models/nc_pack_field_rule.py:0
+msgid "Field rule \"%s\" must enable at least one mode (hide / readonly / required)."
+msgstr "La règle de champ « %s » doit activer au moins un mode (masquer / lecture seule / obligatoire)."
+
+#. module: nc_odoo_access_managment
+#. odoo-python
+#: code:addons/nc_odoo_access_managment/models/nc_pack_model_rule.py:0
+#: model:ir.model.fields,field_description:nc_odoo_access_managment.field_nc_pack_field_rule__readonly
+msgid "Read-Only"
+msgstr "Lecture seule"
+
+#. module: nc_odoo_access_managment
+#. odoo-python
+#: code:addons/nc_odoo_access_managment/models/nc_pack_model_rule.py:0
+msgid "No Create"
+msgstr "Sans création"
+
+#. module: nc_odoo_access_managment
+#. odoo-python
+#: code:addons/nc_odoo_access_managment/models/nc_pack_model_rule.py:0
+msgid "No Edit"
+msgstr "Sans modification"
+
+#. module: nc_odoo_access_managment
+#. odoo-python
+#: code:addons/nc_odoo_access_managment/models/nc_pack_model_rule.py:0
+msgid "No Delete"
+msgstr "Sans suppression"
+
+#. module: nc_odoo_access_managment
+#. odoo-python
+#: code:addons/nc_odoo_access_managment/models/nc_pack_model_rule.py:0
+msgid "No Duplicate"
+msgstr "Sans duplication"
+
+#. module: nc_odoo_access_managment
+#. odoo-python
+#: code:addons/nc_odoo_access_managment/models/nc_pack_model_rule.py:0
+msgid "No Archive"
+msgstr "Sans archivage"
+
+#. module: nc_odoo_access_managment
+#. odoo-python
+#: code:addons/nc_odoo_access_managment/models/nc_pack_model_rule.py:0
+msgid "No Export"
+msgstr "Sans export"
+
+#. module: nc_odoo_access_managment
+#: model:ir.model.fields,field_description:nc_odoo_access_managment.field_nc_audit_log__user_id
+#: model:ir.model.fields,field_description:nc_odoo_access_managment.field_nc_session_activity__user_id
+msgid "User"
+msgstr "Utilisateur"
+
+#. module: nc_odoo_access_managment
+#: model:ir.model.fields,field_description:nc_odoo_access_managment.field_nc_audit_log__operation
+msgid "Operation"
+msgstr "Opération"
+
+#. module: nc_odoo_access_managment
+#: model:ir.model.fields.selection,name:nc_odoo_access_managment.selection__nc_audit_log__operation__create
+msgid "Create"
+msgstr "Créer"
+
+#. module: nc_odoo_access_managment
+#: model:ir.model.fields.selection,name:nc_odoo_access_managment.selection__nc_audit_log__operation__write
+msgid "Write"
+msgstr "Modifier"
+
+#. module: nc_odoo_access_managment
+#: model:ir.model.fields.selection,name:nc_odoo_access_managment.selection__nc_audit_log__operation__unlink
+msgid "Delete"
+msgstr "Supprimer"
+
+#. module: nc_odoo_access_managment
+#: model:ir.model.fields,field_description:nc_odoo_access_managment.field_nc_audit_log__model_id
+#: model:ir.model.fields,field_description:nc_odoo_access_managment.field_nc_audit_log__model_name
+#: model:ir.model.fields,field_description:nc_odoo_access_managment.field_nc_pack_action_rule__model_id
+#: model:ir.model.fields,field_description:nc_odoo_access_managment.field_nc_pack_button_rule__model_id
+#: model:ir.model.fields,field_description:nc_odoo_access_managment.field_nc_pack_field_rule__model_id
+#: model:ir.model.fields,field_description:nc_odoo_access_managment.field_nc_pack_filter_rule__model_id
+#: model:ir.model.fields,field_description:nc_odoo_access_managment.field_nc_pack_model_rule__model_id
+#: model:ir.model.fields,field_description:nc_odoo_access_managment.field_nc_pack_domain_rule__model_id
+msgid "Model"
+msgstr "Modèle"
+
+#. module: nc_odoo_access_managment
+#: model:ir.model.fields,field_description:nc_odoo_access_managment.field_nc_pack_button_rule__model_name
+#: model:ir.model.fields,field_description:nc_odoo_access_managment.field_nc_pack_field_rule__model_name
+#: model:ir.model.fields,field_description:nc_odoo_access_managment.field_nc_pack_filter_rule__model_name
+#: model:ir.model.fields,field_description:nc_odoo_access_managment.field_nc_pack_model_rule__model_name
+#: model:ir.model.fields,field_description:nc_odoo_access_managment.field_nc_pack_domain_rule__model_name
+msgid "Technical Name"
+msgstr "Nom technique"
+
+#. module: nc_odoo_access_managment
+#: model:ir.model.fields,field_description:nc_odoo_access_managment.field_nc_audit_log__res_id
+msgid "Record ID"
+msgstr "ID d'enregistrement"
+
+#. module: nc_odoo_access_managment
+#: model:ir.model.fields,field_description:nc_odoo_access_managment.field_nc_audit_log__record_name
+msgid "Record Name"
+msgstr "Nom de l'enregistrement"
+
+#. module: nc_odoo_access_managment
+#: model:ir.model.fields,field_description:nc_odoo_access_managment.field_nc_audit_log__changes
+msgid "Changes (JSON)"
+msgstr "Modifications (JSON)"
+
+#. module: nc_odoo_access_managment
+#: model:ir.model.fields,field_description:nc_odoo_access_managment.field_nc_session_activity__login
+#: model_terms:ir.ui.view,arch_db:nc_odoo_access_managment.nc_view_users_form
+msgid "Login"
+msgstr "Connexion"
+
+#. module: nc_odoo_access_managment
+#: model:ir.model.fields,field_description:nc_odoo_access_managment.field_nc_session_activity__login_at
+msgid "Login Time"
+msgstr "Heure de connexion"
+
+#. module: nc_odoo_access_managment
+#: model:ir.model.fields,field_description:nc_odoo_access_managment.field_nc_session_activity__logout_at
+msgid "Logout Time"
+msgstr "Heure de déconnexion"
+
+#. module: nc_odoo_access_managment
+#: model:ir.model.fields,field_description:nc_odoo_access_managment.field_nc_session_activity__duration
+msgid "Duration (hours)"
+msgstr "Durée (heures)"
+
+#. module: nc_odoo_access_managment
+#: model:ir.model.fields,field_description:nc_odoo_access_managment.field_nc_session_activity__ip_address
+msgid "IP"
+msgstr "IP"
+
+#. module: nc_odoo_access_managment
+#: model:ir.model.fields,field_description:nc_odoo_access_managment.field_nc_session_activity__session_token
+msgid "Session ID"
+msgstr "ID de session"
+
+#. module: nc_odoo_access_managment
+#: model:ir.model.fields,field_description:nc_odoo_access_managment.field_nc_session_activity__user_agent
+msgid "Browser"
+msgstr "Navigateur"
+
+#. module: nc_odoo_access_managment
+#: model:ir.model.fields,field_description:nc_odoo_access_managment.field_nc_session_activity__force_logout
+msgid "Force Logout Requested"
+msgstr "Déconnexion forcée demandée"
+
+#. module: nc_odoo_access_managment
+#: model:ir.model.fields,help:nc_odoo_access_managment.field_nc_pack_action_rule__model_id
+msgid "If set, the listed actions are hidden only on this model. Otherwise they are hidden everywhere."
+msgstr "Si défini, les actions listées sont masquées uniquement sur ce modèle. Sinon elles sont masquées partout."
+
+#. module: nc_odoo_access_managment
+#: model:ir.model.fields,field_description:nc_odoo_access_managment.field_nc_pack_action_rule__action_ids
+msgid "Actions to Hide"
+msgstr "Actions à masquer"
+
+#. module: nc_odoo_access_managment
+#: model:ir.model.fields,field_description:nc_odoo_access_managment.field_nc_pack_action_rule__note
+#: model:ir.model.fields,field_description:nc_odoo_access_managment.field_nc_pack_button_rule__note
+#: model:ir.model.fields,field_description:nc_odoo_access_managment.field_nc_pack_field_rule__note
+#: model:ir.model.fields,field_description:nc_odoo_access_managment.field_nc_pack_filter_rule__note
+#: model:ir.model.fields,field_description:nc_odoo_access_managment.field_nc_pack_menu_rule__note
+#: model:ir.model.fields,field_description:nc_odoo_access_managment.field_nc_pack_model_rule__note
+#: model:ir.model.fields,field_description:nc_odoo_access_managment.field_nc_pack_domain_rule__note
+msgid "Note"
+msgstr "Note"
+
+#. module: nc_odoo_access_managment
+#: model:ir.model.fields,field_description:nc_odoo_access_managment.field_nc_pack_button_rule__button_names
+msgid "Button Names"
+msgstr "Noms des boutons"
+
+#. module: nc_odoo_access_managment
+#: model:ir.model.fields,help:nc_odoo_access_managment.field_nc_pack_button_rule__button_names
+msgid "Comma-separated list of @name values for <button> tags to hide (e.g. \"action_confirm, action_cancel\")."
+msgstr "Liste de valeurs @name (séparées par des virgules) pour les balises <button> à masquer (ex. « action_confirm, action_cancel »)."
+
+#. module: nc_odoo_access_managment
+#: model:ir.model.fields,field_description:nc_odoo_access_managment.field_nc_pack_button_rule__tab_names
+msgid "Tab/Page Names"
+msgstr "Noms d'onglets/pages"
+
+#. module: nc_odoo_access_managment
+#: model:ir.model.fields,help:nc_odoo_access_managment.field_nc_pack_button_rule__tab_names
+msgid "Comma-separated list of @name values for <page> tags to hide."
+msgstr "Liste de valeurs @name (séparées par des virgules) pour les balises <page> à masquer."
+
+#. module: nc_odoo_access_managment
+#: model:ir.model.fields,field_description:nc_odoo_access_managment.field_nc_pack_button_rule__hide_kanban_buttons
+msgid "Hide All Kanban Buttons"
+msgstr "Masquer tous les boutons Kanban"
+
+#. module: nc_odoo_access_managment
+#: model:ir.model.fields,field_description:nc_odoo_access_managment.field_nc_pack_field_rule__field_ids
+#: model_terms:ir.ui.view,arch_db:nc_odoo_access_managment.nc_access_pack_view_form
+msgid "Fields"
+msgstr "Champs"
+
+#. module: nc_odoo_access_managment
+#: model:ir.model.fields,field_description:nc_odoo_access_managment.field_nc_pack_field_rule__hide
+msgid "Hide"
+msgstr "Masquer"
+
+#. module: nc_odoo_access_managment
+#: model:ir.model.fields,field_description:nc_odoo_access_managment.field_nc_pack_field_rule__required
+msgid "Required"
+msgstr "Obligatoire"
+
+#. module: nc_odoo_access_managment
+#: model:ir.model.fields,field_description:nc_odoo_access_managment.field_nc_pack_filter_rule__filter_names
+msgid "Filter Names"
+msgstr "Noms des filtres"
+
+#. module: nc_odoo_access_managment
+#: model:ir.model.fields,help:nc_odoo_access_managment.field_nc_pack_filter_rule__filter_names
+msgid "Comma-separated names of <filter name=\"...\"> entries to hide from the search view."
+msgstr "Noms (séparés par des virgules) des entrées <filter name=\"...\"> à masquer de la vue de recherche."
+
+#. module: nc_odoo_access_managment
+#: model:ir.model.fields,field_description:nc_odoo_access_managment.field_nc_pack_filter_rule__groupby_names
+msgid "Group-By Names"
+msgstr "Noms des regroupements"
+
+#. module: nc_odoo_access_managment
+#: model:ir.model.fields,help:nc_odoo_access_managment.field_nc_pack_filter_rule__groupby_names
+msgid "Comma-separated names of group-by filter entries to hide."
+msgstr "Noms (séparés par des virgules) des entrées de regroupement à masquer."
+
+#. module: nc_odoo_access_managment
+#: model:ir.model.fields,field_description:nc_odoo_access_managment.field_nc_pack_menu_rule__menu_ids
+msgid "Menus to Hide"
+msgstr "Menus à masquer"
+
+#. module: nc_odoo_access_managment
+#: model:ir.model.fields,field_description:nc_odoo_access_managment.field_nc_pack_model_rule__hide_create
+msgid "Hide Create"
+msgstr "Masquer Créer"
+
+#. module: nc_odoo_access_managment
+#: model:ir.model.fields,field_description:nc_odoo_access_managment.field_nc_pack_model_rule__hide_edit
+msgid "Hide Edit"
+msgstr "Masquer Modifier"
+
+#. module: nc_odoo_access_managment
+#: model:ir.model.fields,field_description:nc_odoo_access_managment.field_nc_pack_model_rule__hide_delete
+msgid "Hide Delete"
+msgstr "Masquer Supprimer"
+
+#. module: nc_odoo_access_managment
+#: model:ir.model.fields,field_description:nc_odoo_access_managment.field_nc_pack_model_rule__hide_duplicate
+msgid "Hide Duplicate"
+msgstr "Masquer Dupliquer"
+
+#. module: nc_odoo_access_managment
+#: model:ir.model.fields,field_description:nc_odoo_access_managment.field_nc_pack_model_rule__hide_archive
+msgid "Hide Archive"
+msgstr "Masquer Archiver"
+
+#. module: nc_odoo_access_managment
+#: model:ir.model.fields,field_description:nc_odoo_access_managment.field_nc_pack_model_rule__hide_export
+msgid "Hide Export"
+msgstr "Masquer Exporter"
+
+#. module: nc_odoo_access_managment
+#: model:ir.model.fields,field_description:nc_odoo_access_managment.field_nc_pack_model_rule__model_readonly
+msgid "Model Read-Only"
+msgstr "Modèle en lecture seule"
+
+#. module: nc_odoo_access_managment
+#: model:ir.model.fields,help:nc_odoo_access_managment.field_nc_pack_model_rule__model_readonly
+msgid "Convenience toggle that sets all \"hide_*\" flags at once."
+msgstr "Bascule de commodité qui active tous les indicateurs « hide_* » en une seule fois."
+
+#. module: nc_odoo_access_managment
+#: model:ir.model.fields,field_description:nc_odoo_access_managment.field_nc_pack_model_rule__hidden_action_ids
+msgid "Hidden Toolbar Actions"
+msgstr "Actions masquées de la barre d'outils"
+
+#. module: nc_odoo_access_managment
+#: model:ir.model.fields,help:nc_odoo_access_managment.field_nc_pack_model_rule__hidden_action_ids
+msgid "Specific actions/reports to hide from the Action/Print menus on this model."
+msgstr "Actions ou rapports spécifiques à masquer des menus Action/Imprimer pour ce modèle."
+
+#. module: nc_odoo_access_managment
+#: model:ir.model.fields,field_description:nc_odoo_access_managment.field_nc_pack_domain_rule__name
+msgid "Rule Name"
+msgstr "Nom de la règle"
+
+#. module: nc_odoo_access_managment
+#: model:ir.model.fields,field_description:nc_odoo_access_managment.field_nc_pack_domain_rule__domain
+msgid "Domain"
+msgstr "Domaine"
+
+#. module: nc_odoo_access_managment
+#: model:ir.model.fields,help:nc_odoo_access_managment.field_nc_pack_domain_rule__domain
+msgid "Standard Odoo domain expression. The rule applies on top of any existing access rule, restricting visible records."
+msgstr "Expression de domaine Odoo standard. La règle s'ajoute à toute règle d'accès existante, en restreignant les enregistrements visibles."
+
+#. module: nc_odoo_access_managment
+#: model:ir.model.fields,field_description:nc_odoo_access_managment.field_nc_pack_domain_rule__perm_read
+msgid "Apply to Read"
+msgstr "Appliquer à la lecture"
+
+#. module: nc_odoo_access_managment
+#: model:ir.model.fields,field_description:nc_odoo_access_managment.field_nc_pack_domain_rule__perm_write
+msgid "Apply to Write"
+msgstr "Appliquer à la modification"
+
+#. module: nc_odoo_access_managment
+#: model:ir.model.fields,field_description:nc_odoo_access_managment.field_nc_pack_domain_rule__perm_create
+msgid "Apply to Create"
+msgstr "Appliquer à la création"
+
+#. module: nc_odoo_access_managment
+#: model:ir.model.fields,field_description:nc_odoo_access_managment.field_nc_pack_domain_rule__perm_unlink
+msgid "Apply to Delete"
+msgstr "Appliquer à la suppression"
+
+#. module: nc_odoo_access_managment
+#: model:ir.model.fields,field_description:nc_odoo_access_managment.field_nc_pack_domain_rule__rule_id
+msgid "Generated ir.rule"
+msgstr "ir.rule générée"
+
+#. module: nc_odoo_access_managment
+#: model:ir.model.fields,help:nc_odoo_access_managment.field_ir_ui_view__nc_pack_id
+msgid "Set when this view was generated by the NC view builder."
+msgstr "Défini lorsque cette vue a été générée par le constructeur de vues NC."
+
+#. module: nc_odoo_access_managment
+#: model:ir.model.fields,field_description:nc_odoo_access_managment.field_ir_ui_view__nc_generated
+msgid "NC Generated"
+msgstr "Généré par NC"
+
+#. module: nc_odoo_access_managment
+#: model:ir.model.fields,help:nc_odoo_access_managment.field_ir_ui_view__nc_generated
+msgid "Marker — True for views automatically generated by the NC view builder. These are wiped and recreated on each rebuild."
+msgstr "Marqueur — Vrai pour les vues générées automatiquement par le constructeur de vues NC. Elles sont effacées et recréées à chaque reconstruction."
+
+#. module: nc_odoo_access_managment
+#: model:ir.model.fields,field_description:nc_odoo_access_managment.field_ir_actions_actions__nc_hide_globally
+msgid "Hidden Globally"
+msgstr "Masqué globalement"
+
+#. module: nc_odoo_access_managment
+#: model:ir.model.fields,help:nc_odoo_access_managment.field_ir_actions_actions__nc_hide_globally
+msgid "Quick marker (advisory only) — when ticked the JS patch hides this action everywhere."
+msgstr "Marqueur rapide (indicatif uniquement) — lorsque coché, le patch JS masque cette action partout."
+
+#. module: nc_odoo_access_managment
+#: model:ir.model.fields,field_description:nc_odoo_access_managment.field_res_groups__nc_profile_id
+msgid "NC Profile"
+msgstr "Profil NC"
+
+#. module: nc_odoo_access_managment
+#: model:ir.model.fields,field_description:nc_odoo_access_managment.field_res_groups__nc_is_profile_group
+msgid "NC Profile Group"
+msgstr "Groupe de profil NC"
+
+#. module: nc_odoo_access_managment
+#: model:ir.model.fields,field_description:nc_odoo_access_managment.field_res_users__nc_profile_ids
+#: model_terms:ir.ui.view,arch_db:nc_odoo_access_managment.nc_view_users_form
+msgid "Access Profiles"
+msgstr "Profils d'accès"
+
+#. module: nc_odoo_access_managment
+#: model:ir.model.fields,field_description:nc_odoo_access_managment.field_res_users__nc_access_pack_ids
+#: model:ir.actions.act_window,name:nc_odoo_access_managment.nc_access_pack_action
+#: model:ir.ui.menu,name:nc_odoo_access_managment.menu_nc_packs
+#: model_terms:ir.ui.view,arch_db:nc_odoo_access_managment.nc_access_pack_view_list
+msgid "Access Packs"
+msgstr "Packs d'accès"
+
+#. module: nc_odoo_access_managment
+#: model:ir.model.fields,field_description:nc_odoo_access_managment.field_res_users__nc_is_admin
+msgid "Is NC Admin"
+msgstr "Est administrateur NC"
+
+#. module: nc_odoo_access_managment
+#: model:ir.model.fields,field_description:nc_odoo_access_managment.field_res_users__nc_password_updated_at
+msgid "Password Last Updated"
+msgstr "Mot de passe mis à jour le"
+
+#. module: nc_odoo_access_managment
+#: model:ir.model.fields,field_description:nc_odoo_access_managment.field_res_users__nc_password_expires_at
+msgid "Password Expires On"
+msgstr "Mot de passe expire le"
+
+#. module: nc_odoo_access_managment
+#: model:ir.model.fields,field_description:nc_odoo_access_managment.field_res_users__nc_is_password_expired
+msgid "Password Expired"
+msgstr "Mot de passe expiré"
+
+#. module: nc_odoo_access_managment
+#: model:ir.model.fields,field_description:nc_odoo_access_managment.field_res_users__nc_session_activity_ids
+#: model:ir.actions.act_window,name:nc_odoo_access_managment.nc_session_activity_action
+#: model:ir.ui.menu,name:nc_odoo_access_managment.menu_nc_sessions
+msgid "Session Activity"
+msgstr "Activité de session"
+
+#. module: nc_odoo_access_managment
+#: model:ir.model.fields,field_description:nc_odoo_access_managment.field_res_users__nc_session_count
+msgid "# Sessions"
+msgstr "Nb de sessions"
+
+#. module: nc_odoo_access_managment
+#: model:ir.model.fields,field_description:nc_odoo_access_managment.field_res_users__nc_force_login_token
+msgid "Force-Login Token (one-shot)"
+msgstr "Jeton de connexion forcée (à usage unique)"
+
+#. module: nc_odoo_access_managment
+#. odoo-python
+#: code:addons/nc_odoo_access_managment/models/res_users.py:0
+msgid "Only system administrators may force-login."
+msgstr "Seuls les administrateurs système peuvent forcer la connexion."
+
+#. module: nc_odoo_access_managment
+#. odoo-python
+#: code:addons/nc_odoo_access_managment/models/res_users.py:0
+msgid "You are already this user."
+msgstr "Vous êtes déjà cet utilisateur."
+
+#. module: nc_odoo_access_managment
+#. odoo-python
+#: code:addons/nc_odoo_access_managment/models/res_users.py:0
+msgid "Force-login must be called from a web request."
+msgstr "La connexion forcée doit être appelée depuis une requête web."
+
+#. module: nc_odoo_access_managment
+#. odoo-python
+#: code:addons/nc_odoo_access_managment/models/res_users.py:0
+msgid "Force-login failed.  See server logs."
+msgstr "Échec de la connexion forcée. Consultez les journaux du serveur."
+
+#. module: nc_odoo_access_managment
+#. odoo-python
+#: code:addons/nc_odoo_access_managment/models/res_users.py:0
+msgid "Session Activity - %s"
+msgstr "Activité de session - %s"
+
+#. module: nc_odoo_access_managment
+#. odoo-python
+#: code:addons/nc_odoo_access_managment/models/res_users.py:0
+msgid "Only administrators can clear the expired flag."
+msgstr "Seuls les administrateurs peuvent effacer l'indicateur d'expiration."
+
+#. module: nc_odoo_access_managment
+#. odoo-python
+#: code:addons/nc_odoo_access_managment/controllers/dataset.py:0
+msgid "NC Access Management: operation \"%(m)s\" on \"%(model)s\" is not allowed for your access pack."
+msgstr "Gestion des accès NC : l'opération « %(m)s » sur « %(model)s » n'est pas autorisée pour votre pack d'accès."
+
+#. module: nc_odoo_access_managment
+#: model:ir.model.fields,field_description:nc_odoo_access_managment.field_res_config_settings__nc_password_expire_days
+msgid "Password Expiry (days)"
+msgstr "Expiration du mot de passe (jours)"
+
+#. module: nc_odoo_access_managment
+#: model:ir.model.fields,help:nc_odoo_access_managment.field_res_config_settings__nc_password_expire_days
+msgid "Number of days a password stays valid (0 = no expiry)."
+msgstr "Nombre de jours pendant lesquels un mot de passe reste valide (0 = pas d'expiration)."
+
+#. module: nc_odoo_access_managment
+#: model:ir.model.fields,field_description:nc_odoo_access_managment.field_res_config_settings__nc_password_min_length
+#: model_terms:ir.ui.view,arch_db:nc_odoo_access_managment.nc_res_config_settings_view_form
+msgid "Minimum Password Length"
+msgstr "Longueur minimale du mot de passe"
+
+#. module: nc_odoo_access_managment
+#: model:ir.model.fields,field_description:nc_odoo_access_managment.field_res_config_settings__nc_session_log_retention_days
+#: model_terms:ir.ui.view,arch_db:nc_odoo_access_managment.nc_res_config_settings_view_form
+msgid "Session Log Retention (days)"
+msgstr "Rétention des journaux de session (jours)"
+
+#. module: nc_odoo_access_managment
+#: model:ir.model.fields,field_description:nc_odoo_access_managment.field_res_config_settings__nc_audit_enabled_globally
+msgid "Enable Audit Log Globally"
+msgstr "Activer le journal d'audit globalement"
+
+#. module: nc_odoo_access_managment
+#: model_terms:ir.ui.view,arch_db:nc_odoo_access_managment.nc_access_pack_view_form
+msgid "Access Pack"
+msgstr "Pack d'accès"
+
+#. module: nc_odoo_access_managment
+#: model_terms:ir.ui.view,arch_db:nc_odoo_access_managment.nc_access_pack_view_form
+msgid "Activate"
+msgstr "Activer"
+
+#. module: nc_odoo_access_managment
+#: model_terms:ir.ui.view,arch_db:nc_odoo_access_managment.nc_access_pack_view_form
+msgid "Deactivate"
+msgstr "Désactiver"
+
+#. module: nc_odoo_access_managment
+#: model_terms:ir.ui.view,arch_db:nc_odoo_access_managment.nc_access_pack_view_form
+msgid "Rebuild Now"
+msgstr "Reconstruire maintenant"
+
+#. module: nc_odoo_access_managment
+#: model_terms:ir.ui.view,arch_db:nc_odoo_access_managment.nc_access_pack_view_form
+msgid "Regenerate inherited views and record rules."
+msgstr "Régénérer les vues héritées et les règles d'enregistrement."
+
+#. module: nc_odoo_access_managment
+#: model_terms:ir.ui.view,arch_db:nc_odoo_access_managment.nc_access_pack_view_form
+msgid "Views"
+msgstr "Vues"
+
+#. module: nc_odoo_access_managment
+#: model_terms:ir.ui.view,arch_db:nc_odoo_access_managment.nc_access_pack_view_form
+msgid "Record Rules"
+msgstr "Règles d'enregistrement"
+
+#. module: nc_odoo_access_managment
+#: model_terms:ir.ui.view,arch_db:nc_odoo_access_managment.nc_access_pack_view_form
+#: model_terms:ir.ui.view,arch_db:nc_odoo_access_managment.nc_user_profile_view_form
+msgid "Archived"
+msgstr "Archivé"
+
+#. module: nc_odoo_access_managment
+#: model_terms:ir.ui.view,arch_db:nc_odoo_access_managment.nc_user_profile_view_form
+msgid "Inactive"
+msgstr "Inactif"
+
+#. module: nc_odoo_access_managment
+#: model_terms:ir.ui.view,arch_db:nc_odoo_access_managment.nc_access_pack_view_form
+msgid "Access pack name..."
+msgstr "Nom du pack d'accès..."
+
+#. module: nc_odoo_access_managment
+#: model_terms:ir.ui.view,arch_db:nc_odoo_access_managment.nc_user_profile_view_form
+msgid "Profile name..."
+msgstr "Nom du profil..."
+
+#. module: nc_odoo_access_managment
+#: model_terms:ir.ui.view,arch_db:nc_odoo_access_managment.nc_access_pack_view_form
+msgid "Scope"
+msgstr "Portée"
+
+#. module: nc_odoo_access_managment
+#: model_terms:ir.ui.view,arch_db:nc_odoo_access_managment.nc_access_pack_view_form
+msgid "Global Toggles"
+msgstr "Bascules globales"
+
+#. module: nc_odoo_access_managment
+#: model_terms:ir.ui.view,arch_db:nc_odoo_access_managment.nc_access_pack_view_form
+#: model_terms:ir.ui.view,arch_db:nc_odoo_access_managment.nc_user_profile_view_form
+msgid "Menus"
+msgstr "Menus"
+
+#. module: nc_odoo_access_managment
+#: model_terms:ir.ui.view,arch_db:nc_odoo_access_managment.nc_access_pack_view_form
+msgid "Buttons &amp; Tabs"
+msgstr "Boutons et onglets"
+
+#. module: nc_odoo_access_managment
+#: model_terms:ir.ui.view,arch_db:nc_odoo_access_managment.nc_access_pack_view_form
+msgid "Model CRUD"
+msgstr "CRUD des modèles"
+
+#. module: nc_odoo_access_managment
+#: model_terms:ir.ui.view,arch_db:nc_odoo_access_managment.nc_access_pack_view_form
+msgid "Toolbar Actions"
+msgstr "Actions de la barre d'outils"
+
+#. module: nc_odoo_access_managment
+#: model_terms:ir.ui.view,arch_db:nc_odoo_access_managment.nc_access_pack_view_form
+msgid "Record Rules (Domain)"
+msgstr "Règles d'enregistrement (Domaine)"
+
+#. module: nc_odoo_access_managment
+#: model_terms:ir.ui.view,arch_db:nc_odoo_access_managment.nc_access_pack_view_form
+#: model_terms:ir.ui.view,arch_db:nc_odoo_access_managment.nc_user_profile_view_form
+msgid "Free-form notes..."
+msgstr "Notes libres..."
+
+#. module: nc_odoo_access_managment
+#: model_terms:ir.ui.view,arch_db:nc_odoo_access_managment.nc_access_pack_view_search
+msgid "Search Packs"
+msgstr "Rechercher des packs"
+
+#. module: nc_odoo_access_managment
+#: model_terms:ir.ui.view,arch_db:nc_odoo_access_managment.nc_access_pack_action
+msgid "Bundle restrictions into an access pack."
+msgstr "Regrouper les restrictions dans un pack d'accès."
+
+#. module: nc_odoo_access_managment
+#: model_terms:ir.ui.view,arch_db:nc_odoo_access_managment.nc_access_pack_action
+msgid "Pack profiles + rules together and apply them to selected companies."
+msgstr "Regroupez profils et règles, puis appliquez-les aux sociétés sélectionnées."
+
+#. module: nc_odoo_access_managment
+#: model_terms:ir.ui.view,arch_db:nc_odoo_access_managment.nc_user_profile_view_form
+msgid "Profile"
+msgstr "Profil"
+
+#. module: nc_odoo_access_managment
+#: model_terms:ir.ui.view,arch_db:nc_odoo_access_managment.nc_user_profile_view_form
+msgid "Validity"
+msgstr "Validité"
+
+#. module: nc_odoo_access_managment
+#: model_terms:ir.ui.view,arch_db:nc_odoo_access_managment.nc_user_profile_view_form
+msgid "Display"
+msgstr "Affichage"
+
+#. module: nc_odoo_access_managment
+#: model_terms:ir.ui.view,arch_db:nc_odoo_access_managment.nc_user_profile_view_form
+msgid "Permissions"
+msgstr "Permissions"
+
+#. module: nc_odoo_access_managment
+#: model_terms:ir.ui.view,arch_db:nc_odoo_access_managment.nc_user_profile_view_form
+msgid "Inherited Groups"
+msgstr "Groupes hérités"
+
+#. module: nc_odoo_access_managment
+#: model_terms:ir.ui.view,arch_db:nc_odoo_access_managment.nc_user_profile_view_search
+msgid "Search Profiles"
+msgstr "Rechercher des profils"
+
+#. module: nc_odoo_access_managment
+#: model_terms:ir.ui.view,arch_db:nc_odoo_access_managment.nc_user_profile_view_search
+msgid "Has validity window"
+msgstr "Dispose d'une fenêtre de validité"
+
+#. module: nc_odoo_access_managment
+#: model_terms:ir.ui.view,arch_db:nc_odoo_access_managment.nc_user_profile_action
+msgid "Create your first access profile."
+msgstr "Créez votre premier profil d'accès."
+
+#. module: nc_odoo_access_managment
+#: model_terms:ir.ui.view,arch_db:nc_odoo_access_managment.nc_user_profile_action
+msgid "A profile wraps an Odoo group with extra metadata (users, dates, colour)."
+msgstr "Un profil encapsule un groupe Odoo avec des métadonnées supplémentaires (utilisateurs, dates, couleur)."
+
+#. module: nc_odoo_access_managment
+#: model_terms:ir.ui.view,arch_db:nc_odoo_access_managment.nc_session_activity_view_list
+#: model_terms:ir.ui.view,arch_db:nc_odoo_access_managment.nc_view_users_form
+msgid "Sessions"
+msgstr "Sessions"
+
+#. module: nc_odoo_access_managment
+#: model_terms:ir.ui.view,arch_db:nc_odoo_access_managment.nc_session_activity_view_list
+#: model_terms:ir.ui.view,arch_db:nc_odoo_access_managment.nc_session_activity_view_form
+msgid "Force Logout"
+msgstr "Forcer la déconnexion"
+
+#. module: nc_odoo_access_managment
+#: model_terms:ir.ui.view,arch_db:nc_odoo_access_managment.nc_session_activity_view_form
+msgid "Session"
+msgstr "Session"
+
+#. module: nc_odoo_access_managment
+#: model:ir.actions.act_window,name:nc_odoo_access_managment.nc_audit_log_action
+#: model:ir.ui.menu,name:nc_odoo_access_managment.menu_nc_audit_log
+#: model_terms:ir.ui.view,arch_db:nc_odoo_access_managment.nc_audit_log_view_list
+msgid "Audit Log"
+msgstr "Journal d'audit"
+
+#. module: nc_odoo_access_managment
+#: model_terms:ir.ui.view,arch_db:nc_odoo_access_managment.nc_audit_log_view_list
+#: model_terms:ir.ui.view,arch_db:nc_odoo_access_managment.nc_audit_log_view_form
+msgid "When"
+msgstr "Quand"
+
+#. module: nc_odoo_access_managment
+#: model_terms:ir.ui.view,arch_db:nc_odoo_access_managment.nc_audit_log_view_form
+msgid "Audit Entry"
+msgstr "Entrée d'audit"
+
+#. module: nc_odoo_access_managment
+#: model_terms:ir.ui.view,arch_db:nc_odoo_access_managment.nc_audit_log_view_form
+msgid "Changes"
+msgstr "Modifications"
+
+#. module: nc_odoo_access_managment
+#: model_terms:ir.ui.view,arch_db:nc_odoo_access_managment.nc_view_users_form
+msgid "Force"
+msgstr "Forcer"
+
+#. module: nc_odoo_access_managment
+#: model_terms:ir.ui.view,arch_db:nc_odoo_access_managment.nc_view_users_form
+msgid "Password Policy"
+msgstr "Politique de mot de passe"
+
+#. module: nc_odoo_access_managment
+#: model_terms:ir.ui.view,arch_db:nc_odoo_access_managment.nc_view_users_form
+msgid "Clear Expired Flag"
+msgstr "Effacer l'indicateur d'expiration"
+
+#. module: nc_odoo_access_managment
+#: model_terms:ir.ui.view,arch_db:nc_odoo_access_managment.nc_view_users_tree
+msgid "Pw Expired"
+msgstr "MdP expiré"
+
+#. module: nc_odoo_access_managment
+#: model_terms:ir.ui.view,arch_db:nc_odoo_access_managment.nc_res_config_settings_view_form
+msgid "Password Expiration"
+msgstr "Expiration du mot de passe"
+
+#. module: nc_odoo_access_managment
+#: model_terms:ir.ui.view,arch_db:nc_odoo_access_managment.nc_res_config_settings_view_form
+msgid "Number of days before passwords expire (0 = disabled)."
+msgstr "Nombre de jours avant l'expiration des mots de passe (0 = désactivé)."
+
+#. module: nc_odoo_access_managment
+#: model_terms:ir.ui.view,arch_db:nc_odoo_access_managment.nc_res_config_settings_view_form
+msgid "Audit &amp; Sessions"
+msgstr "Audit et sessions"
+
+#. module: nc_odoo_access_managment
+#: model_terms:ir.ui.view,arch_db:nc_odoo_access_managment.nc_res_config_settings_view_form
+msgid "Enable Audit Log"
+msgstr "Activer le journal d'audit"
+
+#. module: nc_odoo_access_managment
+#: model_terms:ir.ui.view,arch_db:nc_odoo_access_managment.nc_res_config_settings_view_form
+msgid "Globally enable the audit log. Per-model auditing is then toggled from the Audited Models list."
+msgstr "Activer globalement le journal d'audit. L'audit par modèle se règle ensuite depuis la liste des modèles audités."
+
+#. module: nc_odoo_access_managment
+#: model:ir.actions.act_window,name:nc_odoo_access_managment.nc_res_config_settings_action
+msgid "NC Access Settings"
+msgstr "Paramètres NC Access"
+
+#. module: nc_odoo_access_managment
+#: model:ir.ui.menu,name:nc_odoo_access_managment.menu_nc_root
+msgid "Access Management"
+msgstr "Gestion des accès"
+
+#. module: nc_odoo_access_managment
+#: model:ir.ui.menu,name:nc_odoo_access_managment.menu_nc_audit_root
+msgid "Audit"
+msgstr "Audit"
+
+#. module: nc_odoo_access_managment
+#: model:ir.ui.menu,name:nc_odoo_access_managment.menu_nc_config
+msgid "Configuration"
+msgstr "Configuration"
+
+#. module: nc_odoo_access_managment
+#: model:ir.ui.menu,name:nc_odoo_access_managment.menu_nc_settings
+msgid "Settings"
+msgstr "Paramètres"
+
+#. module: nc_odoo_access_managment
+#: model:ir.cron,name:nc_odoo_access_managment.cron_password_expiry
+msgid "NC: Check Password Expiry"
+msgstr "NC : Vérifier l'expiration des mots de passe"
+
+#. module: nc_odoo_access_managment
+#: model:ir.cron,name:nc_odoo_access_managment.cron_session_cleanup
+msgid "NC: Cleanup Old Sessions"
+msgstr "NC : Nettoyer les anciennes sessions"
+
+#. module: nc_odoo_access_managment
+#: model:mail.template,name:nc_odoo_access_managment.email_template_password_expire_d7
+msgid "NC · Password Expiry · D-7"
+msgstr "NC · Expiration du mot de passe · J-7"
+
+#. module: nc_odoo_access_managment
+#: model:mail.template,subject:nc_odoo_access_managment.email_template_password_expire_d7
+msgid "Your password expires in 7 days"
+msgstr "Votre mot de passe expire dans 7 jours"
+
+#. module: nc_odoo_access_managment
+#: model:mail.template,name:nc_odoo_access_managment.email_template_password_expire_d1
+msgid "NC · Password Expiry · D-1"
+msgstr "NC · Expiration du mot de passe · J-1"
+
+#. module: nc_odoo_access_managment
+#: model:mail.template,subject:nc_odoo_access_managment.email_template_password_expire_d1
+msgid "Your password expires tomorrow"
+msgstr "Votre mot de passe expire demain"
+
+#. module: nc_odoo_access_managment
+#: model:mail.template,name:nc_odoo_access_managment.email_template_password_expired
+msgid "NC · Password Expired"
+msgstr "NC · Mot de passe expiré"
+
+#. module: nc_odoo_access_managment
+#: model:mail.template,subject:nc_odoo_access_managment.email_template_password_expired
+msgid "Your password has expired"
+msgstr "Votre mot de passe a expiré"

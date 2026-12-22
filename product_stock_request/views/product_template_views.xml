@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="product_template_form_stock_request" model="ir.ui.view">
+        <field name="name">product.template.form.stock.request</field>
+        <field name="model">product.template</field>
+        <field name="inherit_id" ref="product.product_template_form_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//notebook" position="inside">
+                <page name="stock_request_limit" string="Demande de stock">
+                    <group>
+                        <group string="Limite journalière">
+                            <field name="stock_request_daily_limit"/>
+                        </group>
+                    </group>
+                    <p class="text-muted">
+                        Quantité maximale de ce produit qu'une destination peut
+                        demander par jour dans une demande de stock
+                        <b>Régulière</b>. Au-delà, la demande doit être
+                        <b>Exceptionnelle</b> et justifiée par un bon de commande.
+                        Laisser à 0 = pas de limite.
+                    </p>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Case « Demandable en demande de stock » sur la catégorie de produits :
+         seuls les produits d'une catégorie cochée peuvent être demandés. -->
+    <record id="product_category_form_stock_request" model="ir.ui.view">
+        <field name="name">product.category.form.stock.request</field>
+        <field name="model">product.category</field>
+        <field name="inherit_id" ref="product.product_category_form_view"/>
+        <field name="arch" type="xml">
+            <field name="parent_id" position="after">
+                <field name="stock_request_allowed"/>
+            </field>
+        </field>
+    </record>
+</odoo>

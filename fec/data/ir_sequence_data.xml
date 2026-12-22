@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+
+    <record id="seq_fec_import_log" model="ir.sequence">
+        <field name="name">Référence import FEC</field>
+        <field name="code">fec.import.log</field>
+        <field name="prefix">FEC/%(year)s/</field>
+        <field name="padding">5</field>
+        <field name="company_id" eval="False"/>
+    </record>
+
+</odoo>

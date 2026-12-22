@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Action -->
+    <record id="action_fund_transfer" model="ir.actions.act_window">
+        <field name="name">Transfert de fond</field>
+        <field name="res_model">account.fund.transfer</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+   <menuitem
+        id="menu_fund_transfer"
+        name="Transfert de fonds"
+        parent="account.menu_finance_entries"
+        action="action_fund_transfer"
+        sequence="30"
+    />
+
+
+    <!-- Liste -->
+    <record id="view_fund_transfer_list" model="ir.ui.view">
+        <field name="name">fund.transfer.list</field>
+        <field name="model">account.fund.transfer</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="date"/>
+                <field name="journal_from_id"/>
+                <field name="journal_to_id"/>
+                <field name="amount"/>
+                <field name="state"/>
+                <field name="move_id"/>
+                <field name="move_to_id"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Formulaire -->
+    <record id="view_fund_transfer_form" model="ir.ui.view">
+        <field name="name">fund.transfer.form</field>
+        <field name="model">account.fund.transfer</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_validate"
+                            string="Valider"
+                            type="object"
+                            class="btn-primary"
+                            invisible="state != 'draft'"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+
+                <sheet>
+                    <group>
+                        <field name="name" readonly="1"/>
+                        <field name="date"/>
+                        <field name="journal_from_id"/>
+                        <field name="journal_from_type" invisible="1"/>
+                        <field name="journal_to_id"/>
+                        <field name="journal_to_type" invisible="1"/>
+                        <field name="amount"/>
+                        <field name="is_check" invisible="journal_from_type != 'bank'"/>
+                        <field name="check_number" invisible="not is_check"/>
+                        <field name="is_bank_transfer" invisible="journal_from_type != 'bank' or journal_to_type != 'bank'"/>
+                        <field name="move_id" readonly="1"/>
+                        <field name="move_to_id" readonly="1"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+</odoo>

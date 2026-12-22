@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <menuitem id="menu_stock_alerts_root"
+              name="Alertes de stock"
+              parent="stock.menu_stock_warehouse_mgmt"
+              action="action_stock_alert_line"
+              sequence="56"/>
+
+</odoo>

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Fusion demandee : la marge et la rentabilite se consultent depuis
+         le meme menu que le reapprovisionnement, plutot que depuis un menu
+         Point de vente separe. -->
+    <menuitem id="menu_reappro_marge" name="Marge et rentabilite"
+              parent="reappro_pos.menu_reappro_root"
+              action="marge_produits.action_marge_analysis"
+              groups="marge_produits.group_marge_user"
+              sequence="32"/>
+
+    <menuitem id="menu_reappro_export" name="Exporter le rapport"
+              parent="reappro_pos.menu_reappro_root"
+              action="action_reappro_export_wizard"
+              groups="reappro_pos.group_reappro_user"
+              sequence="34"/>
+
+</odoo>

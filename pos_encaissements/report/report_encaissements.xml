@@ -1,0 +1,177 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="paperformat_encaissements" model="report.paperformat">
+        <field name="name">Encaissements - A4 paysage</field>
+        <field name="default" eval="False"/>
+        <field name="format">A4</field>
+        <field name="orientation">Landscape</field>
+        <!-- Marge haute et espacement resserres : l'entete du document, donc le
+             logo, est dessine dans la zone de marge superieure. Des valeurs
+             elevees le repoussent vers le bas de la page. -->
+        <field name="margin_top">22</field>
+        <field name="margin_bottom">18</field>
+        <field name="margin_left">8</field>
+        <field name="margin_right">8</field>
+        <field name="header_line" eval="False"/>
+        <field name="header_spacing">7</field>
+        <field name="dpi">90</field>
+    </record>
+
+    <template id="report_encaissements_doc">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="doc">
+                <t t-set="d" t-value="doc.build_matrix()"/>
+                <t t-set="nb" t-value="len(d['colonnes']) + 2"/>
+                <t t-call="web.external_layout">
+                    <div class="page">
+                        <div style="text-align:center;margin-bottom:12px;">
+                            <div style="font-size:20px;font-weight:bold;color:#1F3864;">
+                                Encaissements du point de vente
+                            </div>
+                            <div style="font-size:13px;margin-top:4px;">
+                                <span t-esc="d['societe']"/> — du
+                                <strong t-esc="d['date_from']"/> au
+                                <strong t-esc="d['date_to']"/>
+                            </div>
+                            <div style="font-size:12px;color:#555555;margin-top:2px;">
+                                Caisses : <span t-esc="d['caisses']"/> ·
+                                Colonnes : <span t-esc="d['colonne_titre']"/> ·
+                                Montants en <span t-esc="d['devise']"/>
+                            </div>
+                            <div style="font-size:11px;color:#777777;margin-top:2px;">
+                                Reglements de vente et acomptes encaisses. Hors
+                                imputations d'acompte. Les colonnes
+                                <em>(acompte)</em> isolent les acomptes,
+                                remboursements deduits.
+                            </div>
+                        </div>
+
+                        <table class="table table-sm"
+                               style="font-size:13px;width:100%;border-collapse:collapse;">
+                            <thead>
+                                <tr>
+                                    <th style="background-color:#1F3864;color:#FFFFFF;
+                                               padding:6px 8px;text-align:left;
+                                               border:1px solid #1F3864;">
+                                        Caisse / Jour
+                                    </th>
+                                    <!-- Teinte plus claire pour les colonnes
+                                         d'acompte : le tableau en compte deux par
+                                         mode de paiement, l'oeil doit les apparier
+                                         d'un coup. -->
+                                    <th t-foreach="d['colonnes']" t-as="col"
+                                        t-attf-style="background-color:{{ '#4E6FA6' if d['colonnes_acompte'][col_index] else '#1F3864' }};
+                                               font-style:{{ 'italic' if d['colonnes_acompte'][col_index] else 'normal' }};
+                                               color:#FFFFFF;padding:6px 8px;text-align:right;
+                                               border:1px solid #1F3864;">
+                                        <span t-esc="col"/>
+                                    </th>
+                                    <th style="background-color:#1F3864;color:#FFFFFF;
+                                               padding:6px 8px;text-align:right;
+                                               border:1px solid #1F3864;">
+                                        Total
+                                    </th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <t t-foreach="d['blocs']" t-as="bloc">
+                                    <tr>
+                                        <td t-att-colspan="nb"
+                                            style="background-color:#D9E2F3;color:#1F3864;
+                                                   font-weight:bold;padding:5px 8px;
+                                                   border:1px solid #B4C6E7;">
+                                            <span t-esc="bloc['config_name']"/>
+                                        </td>
+                                    </tr>
+                                    <tr t-foreach="bloc['lignes']" t-as="l">
+                                        <td style="padding:4px 8px 4px 20px;
+                                                   border:1px solid #D0D0D0;">
+                                            <span t-esc="l['jour_label']"/>
+                                        </td>
+                                        <td t-foreach="l['montants']" t-as="m"
+                                            style="padding:4px 8px;text-align:right;
+                                                   border:1px solid #D0D0D0;">
+                                            <span t-esc="m"
+                                                  t-options="{'widget': 'float', 'precision': 0}"/>
+                                        </td>
+                                        <td style="padding:4px 8px;text-align:right;
+                                                   font-weight:bold;
+                                                   border:1px solid #D0D0D0;">
+                                            <span t-esc="l['total']"
+                                                  t-options="{'widget': 'float', 'precision': 0}"/>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td style="background-color:#EDF1F8;font-weight:bold;
+                                                   padding:5px 8px;border:1px solid #B4C6E7;">
+                                            Total <span t-esc="bloc['config_name']"/>
+                                        </td>
+                                        <td t-foreach="bloc['sous_total']" t-as="m"
+                                            style="background-color:#EDF1F8;font-weight:bold;
+                                                   padding:5px 8px;text-align:right;
+                                                   border:1px solid #B4C6E7;">
+                                            <span t-esc="m"
+                                                  t-options="{'widget': 'float', 'precision': 0}"/>
+                                        </td>
+                                        <td style="background-color:#EDF1F8;font-weight:bold;
+                                                   padding:5px 8px;text-align:right;
+                                                   border:1px solid #B4C6E7;">
+                                            <span t-esc="bloc['sous_total_general']"
+                                                  t-options="{'widget': 'float', 'precision': 0}"/>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td t-att-colspan="nb"
+                                            style="border:none;height:10px;padding:0;"/>
+                                    </tr>
+                                </t>
+
+                                <!-- Le total general est dans le corps du tableau et non
+                                     dans un pied : un pied de tableau se repete sur
+                                     chaque page et ferait apparaitre le total au milieu
+                                     de l'etat. -->
+                                <tr t-if="d['blocs']">
+                                    <td style="background-color:#1F3864;color:#FFFFFF;
+                                               font-weight:bold;padding:7px 8px;
+                                               border:1px solid #1F3864;">
+                                        TOTAL GENERAL
+                                    </td>
+                                    <td t-foreach="d['totaux']" t-as="m"
+                                        style="background-color:#1F3864;color:#FFFFFF;
+                                               font-weight:bold;padding:7px 8px;
+                                               text-align:right;border:1px solid #1F3864;">
+                                        <span t-esc="m"
+                                              t-options="{'widget': 'float', 'precision': 0}"/>
+                                    </td>
+                                    <td style="background-color:#1F3864;color:#FFFFFF;
+                                               font-weight:bold;padding:7px 8px;
+                                               text-align:right;border:1px solid #1F3864;">
+                                        <span t-esc="d['total_general']"
+                                              t-options="{'widget': 'float', 'precision': 0}"/>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+
+                        <p t-if="not d['blocs']"
+                           style="font-style:italic;color:#777777;font-size:13px;">
+                            Aucun encaissement sur la periode et les caisses selectionnees.
+                        </p>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+
+    <record id="action_report_encaissements" model="ir.actions.report">
+        <field name="name">Etat des encaissements</field>
+        <field name="model">pos.encaissement.wizard</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">pos_encaissements.report_encaissements_doc</field>
+        <field name="report_file">pos_encaissements.report_encaissements_doc</field>
+        <field name="paperformat_id" ref="paperformat_encaissements"/>
+        <field name="print_report_name">'Encaissements %s au %s' % (object.date_from, object.date_to)</field>
+    </record>
+
+</odoo>

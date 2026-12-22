@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!--
+        MIGRATION 17 → 19 : <tree> renommé en <list> dans toutes les vues.
+        Le tag <tree> est déprécié depuis Odoo 17 et supprimé en Odoo 19.
+    -->
+
+    <record id="categorie_salariale_list_view" model="ir.ui.view">
+        <field name="name">salary_grid.categorie_salariale.list</field>
+        <field name="model">salary_grid.categorie_salariale</field>
+        <field name="arch" type="xml">
+            <list string="Catégories salariales" editable="top" default_order="num_ordre">
+                <field name="num_ordre" optional="hide"/>
+                <field name="code"/>
+                <field name="name"/>
+                <field name="fonction"/>
+                <field name="echelle_count" string="Échelles"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="categorie_salariale_search_view" model="ir.ui.view">
+        <field name="name">salary_grid.categorie_salariale.search</field>
+        <field name="model">salary_grid.categorie_salariale</field>
+        <field name="arch" type="xml">
+            <search string="Recherche de catégorie salariale">
+                <field name="name" string="Libellé"/>
+                <field name="code"/>
+                <field name="fonction"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="categorie_salariale_form_view" model="ir.ui.view">
+        <field name="name">salary_grid.categorie_salariale.form</field>
+        <field name="model">salary_grid.categorie_salariale</field>
+        <field name="arch" type="xml">
+            <form string="Catégorie salariale">
+                <sheet>
+                    <div class="oe_title">
+                        <label for="code" string="Catégorie"/>
+                        <h1><field name="code" placeholder="A"/></h1>
+                    </div>
+                    <group>
+                        <group string="Identification">
+                            <field name="name"/>
+                            <field name="fonction" placeholder="Conception et Direction"/>
+                        </group>
+                        <group string="Classement">
+                            <field name="num_ordre"/>
+                            <field name="echelle_count"/>
+                        </group>
+                    </group>
+                    <group string="Niveau requis">
+                        <field name="niveau_requis" nolabel="1"
+                               placeholder="Diplômes et qualifications attendus…"/>
+                    </group>
+                    <notebook>
+                        <page string="Échelles" name="echelles">
+                            <field name="echelle_ids" nolabel="1">
+                                <list editable="bottom" default_order="num_ordre">
+                                    <field name="num_ordre"/>
+                                    <field name="code"/>
+                                    <field name="name"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="categorie_salariale_action_view" model="ir.actions.act_window">
+        <field name="name">Catégories salariales</field>
+        <field name="res_model">salary_grid.categorie_salariale</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <menuitem
+        id="menu_param_grille_salariale_categorie"
+        name="Catégories de grille salariale"
+        parent="menu_param_grille_salariale"
+        action="categorie_salariale_action_view"
+        sequence="4"/>
+
+</odoo>

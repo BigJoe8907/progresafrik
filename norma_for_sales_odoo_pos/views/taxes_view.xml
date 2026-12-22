@@ -1,0 +1,161 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+  <!-- TAXES DU MODULE VENTE  -->
+
+    <!-- ACCOUNT.TAX.TEMPLATE -->
+
+  <!-- <record model="account.tax.template" id="ntva_tax">
+    <field name="name">TVA</field>
+    <field name="chart_template_id" ref="l10n_syscohada.syscohada_chart_template"/>
+    <field name="type_tax_use">sale</field>
+    <field name="amount_type">percent</field>
+    <field name="amount">-18</field>
+    <field name="tax_group_id" ref="l10n_syscohada.tax_group_18"/>
+  </record>
+
+  <record model="account.tax.template" id="aib1_tax">
+    <field name="name">AIB 1%</field>
+    <field name="chart_template_id" ref="l10n_syscohada.syscohada_chart_template"/>
+    <field name="type_tax_use">sale</field>
+    <field name="amount_type">percent</field>
+    <field name="amount">1</field>
+    <field name="tax_group_id" ref="aib1_group_tax"/>
+  </record>
+
+  <record model="account.tax.template" id="aib3_tax">
+    <field name="name">AIB 3%</field>
+    <field name="chart_template_id" ref="l10n_syscohada.syscohada_chart_template"/>
+    <field name="type_tax_use">sale</field>
+    <field name="amount_type">percent</field>
+    <field name="amount">3</field>
+    <field name="tax_group_id" ref="aib3_group_tax"/>
+  </record>
+
+  <record model="account.tax.template" id="aib5_tax">
+    <field name="name">AIB 5%</field>
+    <field name="chart_template_id" ref="l10n_syscohada.syscohada_chart_template"/>
+    <field name="type_tax_use">sale</field>
+    <field name="amount_type">percent</field>
+    <field name="amount">5</field>
+    <field name="tax_group_id" ref="aib5_group_tax"/>
+  </record>
+
+  <record model="account.tax.template" id="exp_tax">
+    <field name="name">TVA Exception</field>
+    <field name="chart_template_id" ref="l10n_syscohada.syscohada_chart_template"/>
+    <field name="type_tax_use">sale</field>
+    <field name="amount_type">percent</field>
+    <field name="amount">18</field>
+    <field name="tax_group_id" ref="tva_re_group_tax"/>
+  </record>
+
+  <record model="account.tax.template" id="taxable_tax">
+    <field name="name">Taxable</field>
+    <field name="chart_template_id" ref="l10n_syscohada.syscohada_chart_template"/>
+    <field name="type_tax_use">sale</field>
+    <field name="amount_type">percent</field>
+    <field name="amount">0</field>
+    <field name="tax_group_id" ref="vexp_re_group_tax"/>
+  </record> -->
+    <!-- FIN ACCOUNT.TAX.TEMPLATE -->
+
+    <!-- ACCOUNT.TAX -->
+  <record model="account.tax" id="l10n_syscohada.1_tva_sale_18">
+    <field name="name">TVA 18%</field>
+    <field name="country_id" model="res.country" search="[('code', '=', 'BJ')]"/>
+  </record>
+
+  <record model="account.tax" id="l10n_syscohada.1_tva_exonere">
+    <field name="name">Exonéré</field>
+    <field name="tax_group_id" ref="l10n_syscohada.tax_group_18"/>
+    <field name="country_id" model="res.country" search="[('code', '=', 'BJ')]"/>
+  </record>
+
+  <!-- <record model="account.tax" id="ntva_tax">
+    <field name="name">TVA Ng.</field>
+    <field name="type_tax_use">sale</field>
+    <field name="amount_type">percent</field>
+    <field name="amount">-18</field>
+    <field name="tax_group_id" ref="l10n_syscohada.tax_group_18"/>
+    <field name="country_id" model="res.country" search="[('code', '=', 'BJ')]"/>
+  </record> -->
+
+  <record model="account.tax" id="1_aib1_tax">
+    <field name="name">AIB 1%</field>
+    <field name="type_tax_use">sale</field>
+    <field name="amount_type">percent</field>
+    <field name="amount">1</field>
+    <field name="tax_group_id" ref="aib1_group_tax"/>
+    <field name="country_id" model="res.country" search="[('code', '=', 'BJ')]"/>
+  </record>
+
+  <record model="account.tax" id="1_aib3_tax">
+    <field name="name">AIB 3%</field>
+    <field name="active">False</field>
+    <field name="type_tax_use">sale</field>
+    <field name="amount_type">percent</field>
+    <field name="amount">3</field>
+    <field name="tax_group_id" ref="aib3_group_tax"/>
+    <field name="country_id" model="res.country" search="[('code', '=', 'BJ')]"/>
+  </record>
+
+  <record model="account.tax" id="1_aib5_tax">
+    <field name="name">AIB 5%</field>
+    <field name="type_tax_use">sale</field>
+    <field name="amount_type">percent</field>
+    <field name="amount">5</field>
+    <field name="tax_group_id" ref="aib5_group_tax"/>
+    <field name="country_id" model="res.country" search="[('code', '=', 'BJ')]"/>
+  </record>
+
+  <record model="account.tax" id="1_tva_tax">
+    <field name="name">TVAE 18%</field>
+    <field name="type_tax_use">sale</field>
+    <field name="amount_type">percent</field>
+    <field name="amount">18</field>
+    <field name="tax_group_id" ref="tva_re_group_tax"/>
+    <field name="country_id" model="res.country" search="[('code', '=', 'BJ')]"/>
+  </record>
+
+  <!-- <record model="account.tax" id="1_tva_tax">
+    <field name="name">TVA Exception</field>
+    <field name="type_tax_use">sale</field>
+    <field name="amount_type">percent</field>
+    <field name="amount">18</field>
+    <field name="tax_group_id" ref="tva_re_group_tax"/>
+    <field name="country_id" model="res.country" search="[('code', '=', 'BJ')]"/>
+  </record> -->
+
+  <!-- <record model="account.tax" id="1_exp_tax">
+    <field name="name">TVAR</field>
+    <field name="type_tax_use">sale</field>
+    <field name="amount_type">group</field>
+    <field name="tax_group_id" ref="tva_re_group_tax"/>
+    <field name="country_id" model="res.country" search="[('code', '=', 'BJ')]"/>
+    <field name="children_tax_ids" eval="[(6, 0, [ref('1_tva_tax'), ref('ntva_tax'),])]"/>
+  </record> -->
+
+  <record model="account.tax" id="1_expo_tax">
+    <field name="name">Exportation</field>
+    <field name="type_tax_use">sale</field>
+    <field name="amount_type">percent</field>
+    <field name="amount">0</field>
+    <field name="tax_group_id" ref="l10n_syscohada.tax_group_18"/>
+    <field name="country_id" model="res.country" search="[('code', '=', 'BJ')]"/>
+  </record>
+
+  <record model="account.tax" id="1_taxable_tax">
+    <field name="name">Taxable</field>
+    <field name="type_tax_use">sale</field>
+    <field name="amount_type">percent</field>
+    <field name="amount">0</field>
+    <field name="tax_group_id" ref="l10n_syscohada.tax_group_18"/>
+    <field name="country_id" model="res.country" search="[('code', '=', 'BJ')]"/>
+  </record>
+
+    <!-- FIN ACCOUNT.TAX -->
+
+  <!-- FIN TAXES DU MODULES VENTE -->
+
+</odoo>

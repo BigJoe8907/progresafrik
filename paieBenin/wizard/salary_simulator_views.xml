@@ -1,0 +1,142 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_benin_salary_simulator_form" model="ir.ui.view">
+        <field name="name">benin.salary.simulator.form</field>
+        <field name="model">benin.salary.simulator</field>
+        <field name="arch" type="xml">
+            <form string="Simulateur de salaire">
+                <field name="currency_id" invisible="1"/>
+
+                <div class="alert alert-info mb-3" role="status">
+                    Simulation seule : aucune fiche, aucun contrat et aucun
+                    bulletin n'est modifié. Les retenues sont calculées par le
+                    moteur de paie lui-même, avec les taux et le barème de la
+                    société — ce que vous lisez ici, le bulletin le donnera.
+                </div>
+
+                <group>
+                    <field name="sens" widget="radio" options="{'horizontal': true}"
+                           nolabel="1" colspan="2"/>
+                </group>
+
+                <group>
+                    <group string="Point de départ">
+                        <field name="montant"
+                               string="Salaire de base" invisible="sens != 'brut_net'"/>
+                        <field name="montant"
+                               string="Net à payer visé" invisible="sens != 'net_brut'"/>
+                        <field name="company_id" groups="base.group_multi_company"/>
+                        <field name="date_reference"/>
+                        <field name="employee_id"
+                               options="{'no_create': True}"
+                               placeholder="Reprendre les primes d'un salarié…"/>
+                    </group>
+                    <group string="Éléments ajoutés au brut">
+                        <field name="prime_transport"/>
+                        <field name="autres_primes"/>
+                        <field name="avantages_nature"/>
+                    </group>
+                </group>
+
+                <!-- ============ Le résultat, mis en avant ============ -->
+                <div class="o_horizontal_separator text-uppercase fw-bolder small mt-3">
+                    Part salariale
+                </div>
+                <div class="row">
+                    <div class="col-lg-5">
+                        <div class="d-flex flex-column justify-content-center h-100
+                                    border rounded p-3 bg-view">
+                            <span class="text-muted text-uppercase small">
+                                Net à payer
+                            </span>
+                            <h2 class="mb-0 mt-1 text-primary">
+                                <field name="res_net" widget="monetary" nolabel="1"/>
+                            </h2>
+                            <span class="text-muted small mt-2"
+                                  invisible="sens != 'brut_net'">
+                                Retenues :
+                                <field name="res_taux_retenues" nolabel="1"
+                                       class="oe_inline"/> % du brut
+                            </span>
+                            <span class="text-warning small mt-2"
+                                  invisible="not res_ecart_notable">
+                                Le barème progresse par tranches : le net exact
+                                n'est pas atteignable, écart de
+                                <field name="res_ecart_net" widget="monetary"
+                                       nolabel="1" class="oe_inline"/>.
+                            </span>
+                        </div>
+                    </div>
+                    <div class="col-lg-7">
+                        <group>
+                            <field name="res_base" widget="monetary"
+                                   invisible="sens != 'net_brut'"
+                                   string="Salaire de base nécessaire"/>
+                            <field name="res_brut" widget="monetary"/>
+                            <field name="res_transport_exonere" widget="monetary"
+                                   invisible="not res_transport_exonere"/>
+                            <field name="res_base_cotisable" widget="monetary"/>
+                            <field name="res_cnss_sal" widget="monetary"/>
+                            <field name="res_its_base" widget="monetary"/>
+                            <field name="res_its" widget="monetary"/>
+                            <field name="res_srtb" widget="monetary"
+                                   invisible="not res_srtb"/>
+                            <field name="res_avantages_deduits" widget="monetary"
+                                   invisible="not res_avantages_deduits"/>
+                        </group>
+                    </div>
+                </div>
+
+                <!-- ============ D'où vient l'impôt ============ -->
+                <!--
+                    Le détail tranche par tranche. Sans lui, l'impôt est un
+                    montant qu'il faut croire ; avec lui, on voit d'où vient
+                    chaque franc et on peut le refaire à la main. C'est ce
+                    qu'on demande en premier quand un bulletin surprend.
+                -->
+                <div class="o_horizontal_separator text-uppercase fw-bolder small mt-4">
+                    Détail de l'impôt par tranche
+                </div>
+                <field name="res_its_detail" nolabel="1" readonly="1"/>
+
+                <!-- ============ Côté employeur ============ -->
+                <div class="o_horizontal_separator text-uppercase fw-bolder small mt-4">
+                    Part patronale
+                </div>
+                <group>
+                    <group>
+                        <field name="res_cnss_pension" widget="monetary"/>
+                        <field name="res_cnss_pf" widget="monetary"/>
+                        <field name="res_cnss_atmp" widget="monetary"/>
+                        <field name="res_vps" widget="monetary"/>
+                    </group>
+                    <group>
+                        <field name="res_charges_pat" widget="monetary"/>
+                        <field name="res_cout_employeur" widget="monetary"
+                               class="fw-bolder"/>
+                    </group>
+                </group>
+
+                <footer>
+                    <button string="Fermer" class="btn-primary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_benin_salary_simulator" model="ir.actions.act_window">
+        <field name="name">Simulateur de salaire</field>
+        <field name="res_model">benin.salary.simulator</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+        <field name="context">{}</field>
+    </record>
+
+    <menuitem id="menu_benin_salary_simulator"
+              name="Simulateur de salaire"
+              parent="paieBenin.menu_benin_outils"
+              action="action_benin_salary_simulator"
+              sequence="40"/>
+
+</odoo>

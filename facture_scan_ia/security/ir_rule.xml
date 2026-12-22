@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="facture_scan_regle_rule_company" model="ir.rule">
+        <field name="name">Regles du scan IA : societes autorisees</field>
+        <field name="model_id" ref="model_facture_scan_regle"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="facture_scan_lecture_rule_company" model="ir.rule">
+        <field name="name">Lectures du scan IA : societes autorisees</field>
+        <field name="model_id" ref="model_facture_scan_lecture"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+</odoo>
