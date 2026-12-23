@@ -4,7 +4,7 @@ import math
 from datetime import datetime, time, timedelta
 
 from odoo import _, api, fields, models
-from odoo.tools import format_date, float_compare
+from odoo.tools import format_date, float_compare, float_round
 from odoo.exceptions import UserError
 
 _logger = logging.getLogger(__name__)
@@ -209,8 +209,9 @@ class ReapproAnalysis(models.Model):
              "demande de prix generee depuis cette analyse.")
     seller_price = fields.Float(
         string="Prix d'achat", readonly=True,
-        help="Prix de la fiche fournisseur, repris a titre indicatif sur la "
-             "demande de prix. A confirmer par l'acheteur.")
+        help="Prix de la fiche fournisseur, remise deduite, ramene a l'unite de "
+             "l'article et a la devise de la societe. Repris a titre indicatif "
+             "sur la demande de prix. A confirmer par l'acheteur.")
 
     # ==================================================================
     # Calculs
@@ -651,6 +652,11 @@ class ReapproAnalysis(models.Model):
         c'est-a-dire le mieux classe par sequence. Le delai retenu est en
         revanche le plus court parmi tous les fournisseurs referencies : c'est
         celui qu'on peut esperer en cas de tension.
+
+        Prix et minimum de commande sont ramenes a l'unite de l'article, et le
+        prix a la devise de la societe : un fournisseur peut coter au carton
+        ou en dollars, alors que toute l'analyse compte en unites de stock et
+        en monnaie de la societe.
         """
         result = {}
         if not products:
@@ -659,12 +665,23 @@ class ReapproAnalysis(models.Model):
             ('product_tmpl_id', 'in', products.product_tmpl_id.ids),
             '|', ('company_id', '=', False), ('company_id', '=', company.id),
         ], order='sequence, id')
+        today = fields.Date.context_today(self)
         by_tmpl = {}
         for seller in sellers:
-            entry = by_tmpl.setdefault(
-                seller.product_tmpl_id.id,
-                {'partner': seller.partner_id, 'price': seller.price,
-                 'delay': None, 'min_qty': seller.min_qty or 0.0})
+            tmpl = seller.product_tmpl_id
+            entry = by_tmpl.get(tmpl.id)
+            if entry is None:
+                entry = by_tmpl[tmpl.id] = {
+                    'partner': seller.partner_id,
+                    # price_discounted est deja dans l'unite de l'article,
+                    # remise fournisseur deduite.
+                    'price': seller.currency_id._convert(
+                        seller.price_discounted, company.currency_id,
+                        company, today, round=False),
+                    'delay': None,
+                    'min_qty': seller.product_uom_id._compute_quantity(
+                        seller.min_qty or 0.0, tmpl.uom_id),
+                }
             if seller.delay and (entry['delay'] is None or seller.delay < entry['delay']):
                 entry['delay'] = int(seller.delay)
         for product in products:
@@ -1210,20 +1227,34 @@ class ReapproAnalysis(models.Model):
                 raise UserError(_(
                     "L'entrepot %s n'a pas de type d'operation de reception. "
                     "Impossible d'y rattacher une commande d'achat.") % warehouse.name)
+            # La commande est libellee dans la devise d'achat du fournisseur,
+            # alors que les prix de l'analyse sont en monnaie de la societe.
+            currency = (partner.with_company(company).property_purchase_currency_id
+                        or company.currency_id)
+            price_digits = max(
+                currency.decimal_places,
+                self.env['decimal.precision'].precision_get('Product Price'))
             lines = []
             for rec in records:
                 product = rec.product_id
+                price = company.currency_id._convert(
+                    rec.seller_price
+                    or product.with_company(company).standard_price,
+                    currency, company, fields.Date.context_today(self),
+                    round=False)
                 lines.append((0, 0, {
                     'product_id': product.id,
                     'name': product.display_name,
                     'product_qty': rec.qty_to_order,
                     'product_uom_id': product.uom_id.id,
-                    'price_unit': rec.seller_price or product.standard_price,
+                    'price_unit': float_round(
+                        price, precision_digits=price_digits),
                     'date_planned': now + timedelta(days=max(rec.lead_days_used, 1)),
                 }))
             orders |= Purchase.with_company(company).create({
                 'partner_id': partner.id,
                 'company_id': company.id,
+                'currency_id': currency.id,
                 'picking_type_id': warehouse.in_type_id.id,
                 'origin': origin,
                 'order_line': lines,
