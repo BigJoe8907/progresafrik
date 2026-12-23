@@ -13,6 +13,12 @@ COST_METHODS = {
     'average': "Cout moyen pondere",
 }
 
+SALES_SOURCES = [
+    ('pos', "Point de vente"),
+    ('sale', "Commandes de vente"),
+    ('both', "Point de vente et commandes de vente"),
+]
+
 
 class MargeAnalysis(models.Model):
     _name = 'marge.analysis'
@@ -36,6 +42,11 @@ class MargeAnalysis(models.Model):
     date_to = fields.Date(string="Fin de periode", readonly=True)
     period_days = fields.Integer(string="Jours analyses", readonly=True)
     compute_date = fields.Datetime(string="Calcule le", readonly=True)
+    source = fields.Selection(
+        SALES_SOURCES, string="Source des ventes", readonly=True,
+        help="D'ou viennent les quantites et le chiffre d'affaires de cette "
+             "ligne : tickets de caisse, commandes de vente confirmees, ou "
+             "les deux.")
 
     # ------------------------------------------------------------------
     # Prix et cout
@@ -49,7 +60,7 @@ class MargeAnalysis(models.Model):
     price_real_ht = fields.Float(
         string="Prix pratique HT", readonly=True,
         help="Chiffre d'affaires hors taxes de la periode divise par les quantites "
-             "vendues. Il tient compte des remises accordees en caisse.")
+             "vendues. Il tient compte des remises accordees.")
     cost_unit = fields.Float(
         string="Cout unitaire", readonly=True,
         help="Cout tel que valorise dans Odoo : cout moyen pondere ou cout standard "
@@ -154,8 +165,84 @@ class MargeAnalysis(models.Model):
     # ==================================================================
     # Collecte
     # ==================================================================
-    def _fetch_sales(self, company, date_from, date_to):
+    @api.model
+    def _resolve_source(self, company, date_from, date_to, source=None):
+        """Source effectivement utilisee : 'pos', 'sale' ou 'both'.
+
+        En automatique, la caisse prime des qu'elle a encaisse des tickets sur
+        la periode ; sans aucun ticket, on se rabat sur les commandes de vente.
+        """
+        source = source or company.marge_source or 'auto'
+        if source != 'auto':
+            return source
+        return 'pos' if self._fetch_pos_sales(
+            company, date_from, date_to) else 'sale'
+
+    def _fetch_sales(self, company, date_from, date_to, source='pos'):
+        """Ventes hors taxes par produit, selon la source retenue."""
+        if source == 'pos':
+            return self._fetch_pos_sales(company, date_from, date_to)
+        sales = self._fetch_order_sales(company, date_from, date_to)
+        if source == 'sale':
+            return sales
+        # Une commande de vente reglee en caisse existe des deux cotes : on la
+        # garde cote commande, sinon elle compterait double.
+        tickets = self._fetch_pos_sales(
+            company, date_from, date_to, skip_sale_orders=True)
+        for pid, row in tickets.items():
+            known = sales.get(pid)
+            if not known:
+                sales[pid] = row
+                continue
+            known['qty'] = (known['qty'] or 0.0) + (row['qty'] or 0.0)
+            known['revenue_ht'] = ((known['revenue_ht'] or 0.0)
+                                   + (row['revenue_ht'] or 0.0))
+            known['last_day'] = max(known['last_day'], row['last_day'])
+        return sales
+
+    def _fetch_order_sales(self, company, date_from, date_to):
+        """Ventes hors taxes par produit, issues des commandes confirmees.
+
+        Les quantites sont ramenees a l'unite de l'article et les montants a la
+        devise de la societe : une commande peut etre passee au carton ou en
+        devise etrangere. Les acomptes ne sont pas des ventes d'articles.
+        """
+        self.env.flush_all()
+        tz = self.env.user.tz or 'UTC'
+        dt_from = datetime.combine(date_from - timedelta(days=1), time.min)
+        dt_to = datetime.combine(date_to + timedelta(days=2), time.min)
+        self.env.cr.execute("""
+            SELECT l.product_id AS pid,
+                   SUM(l.product_uom_qty * u.factor / pu.factor) AS qty,
+                   SUM(l.price_subtotal
+                       / COALESCE(NULLIF(o.currency_rate, 0), 1)) AS revenue_ht,
+                   MAX((o.date_order AT TIME ZONE 'UTC' AT TIME ZONE %s)::date) AS last_day
+              FROM sale_order_line l
+              JOIN sale_order o ON o.id = l.order_id
+              JOIN product_product p ON p.id = l.product_id
+              JOIN product_template t ON t.id = p.product_tmpl_id
+              JOIN uom_uom u ON u.id = l.product_uom_id
+              JOIN uom_uom pu ON pu.id = t.uom_id
+             WHERE o.company_id = %s
+               AND o.state = 'sale'
+               AND l.display_type IS NULL
+               AND l.is_downpayment IS NOT TRUE
+               AND l.product_uom_qty != 0
+               AND o.date_order >= %s AND o.date_order < %s
+               AND (o.date_order AT TIME ZONE 'UTC' AT TIME ZONE %s)::date
+                   BETWEEN %s AND %s
+             GROUP BY l.product_id
+        """, [tz, company.id, dt_from, dt_to, tz, date_from, date_to])
+        return {r['pid']: r for r in self.env.cr.dictfetchall()}
+
+    def _fetch_pos_sales(self, company, date_from, date_to,
+                         skip_sale_orders=False):
         """Ventes hors taxes par produit, issues des tickets de caisse."""
+        self.env.flush_all()
+        # Le lien ticket -> commande n'existe qu'avec le module pos_sale.
+        extra = ("AND l.sale_order_line_id IS NULL" if skip_sale_orders
+                 and 'sale_order_line_id' in self.env['pos.order.line']._fields
+                 else "")
         tz = self.env.user.tz or 'UTC'
         dt_from = datetime.combine(date_from - timedelta(days=1), time.min)
         dt_to = datetime.combine(date_to + timedelta(days=2), time.min)
@@ -171,6 +258,7 @@ class MargeAnalysis(models.Model):
                AND o.date_order >= %s AND o.date_order < %s
                AND (o.date_order AT TIME ZONE 'UTC' AT TIME ZONE %s)::date
                    BETWEEN %s AND %s
+               """ + extra + """
              GROUP BY l.product_id
         """, [tz, company.id, dt_from, dt_to, tz, date_from, date_to])
         return {r['pid']: r for r in self.env.cr.dictfetchall()}
@@ -212,7 +300,7 @@ class MargeAnalysis(models.Model):
     # Moteur
     # ==================================================================
     @api.model
-    def run_analysis(self, company, date_from, date_to):
+    def run_analysis(self, company, date_from, date_to, source=None):
         company = company or self.env.company
         if date_from > date_to:
             raise UserError(_("La date de debut doit preceder la date de fin."))
@@ -222,7 +310,8 @@ class MargeAnalysis(models.Model):
         vigilance = company.marge_vigilance_rate
         basis = company.marge_basis or 'real'
 
-        sales = self._fetch_sales(company, date_from, date_to)
+        source = self._resolve_source(company, date_from, date_to, source)
+        sales = self._fetch_sales(company, date_from, date_to, source)
         stock = self._fetch_stock(company)
 
         # Perimetre : ce qui s'est vendu, plus ce qui dort en stock. Les
@@ -279,6 +368,7 @@ class MargeAnalysis(models.Model):
                 'date_to': date_to,
                 'period_days': period_days,
                 'compute_date': fields.Datetime.now(),
+                'source': source,
                 'price_catalog_ttc': price_ttc,
                 'price_catalog_ht': price_catalog,
                 'price_real_ht': price_real,
@@ -309,8 +399,8 @@ class MargeAnalysis(models.Model):
         self._assign_share(rows)
         self._assign_recommendation(rows, target)
         records = self._upsert(company, rows)
-        _logger.info("marge_produits : %s articles analyses pour %s",
-                     len(records), company.name)
+        _logger.info("marge_produits : %s articles analyses pour %s (source %s)",
+                     len(records), company.name, source)
         return records
 
     @staticmethod
