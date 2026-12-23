@@ -128,7 +128,7 @@ Configuration : Inventaire > Configuration > Parametres > Reapprovisionnement pi
 """,
     'author': "OKE Henri",
     'category': 'Inventory/Inventory',
-    'version': '19.0.4.0.1',
+    'version': '19.0.4.0.2',
     'license': 'LGPL-3',
     'depends': ['base', 'product', 'stock', 'purchase', 'point_of_sale'],
     'data': [
