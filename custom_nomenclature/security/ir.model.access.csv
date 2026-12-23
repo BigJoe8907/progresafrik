@@ -1,0 +1,5 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_nomenclature_user,nomenclature.user,model_nomenclature_nomenclature,base.group_user,1,1,1,1
+access_nomenclature_manager,nomenclature.manager,model_nomenclature_nomenclature,base.group_system,1,1,1,1
+access_customs_declaration_user,customs.declaration.user,model_customs_declaration,base.group_user,1,1,1,1
+access_customs_declaration_manager,customs.declaration.manager,model_customs_declaration,base.group_system,1,1,1,1

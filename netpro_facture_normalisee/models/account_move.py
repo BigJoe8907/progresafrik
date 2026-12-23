@@ -1,4 +1,6 @@
 # -*- coding: utf-8 -*-
+import base64
+
 from odoo import models
 
 try:
@@ -156,6 +158,14 @@ class AccountMove(models.Model):
         self.ensure_one()
         codes = sorted(set(self.invoice_line_ids.filtered('taxgroup').mapped('taxgroup')))
         return [(code, DGI_TAX_GROUPS[code]) for code in codes]
+
+    def _netpro_qr_image(self):
+        """QR code e-MECeF en data URI PNG, ou False si la facture n'est pas normalisée."""
+        self.ensure_one()
+        if not self.secu_qrcode:
+            return False
+        png = self.env['ir.actions.report'].barcode('QR', self.secu_qrcode, width=264, height=264)
+        return 'data:image/png;base64,%s' % base64.b64encode(png).decode()
 
     def _netpro_amount_in_words(self):
         """Montant TTC en toutes lettres (« Douze millions sept cent cinquante mille francs CFA »)."""

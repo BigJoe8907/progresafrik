@@ -1,0 +1,195 @@
+<odoo>
+    <!-- Vue de gestion des déclarations douanières - Modifié par l'assistant Antigravity -->
+    <data>
+        <!-- Séquence -->
+        <record id="seq_customs_declaration" model="ir.sequence">
+            <field name="name">Déclaration douanière</field>
+            <field name="code">customs.declaration</field>
+            <field name="prefix">DCL/</field>
+            <field name="padding">5</field>
+        </record>
+
+        <record id="seq_customs_declaration_air" model="ir.sequence">
+            <field name="name">Déclaration Douanière Aérienne</field>
+            <field name="code">customs.declaration.air</field>
+            <field name="prefix">DCLA/</field>
+            <field name="padding">5</field>
+        </record>
+
+        <!-- Action & Menu -->
+        <record id="action_customs_declaration" model="ir.actions.act_window">
+            <field name="name">Déclarations douanières</field>
+            <field name="res_model">customs.declaration</field>
+            <field name="view_mode">list,form</field>
+        </record>
+
+        <menuitem id="menu_customs_root"
+                  name="Droits &amp; Taxes"
+                  sequence="50"/>
+
+        <menuitem id="menu_customs_main"
+                  name="Déclarations"
+                  parent="menu_customs_root"
+                  action="action_customs_declaration"/>
+
+        <!-- Vue Formulaire -->
+        <record id="view_customs_declaration_form" model="ir.ui.view">
+            <field name="name">customs.declaration.form</field>
+            <field name="model">customs.declaration</field>
+            <field name="arch" type="xml">
+                <form string="Déclaration Douanière">
+                    <header>
+                        <button string="Confirmer" type="object" name="action_confirm" class="btn-primary" invisible="state != 'draft'"/>
+                        <button string="Remettre en brouillon" type="object" name="action_draft" invisible="state != 'confirmed'" groups="base.group_user"/>
+                        <button string="Supprimer" type="object" name="action_delete" invisible="state != 'draft'" class="btn-secondary" confirm="Êtes-vous sûr de vouloir supprimer cette déclaration ?"/>
+                        <field name="state" widget="statusbar" statusbar_visible="draft,confirmed"/>
+                    </header>
+                    <sheet>
+                        <div class="oe_button_box" name="button_box">
+                            <button name="action_view_dedicated_declarations" type="object"
+                                    class="oe_stat_button" icon="fa-list"
+                                    invisible="declaration_type != 'full'">
+                                <field name="dedicated_declaration_count" widget="statinfo" string="Décl. Dédiées"/>
+                            </button>
+                            <button name="action_view_full_declarations" type="object"
+                                    class="oe_stat_button" icon="fa-cubes"
+                                    invisible="declaration_type != 'line'">
+                                <field name="full_declaration_count" widget="statinfo" string="Décl. Complètes"/>
+                            </button>
+                            <button name="action_view_linked_purchase_orders" type="object"
+                                    class="oe_stat_button" icon="fa-shopping-cart">
+                                <field name="po_count" widget="statinfo" string="Bons d'Achat"/>
+                            </button>
+                        </div>
+                        <div class="oe_title">
+                            <label for="name" string="Référence Déclaration"/>
+                            <h1><field name="name" readonly="1"/></h1>
+                        </div>
+                        
+                        <div class="alert alert-info" invisible="declaration_type == 'line' or state == 'confirmed'" role="alert">
+                            <i class="fa fa-info-circle"/> Cette déclaration concerne l'ensemble des lignes des bons de commande sélectionnés.
+                        </div>
+
+                        <group>
+                            <group string="Informations Générales">
+                                <field name="transport_mode" widget="radio" options="{'horizontal': true}" readonly="state == 'confirmed'"/>
+                                <field name="declaration_date" readonly="state == 'confirmed'"/>
+                                <field name="incoterm" readonly="state == 'confirmed'"/>
+                                <field name="declaration_type" invisible="1"/>
+                            </group>
+                            <group string="Valeur Transactionnelle">
+                                <field name="cif_value" string="Valeur CIF (FCFA)" class="oe_inline" readonly="1" widget="float" options="{'digits': [16, 2]}"/>
+                                <field name="currency_id" invisible="1"/>
+                                <field name="product_id" 
+                                    invisible="declaration_type != 'line'"
+                                    readonly="state == 'confirmed'"/>
+                                <field name="current_unit_cost_display"
+                                        string="Coût de revient actuel"
+                                        widget="float"
+                                        options="{'digits': [16, 2]}"
+                                        invisible="declaration_type != 'line'"
+                                        class="text-info font-weight-bold"/>
+                            </group>
+                        </group>
+
+                        <notebook>
+                            <page string="Détails des Taxes" name="taxes">
+                                <group>
+                                    <group string="Taxes Préliminaires (Base CIF)">
+                                        <field name="pcs" readonly="1" widget="float" options="{'digits': [16, 2]}"/>
+                                        <field name="pc" readonly="1" widget="float" options="{'digits': [16, 2]}"/>
+                                        <field name="rs" readonly="1" widget="float" options="{'digits': [16, 2]}"/>
+                                        <field name="ps" readonly="1" widget="float" options="{'digits': [16, 2]}"/>
+                                        <field name="dd" readonly="1" widget="float" options="{'digits': [16, 2]}"/>
+                                        <field name="rau" readonly="1" widget="float" options="{'digits': [16, 2]}"/>
+                                        <div class="oe_inline">
+                                            <hr/>
+                                            <field name="total_preliminary_taxes" readonly="1" class="oe_subtotal_footer_separator" widget="float" options="{'digits': [16, 2]}"/>
+                                        </div>
+                                    </group>
+                                    <group string="Taxes sur Valeur Ajoutée">
+                                        <field name="tax_base" readonly="1" string="Base d'imposition" widget="float" options="{'digits': [16, 2]}"/>
+                                        <field name="tva" readonly="1" widget="float" options="{'digits': [16, 2]}"/>
+                                        <field name="aib" readonly="1" widget="float" options="{'digits': [16, 2]}"/>
+                                    </group>
+                                </group>
+                            </page>
+
+                            <page string="Frais Fixes &amp; Logistique" name="fixed_costs">
+                                <group>
+                                    <group string="Frais de Passage">
+                                        <field name="pvc" readonly="state == 'confirmed'" widget="float" options="{'digits': [16, 2]}"/>
+                                        <field name="tg" readonly="state == 'confirmed'" widget="float" options="{'digits': [16, 2]}"/>
+                                    </group>
+                                    <group string="Prestations &amp; Transport">
+                                        <field name="prestation_cad" readonly="state == 'confirmed'" widget="float" options="{'digits': [16, 2]}"/>
+                                        <field name="transport" readonly="state == 'confirmed'" widget="float" options="{'digits': [16, 2]}"/>
+                                    </group>
+                                </group>
+                            </page>
+
+                            <page string="Documents Liés" name="documents">
+                                <separator string="Bons de Commande"/>
+                                <field name="purchase_order_ids" readonly="state == 'confirmed'">
+                                    <list>
+                                        <field name="name"/>
+                                        <field name="partner_id"/>
+                                        <field name="amount_untaxed" sum="Total HT"/>
+                                        <field name="currency_id" invisible="1"/>
+                                        <field name="date_order"/>
+                                        <field name="state" widget="badge" decoration-info="state == 'draft'" decoration-success="state == 'purchase'"/>
+                                    </list>
+                                </field>
+                                
+                                <separator string="Lignes de Produits" class="mt-4"/>
+                                <field name="purchase_line_ids" readonly="state == 'confirmed'">
+                                    <list default_order="sequence" create="0">
+                                        <field name="sequence" invisible="1"/>
+                                        <field name="currency_id" invisible="1"/>
+                                        <field name="order_id" string="BC"/>
+                                        <field name="product_id" string="Produit"/>
+                                        <field name="product_qty" string="Qté" sum="Total Qté"/>
+                                        <field name="price_unit" widget="monetary" options="{'currency_field': 'currency_id', 'digits': [16, 2]}"/>
+                                        <field name="price_subtotal" widget="monetary" options="{'currency_field': 'currency_id', 'digits': [16, 2]}" sum="Total HT"/>
+                                    </list>
+                                </field>
+                            </page>
+                        </notebook>
+
+                        <group class="oe_subtotal_footer oe_right" colspan="2" name="declaration_total">
+                            <field name="logistic_cost_approx" widget="float" options="{'digits': [16, 2]}" font_weight_bold="1"/>
+                            <field name="total_duties_taxes" string="Total Droits &amp; Taxes" widget="float" options="{'digits': [16, 2]}"/>
+                            <div class="oe_subtotal_footer_separator oe_inline o_td_label">
+                                <label for="total_amlbcg" string="TOTAL RENDU AML-BCG"/>
+                            </div>
+                            <field name="total_amlbcg" nolabel="1" class="oe_subtotal_footer_separator" widget="float" options="{'digits': [16, 2]}"/>
+                        </group>
+                        <div class="oe_clear"/>
+                    </sheet>
+                    <chatter/>
+                </form>
+            </field>
+        </record>
+
+        <!-- Vue Liste -->
+        <record id="view_customs_declaration_tree" model="ir.ui.view">
+            <field name="name">customs.declaration.tree</field>
+            <field name="model">customs.declaration</field>
+            <field name="arch" type="xml">
+                <list>
+                    <field name="name"/>
+                    <field name="declaration_date"/>
+                    <field name="declaration_type" string="Type Décl." widget="badge" decoration-success="declaration_type == 'full'" decoration-info="declaration_type == 'line'"/>
+                    <field name="transport_mode" widget="badge" decoration-info="transport_mode == 'maritime'" decoration-warning="transport_mode == 'air'"/>
+                    <field name="incoterm" optional="show"/>
+                    <field name="product_id" optional="hide"/>
+                    <field name="cif_value" sum="Total CIF"/>
+                    <field name="logistic_cost_approx" optional="show" sum="Total Logistique"/>
+                    <field name="total_amlbcg" sum="Total Rendu"/>
+                    <field name="state" widget="badge" decoration-info="state == 'draft'" decoration-success="state == 'confirmed'"/>
+                    <field name="create_date" optional="hide"/>
+                </list>
+            </field>
+        </record>
+    </data>
+</odoo>

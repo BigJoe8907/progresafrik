@@ -1,0 +1,206 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <template id="report_facture_normalisee_document">
+        <t t-set="o" t-value="o.with_context(lang=o.partner_id.lang or o.env.lang)"/>
+        <t t-set="info" t-value="o._netpro_company_info()"/>
+        <t t-set="client" t-value="o._netpro_client_info()"/>
+        <t t-set="title" t-value="o._netpro_doc_title()"/>
+        <t t-set="is_refund" t-value="o.move_type == 'out_refund'"/>
+        <t t-set="certified" t-value="bool(o.is_normalized and o.secu_codemecefdgi)"/>
+        <t t-set="number" t-value="o.name if o.name and o.name != '/' else 'Brouillon'"/>
+        <t t-set="color" t-value="o.company_id.primary_color or '#3842aa'"/>
+        <t t-set="money" t-value="{'widget': 'monetary', 'display_currency': o.currency_id}"/>
+        <t t-set="amount" t-value="{'widget': 'float', 'precision': o.currency_id.decimal_places}"/>
+        <t t-set="lines" t-value="o.invoice_line_ids.sorted(key=lambda l: (l.sequence, l.id))"/>
+        <t t-set="has_discount" t-value="any(l.discount for l in lines if l.display_type == 'product')"/>
+        <t t-set="col_count" t-value="7 if has_discount else 6"/>
+
+        <div class="header">
+            <div class="nfn-header">
+                <table><tr>
+                    <td><table><tr>
+                        <td t-if="o.company_id.logo" class="nfn-logo-cell">
+                            <img class="nfn-logo" t-att-src="image_data_uri(o.company_id.logo)" alt="Logo"/>
+                        </td>
+                        <td>
+                            <div class="nfn-company-name" t-out="o.company_id.name"/>
+                            <div t-if="info['address']" class="nfn-company-line" t-out="info['address']"/>
+                            <div t-if="info['contacts']" class="nfn-company-line">
+                                <t t-foreach="info['contacts']" t-as="contact"><span t-if="not contact_first" class="nfn-dot">·</span><t t-out="contact"/></t>
+                            </div>
+                            <div t-if="info['fiscal']" class="nfn-company-line">
+                                <t t-foreach="info['fiscal']" t-as="fiscal"><span t-if="not fiscal_first" class="nfn-dot">·</span><t t-out="fiscal[0]"/> <t t-out="fiscal[1]"/></t>
+                            </div>
+                        </td>
+                    </tr></table></td>
+                    <td class="nfn-h-right">
+                        <div class="nfn-doc-title" t-attf-style="color:#{color};" t-out="title"/>
+                        <div class="nfn-doc-number" t-out="number"/>
+                        <div t-if="o.invoice_date" class="nfn-doc-meta">du <span t-field="o.invoice_date"/></div>
+                        <div t-if="o.state == 'cancel'" class="nfn-status nfn-status-cancel"><span class="nfn-status-dot"/>Annulée</div>
+                        <div t-elif="certified" class="nfn-status nfn-status-ok"><span class="nfn-status-dot"/>Normalisée e-MECeF</div>
+                        <div t-elif="o.state == 'draft'" class="nfn-status"><span class="nfn-status-dot"/>Brouillon</div>
+                        <div t-else="" class="nfn-status nfn-status-warn"><span class="nfn-status-dot"/>Non normalisée</div>
+                    </td>
+                </tr></table>
+                <div class="nfn-header-rule"/>
+            </div>
+        </div>
+
+        <div class="article" t-att-data-oe-model="o._name" t-att-data-oe-id="o.id" t-att-data-oe-lang="o.env.context.get('lang')">
+            <div class="nfn-article">
+                <table class="nfn-parties"><tr>
+                    <td class="nfn-party-client">
+                        <div class="nfn-label">Facturé à</div>
+                        <div class="nfn-client-name" t-out="client['name']"/>
+                        <div t-if="client['attention']" class="nfn-client-line">À l'attention de <t t-out="client['attention']"/></div>
+                        <div t-if="client['ifu']" class="nfn-client-line">IFU <t t-out="client['ifu']"/></div>
+                        <div t-if="client['address']" class="nfn-client-line" t-out="client['address']"/>
+                        <div t-if="client['phone'] or client['email']" class="nfn-client-line">
+                            <t t-out="client['phone']"/><span t-if="client['phone'] and client['email']" class="nfn-dot">·</span><t t-out="client['email']"/>
+                        </div>
+                    </td>
+                    <td><table class="nfn-refs">
+                        <tr t-if="o.invoice_date">
+                            <td class="nfn-refs-key"><t t-if="is_refund">Date de l'avoir</t><t t-else="">Date de facture</t></td>
+                            <td class="nfn-refs-value"><span t-field="o.invoice_date"/></td>
+                        </tr>
+                        <tr t-if="not is_refund and o.invoice_date_due">
+                            <td class="nfn-refs-key">Échéance</td>
+                            <td class="nfn-refs-value"><span t-field="o.invoice_date_due"/></td>
+                        </tr>
+                        <tr t-if="not is_refund and o.invoice_payment_term_id">
+                            <td class="nfn-refs-key">Conditions</td>
+                            <td class="nfn-refs-value" t-out="o.invoice_payment_term_id.name"/>
+                        </tr>
+                        <tr t-if="is_refund and o.reversed_entry_id">
+                            <td class="nfn-refs-key">Facture d'origine</td>
+                            <td class="nfn-refs-value" t-out="o.reversed_entry_id.name"/>
+                        </tr>
+                        <tr t-if="not is_refund and o.invoice_origin">
+                            <td class="nfn-refs-key">Commande</td>
+                            <td class="nfn-refs-value" t-out="o.invoice_origin"/>
+                        </tr>
+                        <tr t-if="o.ref">
+                            <td class="nfn-refs-key"><t t-if="is_refund">Motif</t><t t-else="">Référence</t></td>
+                            <td class="nfn-refs-value" t-out="o.ref"/>
+                        </tr>
+                        <tr t-if="o.invoice_user_id">
+                            <td class="nfn-refs-key">Émise par</td>
+                            <td class="nfn-refs-value" t-out="o.invoice_user_id.name"/>
+                        </tr>
+                    </table></td>
+                </tr></table>
+
+                <table class="nfn-lines">
+                    <thead><tr>
+                        <th>N°</th>
+                        <th>Désignation</th>
+                        <th class="nfn-r">Quantité</th>
+                        <th class="nfn-r">Prix unitaire</th>
+                        <th t-if="has_discount" class="nfn-r">Remise</th>
+                        <th class="nfn-c">Taxe</th>
+                        <th class="nfn-r">Montant</th>
+                    </tr></thead>
+                    <tbody>
+                        <t t-set="line_number" t-value="0"/>
+                        <t t-foreach="lines" t-as="line">
+                            <tr t-if="line.display_type in ('line_section', 'line_subsection')" class="nfn-row-section">
+                                <td t-att-colspan="col_count" t-out="line.name"/>
+                            </tr>
+                            <tr t-elif="line.display_type == 'line_note'" class="nfn-row-note">
+                                <td/>
+                                <td t-att-colspan="col_count - 1" t-out="line.name"/>
+                            </tr>
+                            <tr t-elif="line.display_type == 'product'">
+                                <t t-set="line_number" t-value="line_number + 1"/>
+                                <t t-set="label" t-value="(line.name or line.product_id.display_name or '').split('\n', 1)"/>
+                                <td class="nfn-num" t-out="line_number"/>
+                                <td>
+                                    <div class="nfn-item-name" t-out="label[0]"/>
+                                    <div t-if="len(label) &gt; 1" class="nfn-item-detail" t-out="label[1].strip()"/>
+                                </td>
+                                <td class="nfn-r nfn-nowrap"><span t-out="line.quantity" t-options="{'widget': 'float', 'precision': 0 if line.quantity == int(line.quantity) else 2}"/> <span class="nfn-uom" t-out="line.product_uom_id.name"/></td>
+                                <td class="nfn-r nfn-nowrap"><span t-out="line.price_unit" t-options="amount"/></td>
+                                <td t-if="has_discount" class="nfn-r nfn-nowrap"><t t-if="line.discount"><t t-out="'%g' % line.discount"/> %</t></td>
+                                <td class="nfn-c nfn-tax" t-out="line.taxgroup or line._netpro_tax_label() or '—'"/>
+                                <td class="nfn-r nfn-nowrap"><span t-out="line.price_subtotal" t-options="amount"/></td>
+                            </tr>
+                        </t>
+                    </tbody>
+                </table>
+
+                <table class="nfn-summary"><tr>
+                    <td class="nfn-summary-left">
+                        <div class="nfn-words"><t t-if="is_refund">Arrêté le présent avoir</t><t t-else="">Arrêtée la présente facture</t> à la somme de : <b t-out="o._netpro_amount_in_words()"/>.</div>
+                        <div t-if="not is_refund and o.payment_reference" class="nfn-payment"><span class="nfn-muted">Référence de paiement</span> <t t-out="o.payment_reference"/></div>
+                        <div t-if="not is_html_empty(o.narration)" class="nfn-notes" t-field="o.narration"/>
+                    </td>
+                    <td class="nfn-summary-right">
+                        <table class="nfn-totals">
+                            <tr><td>Total HT</td><td class="nfn-r"><span t-out="o.amount_untaxed" t-options="money"/></td></tr>
+                            <tr t-foreach="o._netpro_tax_breakdown()" t-as="tax">
+                                <td t-out="tax['name']"/>
+                                <td class="nfn-r"><span t-out="tax['amount']" t-options="money"/></td>
+                            </tr>
+                            <tr t-if="o.company_id.company_regime == 'tps' and not o.amount_tax" class="nfn-note">
+                                <td colspan="2">Non assujetti à la TVA (régime TPS)</td>
+                            </tr>
+                            <tr class="nfn-grand">
+                                <td>Total TTC</td>
+                                <td class="nfn-r" t-attf-style="color:#{color};"><span t-out="o.amount_total" t-options="money"/></td>
+                            </tr>
+                            <t t-if="o.state == 'posted' and not is_refund and o.amount_residual != o.amount_total">
+                                <tr class="nfn-paid"><td>Déjà réglé</td><td class="nfn-r"><span t-out="o.amount_total - o.amount_residual" t-options="money"/></td></tr>
+                                <tr class="nfn-due"><td>Reste à payer</td><td class="nfn-r"><span t-out="o.amount_residual" t-options="money"/></td></tr>
+                            </t>
+                        </table>
+                    </td>
+                </tr></table>
+
+                <div class="nfn-signature">Cachet et signature</div>
+
+                <table t-if="certified" class="nfn-mecef"><tr>
+                    <td>
+                        <div class="nfn-label">Éléments de sécurité e-MECeF</div>
+                        <div class="nfn-mecef-code" t-out="o.secu_codemecefdgi"/>
+                        <div class="nfn-mecef-line">NIM <t t-out="o.secu_nim"/><span class="nfn-dot">·</span>Compteurs <t t-out="o.secu_counters"/><span class="nfn-dot">·</span><t t-out="o.secu_datetime"/></div>
+                        <div class="nfn-mecef-line">
+                            <t t-foreach="o._netpro_dgi_breakdown()" t-as="group">Groupe <t t-out="group['code']"/> (<t t-out="group['label']"/>) <t t-if="group['tax']">HT <span t-out="group['base']" t-options="amount"/>, TVA <span t-out="group['tax']" t-options="amount"/></t><span t-else="" t-out="group['total']" t-options="amount"/><span class="nfn-dot">·</span></t>Total TTC <span t-out="o.total" t-options="amount"/>
+                        </div>
+                        <div t-if="is_refund and o.reversed_entry_id.secu_codemecefdgi" class="nfn-mecef-line">Facture d'origine <t t-out="o.reversed_entry_id.name"/><span class="nfn-dot">·</span>code MECeF <t t-out="o.reversed_entry_id.secu_codemecefdgi"/></div>
+                    </td>
+                    <td class="nfn-mecef-qr">
+                        <t t-set="qr" t-value="o._netpro_qr_image()"/>
+                        <img t-if="qr" class="nfn-qr" t-att-src="qr" alt="QR code e-MECeF"/>
+                    </td>
+                </tr></table>
+
+                <div t-if="o.state == 'cancel'" class="nfn-notice nfn-notice-cancel"><b>Facture annulée.</b> Ce document est sans valeur.</div>
+                <div t-elif="certified and o.company_id.company_mode == 'test'" class="nfn-notice"><b>Environnement de test e-MECeF.</b> Ce document est émis à des fins de démonstration et ne vaut pas facture normalisée.</div>
+                <div t-elif="o.state == 'draft'" class="nfn-notice nfn-notice-draft"><b>Brouillon.</b> Ce document n'est pas validé et ne vaut pas facture.</div>
+                <div t-elif="not certified" class="nfn-notice"><b>Facture non normalisée.</b> Elle ne comporte pas encore les éléments de sécurité e-MECeF (code MECeF/DGI et QR code) et ne vaut pas facture normalisée.</div>
+            </div>
+        </div>
+
+        <div class="footer">
+            <div class="nfn-footer">
+                <div class="nfn-footer-rule"/>
+                <table><tr>
+                    <td><t t-out="o.company_id.name"/><span class="nfn-dot">·</span><t t-out="title"/> <t t-out="number"/></td>
+                    <td class="nfn-f-right">Page <span class="page"/> / <span class="topage"/></td>
+                </tr></table>
+            </div>
+        </div>
+    </template>
+
+    <template id="report_facture_normalisee">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="netpro_facture_normalisee.report_facture_normalisee_document"/>
+            </t>
+        </t>
+    </template>
+
+</odoo>

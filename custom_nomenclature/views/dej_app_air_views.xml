@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+
+        <!-- Héritage de la vue formulaire aérienne pour améliorer l'onglet lignes -->
+        <record id="view_customs_declaration_air_form_inherit_lines" model="ir.ui.view">
+            <field name="name">customs.declaration.air.form.inherit.lines</field>
+            <field name="model">customs.declaration.air</field>
+            <field name="inherit_id" ref="custom_nomenclature.view_customs_declaration_air_form"/>
+            <field name="arch" type="xml">
+                <xpath expr="//field[@name='purchase_line_ids']" position="before">
+                    <button name="action_create_all_air_line_declarations"
+                            type="object"
+                            string="Traitement groupé : Appliquer coût aérien"
+                            icon="fa-plane"
+                            class="btn-success mb-2"
+                            invisible="state == 'confirmed'"/>
+                </xpath>
+                <xpath expr="//field[@name='purchase_line_ids']//list" position="inside">
+
+                    <!-- Champs cachés nécessaires -->
+                    <field name="has_customs_air_declaration_line" invisible="1"/>
+                    <field name="customs_air_declaration_line_id" invisible="1"/>
+
+                    <!-- Affichage de la déclaration aérienne dédiée -->
+                    <field name="customs_air_declaration_line_id"
+                           string="Décl. aérienne"
+                           widget="many2one_avatar"
+                           options="{'size': 'small'}"
+                           readonly="1"/>
+
+                    <!-- Style visuel : ligne grisée si déjà traitée -->
+                    <!--<field name="product_id"
+                           decoration-muted="has_customs_air_declaration_line"
+                           decoration-bf="has_customs_air_declaration_line"/>-->
+
+                    <!-- Désactiver le bouton si déjà utilisé -->
+                    <button name="action_create_air_declaration_from_line"
+                            type="object"
+                            string="Coût Aérien"
+                            icon="fa-plane"
+                            class="btn-success"
+                            invisible="has_customs_air_declaration_line"/>
+                </xpath>
+            </field>
+        </record>
+
+    </data>
+</odoo>

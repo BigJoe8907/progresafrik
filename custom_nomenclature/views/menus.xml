@@ -1,0 +1,40 @@
+<odoo>
+    <data>
+
+        <!-- ==================================== -->
+        <!-- MENU RACINE PRINCIPAL                -->
+        <!-- ==================================== -->
+        <menuitem id="menu_customs_root_main"
+                  name="Nomenclature et Droit de taxe"
+                  sequence="40"/>
+
+        <!-- ==================================== -->
+        <!-- SOUS-MENU : Nomenclatures            -->
+        <!-- ==================================== -->
+        <menuitem id="menu_nomenclature_root"
+                  name="Nomenclatures"
+                  parent="menu_customs_root_main"
+                  sequence="10"/>
+
+        <menuitem id="menu_nomenclature_main"
+                  name="Nomenclatures"
+                  parent="menu_nomenclature_root"
+                  action="action_nomenclature"
+                  sequence="10"/>
+
+        <!-- ==================================== -->
+        <!-- SOUS-MENU : Taxes et Droits (Déclarations) -->
+        <!-- ==================================== -->
+        <menuitem id="menu_customs_root"
+                  name="Taxes et Droits"
+                  parent="menu_customs_root_main"
+                  sequence="20"/>
+
+        <menuitem id="menu_customs_main"
+                  name="Déclarations"
+                  parent="menu_customs_root"
+                  action="action_customs_declaration"
+                  sequence="10"/>
+
+    </data>
+</odoo>

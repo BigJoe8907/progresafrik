@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+
+        <!-- Amélioration visuelle dans l'onglet "Lignes produits des BC" de la déclaration -->
+        <record id="view_customs_declaration_form_inherit_lines" model="ir.ui.view">
+            <field name="name">customs.declaration.form.inherit.lines</field>
+            <field name="model">customs.declaration</field>
+            <field name="inherit_id" ref="custom_nomenclature.view_customs_declaration_form"/>
+            <field name="arch" type="xml">
+                <xpath expr="//field[@name='purchase_line_ids']" position="before">
+                    <button name="action_create_all_line_declarations"
+                            type="object"
+                            string="Traitement groupé : Appliquer coût maritime"
+                            icon="fa-ship"
+                            class="btn-primary mb-2"
+                            invisible="state == 'confirmed' or transport_mode != 'maritime'"/>
+                    <button name="action_create_all_line_declarations"
+                            type="object"
+                            string="Traitement groupé : Appliquer coût aérien"
+                            icon="fa-plane"
+                            class="btn-primary mb-2"
+                            invisible="state == 'confirmed' or transport_mode != 'air'"/>
+                </xpath>
+                <xpath expr="//field[@name='purchase_line_ids']//list" position="inside">
+                    <!-- Colonne pour voir le statut -->
+                    <field name="has_customs_declaration_line" invisible="1"/>
+                    <field name="customs_declaration_line_id"
+                           string="Décl. dédiée"
+                           widget="many2one_avatar"
+                           options="{'size': 'small'}"
+                           readonly="1"/>
+
+                    <!-- Bouton toujours disponible pour création multiple -->
+                    <button name="action_create_declaration_from_line"
+                        type="object"
+                        string="Coût Maritime"
+                        icon="fa-ship"
+                        class="btn-primary"
+                        invisible="parent.transport_mode != 'maritime'"/>
+                    <button name="action_create_declaration_from_line"
+                        type="object"
+                        string="Coût Aérien"
+                        icon="fa-plane"
+                        class="btn-primary"
+                        invisible="parent.transport_mode != 'air'"/>
+                </xpath>
+            </field>
+        </record>
+
+    </data>
+</odoo>

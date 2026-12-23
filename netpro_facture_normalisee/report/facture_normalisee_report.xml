@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="paperformat_facture_normalisee" model="report.paperformat">
+        <field name="name">Facture normalisée A4</field>
+        <field name="format">A4</field>
+        <field name="orientation">Portrait</field>
+        <field name="margin_top">40</field>
+        <field name="margin_bottom">18</field>
+        <field name="margin_left">12</field>
+        <field name="margin_right">12</field>
+        <field name="header_line" eval="False"/>
+        <field name="header_spacing">32</field>
+        <field name="dpi">90</field>
+    </record>
+
+    <record id="action_report_facture_normalisee" model="ir.actions.report">
+        <field name="name">Facture normalisée (e-MECeF)</field>
+        <field name="model">account.move</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">netpro_facture_normalisee.report_facture_normalisee</field>
+        <field name="report_file">netpro_facture_normalisee.report_facture_normalisee</field>
+        <field name="print_report_name">object._netpro_report_filename()</field>
+        <field name="paperformat_id" ref="paperformat_facture_normalisee"/>
+        <field name="binding_model_id" ref="account.model_account_move"/>
+        <field name="binding_type">report</field>
+        <field name="domain">[('move_type', 'in', ('out_invoice', 'out_refund'))]</field>
+    </record>
+
+</odoo>
