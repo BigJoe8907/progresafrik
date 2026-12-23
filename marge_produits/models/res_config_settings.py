@@ -9,6 +9,8 @@ class ResConfigSettings(models.TransientModel):
         related='company_id.marge_target_rate', readonly=False)
     marge_vigilance_rate = fields.Float(
         related='company_id.marge_vigilance_rate', readonly=False)
+    marge_source = fields.Selection(
+        related='company_id.marge_source', readonly=False, required=True)
     marge_basis = fields.Selection(
         related='company_id.marge_basis', readonly=False)
     marge_period_days = fields.Integer(

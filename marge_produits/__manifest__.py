@@ -13,7 +13,8 @@ les confronte a un seuil minimal parametrable (25 % par defaut).
 Indicateurs
 -----------
 * Prix de vente HT catalogue, retraite des taxes incluses dans le prix
-* Prix de vente HT reellement pratique, issu des tickets de caisse
+* Prix de vente HT reellement pratique, issu des tickets de caisse ou des
+  commandes de vente
 * Cout unitaire tel que valorise dans Odoo (cout moyen ou standard)
 * Marge brute unitaire et taux de marque, sur les deux bases
 * Marge totale degagee sur la periode et part dans le resultat
@@ -37,14 +38,23 @@ Recommandations
 Le module deduit du couple marge / volume une orientation : augmenter le prix,
 mettre en avant, repositionner, arreter, ou corriger le parametrage.
 
-Les ecrans se trouvent dans Point de vente > Marges et rentabilite, et les
-parametres dans Point de vente > Configuration > Parametres.
+Source des ventes
+-----------------
+Par defaut, les tickets de caisse s'il y en a sur la periode, sinon les
+commandes de vente confirmees. La source peut aussi etre imposee, ou les deux
+additionnees sans compter deux fois une commande reglee en caisse.
+
+Elle se choisit aussi au moment de lancer le calcul.
+
+Les ecrans se trouvent dans Ventes > Marges et rentabilite, et les parametres
+dans Ventes > Configuration > Parametres.
 """,
     'author': "OKE Henri",
     'category': 'Inventory/Inventory',
-    'version': '19.0.1.0.0',
+    'version': '19.0.1.1.0',
     'license': 'LGPL-3',
-    'depends': ['base', 'product', 'stock', 'point_of_sale'],
+    'depends': ['base', 'product', 'stock', 'point_of_sale',
+                'sale_management'],
     'data': [
         'security/security.xml',
         'security/ir.model.access.csv',

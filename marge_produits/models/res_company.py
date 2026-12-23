@@ -1,6 +1,8 @@
 # -*- coding: utf-8 -*-
 from odoo import fields, models
 
+from .marge_analysis import SALES_SOURCES
+
 
 class ResCompany(models.Model):
     _inherit = 'res.company'
@@ -13,12 +15,19 @@ class ResCompany(models.Model):
         string="Haut de la zone de vigilance (%)", default=27.0,
         help="Entre le seuil minimal et cette valeur, l'article est signale en "
              "orange : la marge est atteinte mais sans reserve.")
+    marge_source = fields.Selection(
+        [('auto', "Automatique")] + SALES_SOURCES,
+        string="Source des ventes", default='auto', required=True,
+        help="Automatique : les tickets de caisse s'il y en a sur la periode, "
+             "sinon les commandes de vente confirmees. Point de vente et "
+             "commandes de vente : les deux sont additionnees, sans compter "
+             "deux fois une commande reglee en caisse.")
     marge_basis = fields.Selection([
         ('real', "Prix reellement pratique"),
         ('catalog', "Prix catalogue"),
     ], string="Base du taux de marque", default='real',
-        help="Prix reellement pratique : moyenne issue des tickets de caisse, "
-             "remises comprises. C'est la marge effectivement encaissee. "
+        help="Prix reellement pratique : moyenne issue des ventes de la periode, "
+             "remises comprises. C'est la marge effectivement realisee. "
              "Prix catalogue : prix de la fiche produit, hors taxes.")
     marge_period_days = fields.Integer(
         string="Periode analysee (jours)", default=90,

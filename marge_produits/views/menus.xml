@@ -2,7 +2,7 @@
 <odoo>
 
     <menuitem id="menu_marge_root" name="Marges et rentabilite"
-              parent="point_of_sale.menu_point_root" sequence="95"
+              parent="sale.sale_menu_root" sequence="45"
               groups="marge_produits.group_marge_user"/>
 
     <menuitem id="menu_marge_insufficient" name="Marges insuffisantes"
